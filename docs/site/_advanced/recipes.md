@@ -9,6 +9,13 @@ description: Run scheduled checks and send proposed operations to a separate hum
 
 A recipe runs one bounded check against a registered resource. It can create a task with a live result or propose one host-defined operation on a record or a fixed collection. To apply the proposal, a different operator must open Tasks, review the input and confirm it. The runner checks the target version and both the current proposer and reviewer grants.
 
+After reading this guide, you will know:
+
+* How to install and configure a recipe.
+* How scheduled, event and manual runs are admitted and recovered.
+* Which check each template runs and what a proposal can target.
+* How the optional model decision and its budget work.
+
 ## Install and configure
 
 Copy the engine migrations with `bin/rails generate rails_ai_admin:install --skip` and run `bin/rails db:migrate`. The context adapter must implement `resolve_job(actor_ref:, tenant_ref:, security_version:)` using current host identity and grants. The owner and execution principal both need `assistant?` and `run_recipe?(context:, resource:, slug:)` on the resource. Grant `view_tasks?` to operators who use the inbox. A proposed operation must declare `approval: :separate_actor`.
@@ -27,7 +34,7 @@ RailsAiAdmin::Recipes.configure!(
 )
 ```
 
-Configure the same tenant and slug again to revise or disable it. Each change advances the version. A queued run from an older version is cancelled and pending proposals from that version cannot be approved. Failed authority checks pause the recipe. Resolve fresh contexts before enabling it again.
+Configure the same tenant and slug again to revise or disable it. Each change advances the version. A queued run from an older version is cancelled and pending proposals from that version cannot be approved. Failed authority checks pause the recipe. Resolve fresh contexts before enabling it again. A proposal that the runner refuses under unchanged grants, for example because of failed input validation, a conflict or a host preflight error, fails that run with the refusal code. The recipe stays enabled.
 
 ## Trigger and recover runs
 
@@ -50,7 +57,7 @@ RailsAiAdmin::Recipes.emit("orders.changed", tenant_ref: tenant_ref,
 | `failed_job_investigator` | Audit-log grant | Up to 100 recent operation receipts with failed operations or outbox work visible to the current actor |
 | `audit_reviewer` | Audit-log grant | Up to 1,000 audit events in the last 24 hours |
 
-Quality and list recipes can bind an operation and its input. A member operation targets the first match. A collection operation captures up to 25 visible matching records and their versions. Approval rechecks that each selected record still qualifies and that the principal retains all required grants. Later matches never join the approved selection. Read-only tasks recompute the result when opened under the viewer’s grants. The recipe library shows recent run statuses, versions and task links.
+Quality and list recipes can bind an operation and its input. A member operation targets the first match. A collection operation captures up to 25 visible matching records and their versions. Approval rechecks that each selected record still qualifies and that the principal retains all required grants. Later matches never join the approved selection. While a proposal from the same recipe version awaits review, a later run with the same targets and record versions adds an event to that task and does not open another one. Read-only tasks recompute the result when opened under the viewer’s grants. The recipe library shows recent run statuses, versions and task links.
 
 ## Optional model decision
 

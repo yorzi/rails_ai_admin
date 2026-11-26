@@ -22,6 +22,13 @@ class RecipesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  class Picky < RailsAiAdmin::Operation
+    approval_mode :separate_actor
+    input { integer :points, required: true }
+    def preflight(_context, _record, _input) = raise("host rule refused the proposal")
+    def perform(_context, record, _input) = success(record)
+  end
+
   class Resource < TestResource
     model "Customer"
     key :recipe_customers
@@ -33,6 +40,7 @@ class RecipesTest < ActionDispatch::IntegrationTest
     end
     operation :adjust, handler: "RecipesTest::Adjust"
     operation :bulk_adjust, handler: "RecipesTest::Adjust", scope: :collection, approval: :separate_actor
+    operation :picky, handler: "RecipesTest::Picky"
   end
 
   class Resolver < TestContext
@@ -51,7 +59,7 @@ class RecipesTest < ActionDispatch::IntegrationTest
     def select_records?(**) = true
     def operation_fields(**) = [ :points ]
     def approve_operation?(context:, **) = context.actor.id == 2
-    def allowed?(context:, action:, **) = %i[adjust bulk_adjust].include?(action) || super
+    def allowed?(context:, action:, **) = %i[adjust bulk_adjust picky].include?(action) || super
   end
 
   def setup
@@ -115,6 +123,9 @@ class RecipesTest < ActionDispatch::IntegrationTest
       install(plan: { template: "order_monitor", operation: "bulk_adjust", input: { points: 8 } })
       run = fire("collection")
       execute(run)
+      repeat = fire("collection-again")
+      execute(repeat)
+      assert_equal [ "succeeded", run.reload.task_id ], [ repeat.reload.status, repeat.task_id ]
       intent = RailsAiAdmin::OperationRun.sole
       assert_equal [ @customer.id.to_s, second.id.to_s ].sort, intent.manifest_payload.map(&:first).sort
       assert_empty RailsAiAdmin::BatchItem.all
@@ -204,6 +215,39 @@ class RecipesTest < ActionDispatch::IntegrationTest
       assert_equal "budget_exceeded", second.reload.status
       assert_equal 1, LLMFixture.requests.size
       assert_equal 0, RailsAiAdmin::Assistant::Budget.spend(actor_ref: context.actor_ref, tenant_ref: context.tenant_ref).tokens
+    end
+  end
+
+  def test_a_rejected_proposal_fails_the_run_without_pausing_the_recipe
+    with_recipes do
+      recipe = install(plan: { template: "order_monitor", operation: "picky", input: { points: 1 } })
+      run = fire("refused")
+      execute(run)
+      assert_equal [ "failed", "OPERATION_FAILED" ], [ run.reload.status, run.error_code ]
+      assert recipe.reload.enabled?
+      assert_nil recipe.pause_reason
+      assert_empty RailsAiAdmin::OperationRun.all
+      assert_empty RailsAiAdmin::AdminTask.all
+    end
+  end
+
+  def test_a_repeated_occurrence_reuses_the_open_identical_proposal
+    with_recipes do
+      install
+      first = fire("monday")
+      execute(first)
+      second = fire("tuesday")
+      execute(second)
+      assert_equal 1, RailsAiAdmin::OperationRun.count
+      assert_equal [ "succeeded", first.reload.task_id ], [ second.reload.status, second.task_id ]
+      task = RailsAiAdmin::AdminTask.find(first.task_id)
+      assert_equal 2, task.events.where(event_type: "recipe_run").count
+      # A changed target version is a new proposal.
+      @customer.update!(name: "Renamed customer")
+      third = fire("wednesday")
+      execute(third)
+      assert_equal 2, RailsAiAdmin::OperationRun.count
+      refute_equal first.task_id, third.reload.task_id
     end
   end
 

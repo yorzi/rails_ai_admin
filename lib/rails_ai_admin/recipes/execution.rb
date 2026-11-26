@@ -5,6 +5,17 @@ module RailsAiAdmin
     class Execution
       LEASE = 10.minutes
 
+      # The runner refused the proposal under unchanged authority (validation,
+      # conflict or a host preflight error). The run fails; the recipe stays enabled.
+      class ProposalRejected < StandardError
+        attr_reader :code
+
+        def initialize(code)
+          @code = code.to_s.presence || "PROPOSAL_REJECTED"
+          super(@code)
+        end
+      end
+
       def self.call(id)
         run = RecipeRun.find_by(id: id)
         new(run).call if run
@@ -43,6 +54,8 @@ module RailsAiAdmin
             finish("cancelled")
           end
         end
+      rescue ProposalRejected => error
+        fail_running("failed", error.code)
       rescue Budget::Exceeded
         fail_running("budget_exceeded", "RECIPE_BUDGET")
       rescue StandardError
@@ -86,8 +99,14 @@ module RailsAiAdmin
         if review && observation.targets.any? && @recipe.plan["operation"]
           resource = RailsAiAdmin.registry.fetch(@recipe.resource_key)
           Plan.validate!(@recipe)
+          if (task = open_proposal_task(observation.targets))
+            # The same version, targets and input already await review.
+            Tasks::Coordinator.append_event!(task, actor_ref: context.actor_ref, event_type: "recipe_run",
+              message: "#{@recipe.slug} v#{@recipe.version} (#{@run.trigger_kind}) matched the open proposal")
+            return task
+          end
           proposal = propose(context, resource, observation.targets)
-          raise AccessDenied, proposal.code if proposal.is_a?(Operations::Result) || proposal.is_a?(Collections::Result)
+          raise ProposalRejected, proposal.code if proposal.is_a?(Operations::Result) || proposal.is_a?(Collections::Result)
           raise ConfigurationError, "Recipe inputs must be reviewable" unless proposal.intent.input_payload.is_a?(Hash)
           task = AdminTask.find_by!(operation_run_id: proposal.intent.id)
           task.update!(kind: "recipe_run", summary_metadata: task.summary_metadata.merge(metadata))
@@ -106,11 +125,27 @@ module RailsAiAdmin
         args = { context: context, resource: resource, operation: definition.key, input: @recipe.plan.fetch("input", {}), origin: :recipe }
         if definition.scope == :collection
           selection = Selections::Builder.new.capture(context: context, resource: resource, target_ids: targets.map(&:first))
-          raise AccessDenied, "CONFLICT" unless selection.targets.to_h { |target| [ target.id, target.expected_version ] } == targets.to_h
+          raise ProposalRejected, "CONFLICT" unless selection.targets.to_h { |target| [ target.id, target.expected_version ] } == targets.to_h
           Collections::Runner.new.preflight(**args, selection_ref: selection.selection_ref)
         else
           id, version = targets.first
           Operations::Runner.new.preflight(**args, target_id: id, expected_version: version)
+        end
+      end
+
+      # A pending proposal from this recipe version with the same target
+      # versions. Input is fixed per version, so a match is an exact duplicate.
+      def open_proposal_task(targets)
+        tasks = AdminTask.where(id: @recipe.runs.where(recipe_version: @run.recipe_version).where.not(task_id: nil).select(:task_id),
+          kind: "recipe_run", status: "awaiting_approval").where.not(operation_run_id: nil).order(created_at: :desc).limit(25).to_a
+        return if tasks.empty?
+        intents = OperationRun.where(id: tasks.map(&:operation_run_id), status: "proposed").where(OperationRun.arel_table[:expires_at].gt(Time.current)).index_by(&:id)
+        wanted = targets.sort
+        tasks.find do |task|
+          intent = intents[task.operation_run_id]
+          next false unless intent
+          proposed = intent.selection_id ? Array(intent.manifest_payload) : [ [ intent.target_id, intent.expected_version ] ]
+          proposed.sort == wanted
         end
       end
 
