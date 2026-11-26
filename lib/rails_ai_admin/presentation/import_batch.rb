@@ -127,13 +127,15 @@ module RailsAiAdmin
 
       def failed_csv(review, draft)
         review.authorize_batch!(draft)
-        names = review.batch_fields(draft).map { |field| field.name.to_s }
+        fields = review.batch_fields(draft)
+        names = fields.map { |field| field.name.to_s }
         lines = [ CsvExport.line(names) ]
         draft.rows.where(status: "failed").order(:number).each do |row|
           input = row.input
-          cells = names.map do |name|
-            text = input[name].to_s
-            text.match?(CsvExport::FORMULA) ? "'#{text}" : text
+          # Like CSV export, numbers keep a leading minus so the file imports again.
+          cells = fields.map do |field|
+            text = input[field.name.to_s].to_s
+            (field.plugin? || !CsvExport::NUMERIC.include?(field.scalar_type)) && text.match?(CsvExport::FORMULA) ? "'#{text}" : text
           end
           lines << CsvExport.line(cells)
         end

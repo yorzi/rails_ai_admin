@@ -40,7 +40,10 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     model "ImportDraftsTest::SaveOnlyCheck"
     key :articles
     title :title
-    fields { text :title, required: true }
+    fields do
+      text :title, required: true
+      integer :views
+    end
   end
 
   def setup
@@ -88,7 +91,7 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
 
   def test_confirmed_large_import_resumes_downloads_and_retries_only_failed_rows
     with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
-      upload("Title\n" + (1..100).map { |i| "Batch #{i}\n" }.join + "Cannot save\n")
+      upload("Title,Views\n" + (1..100).map { |i| "Batch #{i},#{i}\n" }.join + "Cannot save,-5\n")
       assert_response :see_other
       path = response.location
       follow_redirect!
@@ -109,6 +112,8 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
       get "#{path}/failed"
       assert_response :success
       assert_includes response.body, "Cannot save"
+      # Numbers stay importable; only text formula prefixes are neutralized.
+      assert_includes response.body, %("Cannot save","-5")
       refute_includes response.body, "Batch 1"
       get path
       retry_token = css_select("form[action$='/retry'] input[name=review_digest]").first["value"]
