@@ -1,4 +1,4 @@
-// Run on a freshly seeded offline demo. This tour saves a report, approves awards and imports 125 articles.
+// Run on a freshly seeded offline demo. This tour saves a report, approves awards, imports 125 articles and undoes an update.
 const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
 const { chromium } = require("../../tmp/demo-browser/node_modules/playwright");
@@ -75,6 +75,31 @@ async function run() {
     assert.equal(await done.count(), 1, "The background worker must finish the admitted batch");
     await page.getByRole("main").getByRole("link", { name: "Tasks and approvals", exact: true }).click();
     await page.getByText("Succeeded", { exact: true }).first().waitFor();
+
+    // Separate approval: the proposer saves a request; the reviewer applies it.
+    await visit("/staff/customers/3/operations/reviewed_award");
+    await page.getByLabel("Amount").fill("15");
+    await button("Review operation").click();
+    await page.getByText("Follow this proposal in Tasks").waitFor();
+    await signIn("Reviewer");
+    await visit("/staff/tasks");
+    await page.getByRole("link", { name: "Request a reviewed points award — Customer #3", exact: true }).click();
+    await button("Approve and execute").click();
+    await page.getByText("Approval recorded.").waitFor();
+
+    // Undo restores the value a form update replaced.
+    await signIn("Admin");
+    await visit("/staff/customers/2/edit");
+    await page.getByLabel("Points").fill("99");
+    await page.getByRole("button", { name: /^(Save|Update)/ }).first().click();
+    await heading("Grace Hopper").waitFor();
+    await visit("/staff/tasks?tab=completed");
+    await page.getByRole("link", { name: "Update — Customer #2", exact: true }).click();
+    await button("Undo operation").click();
+    await page.getByText("Operation undone.").waitFor();
+    await visit("/staff/customers/2");
+    assert.match(await page.getByRole("main").innerText(), /Inactive · 10 points/);
+
     await visit("/staff/customers/1");
     const toggle = page.locator('[data-raa-drawer-target="toggle"]');
     const drawer = page.locator("#raa-assistant-drawer");
@@ -99,7 +124,7 @@ async function run() {
     await visit("/staff");
     assert.equal(await heading("Orders by review state").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("Passed shared dashboard, saved chat chart, collection recipe approval, 125-row import task and tenant isolation.");
+    console.log("Passed shared dashboard, saved chat chart, collection recipe approval, 125-row import task, separate approval, undo and tenant isolation.");
   } finally {
     await browser.close();
   }

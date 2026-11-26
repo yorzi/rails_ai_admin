@@ -33,6 +33,13 @@ Open [http://127.0.0.1:3917/login](http://127.0.0.1:3917/login) and choose **Sig
 2. Open **Tasks → Recipes → First customer award → Run for review**. Sign in as **Reviewer**, open **Tasks → Needs approval**, inspect the selected customers and the ten-point award for each, and approve it. The task records the recipe version, proposer and reviewer. The library also contains a scheduled **Daily order brief** and an event-triggered **Customer duplicate check**. The latter has one completed example from setup.
 3. Sign in as **Admin** and open **Articles → Import CSV**. Upload the generated `articles-batch.csv` in the demo directory and choose **Review CSV import**. Confirm 125 rows, then refresh progress until all rows are created. The smaller `articles-import.csv` includes a deliberately invalid value for practicing corrections.
 
+## Try approvals, undo and data quality
+
+1. As **Admin**, open **Customers → Ada Lovelace → Request a reviewed points award**. Enter an amount and choose **Review operation**. The proposal is saved and the customer is unchanged. Sign in as **Reviewer**, open **Tasks → Needs approval**, open the proposal and choose **Approve and execute**. The proposer cannot approve their own request.
+2. As **Admin**, edit a customer and change **Points**. Open **Tasks → Completed** and the matching **Update** task. It shows the value an undo restores. Choose **Undo operation**. Undo is available once, and only while the record still has the updated value.
+3. Open **Customers → Data quality → Active customers with the same name**. Choose **Keep this record** for one of the two North Pier customers and preview the transfer. Sign in as **Reviewer** to approve the merge in Tasks. See [Data quality rules]({% link _core_features/data-quality.md %}).
+4. Open **Orders → Data quality → Orders missing a delivery date** to see a rule that only finds records. Correct a record through its form and check again.
+
 ## 1. Find and Edit an Article
 
 Start on **Overview** for resource counts, metrics and charts. Search for `upgrading` in the header to see [global search]({% link _core_features/dashboard.md %}), or open **Articles** for a single resource.

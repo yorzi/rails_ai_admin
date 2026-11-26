@@ -95,7 +95,7 @@ async function tour(page) {
   await chat("sum orders total by state", main.getByText(/The sum of total is/));
   await chat("set articles 1 title to Hello", button("Confirm and execute"));
   // Frame the proposal header as well as its controls, rather than the latest reply.
-  await main.locator(".raa-chat-surface").evaluate((card) => {
+  await main.locator(".raa-chat-surface").filter({ has: button("Confirm and execute") }).evaluate((card) => {
     const thread = card.closest(".raa-conversation-thread");
     thread.scrollTop += card.getBoundingClientRect().top - thread.getBoundingClientRect().top - 24;
   });
