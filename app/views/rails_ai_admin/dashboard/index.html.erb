@@ -1,21 +1,32 @@
 <h1><%= t("rails_ai_admin.dashboard.title") %></h1>
-<p class="raa-dashboard-intro"><%= t("rails_ai_admin.dashboard.intro") %></p>
+<% if resource_navigation.any? %>
+<h2><%= t("rails_ai_admin.dashboard.resources") %></h2>
 <ul class="raa-cards">
   <% resource_navigation.each do |group| %>
     <% group.entries.each do |entry| %>
-      <li><%= link_to resources_path(resource: entry.key) do %><%= navigation_icon(entry.icon) %><span><%= entry.label %><% if (count = @counts[entry.key]) %><span class="raa-card-count"><%= t(count.capped ? "rails_ai_admin.dashboard.count_capped" : "rails_ai_admin.dashboard.count", count: count.count, number: number_with_delimiter(count.count)) %></span><% end %></span><% end %></li>
+      <li>
+        <%= link_to resources_path(resource: entry.key) do %>
+          <%= navigation_icon(entry.icon || "grid") %>
+          <span><%= entry.label %>
+            <% if (count = @counts[entry.key]) %>
+              <span class="raa-card-count"><%= admin_dashboard_count(entry.key, count) %></span>
+            <% end %>
+          </span>
+        <% end %>
+      </li>
     <% end %>
   <% end %>
 </ul>
-<% if resource_navigation.empty? %><p><%= t("rails_ai_admin.dashboard.empty") %></p><% end %>
+<% else %><p><%= t("rails_ai_admin.dashboard.empty") %></p><% end %>
+<div class="raa-dashboard-grid">
 <% @reports.each do |report| %><%= render "rails_ai_admin/saved_queries/report", report: report %><% end %>
 <% @widgets.each do |section| %>
 <section class="raa-dashboard-section" aria-labelledby="raa-dashboard-<%= section.resource.key %>">
-  <h2 id="raa-dashboard-<%= section.resource.key %>"><%= link_to section.resource.label, resources_path(resource: section.resource.key) %></h2>
+  <h2 id="raa-dashboard-<%= section.resource.key %>"><%= section.resource.label %></h2>
   <% if section.metrics.any? %>
     <ul class="raa-metrics">
       <% section.metrics.each do |metric| %>
-        <li><%= link_to resources_path(resource: section.resource.key, **(metric.scope ? { scope: metric.scope } : {})) do %><span class="raa-metric-value"><%= admin_number(metric.count, metric.capped) %></span> <span class="raa-metric-label"><%= metric.label %></span><% end %></li>
+        <li><%= link_to resources_path(resource: section.resource.key, scope: metric.scope || RailsAiAdmin::Queries::NamedScope::NONE) do %><span class="raa-metric-value"><%= admin_number(metric.count, metric.capped) %></span> <span class="raa-metric-label"><%= metric.label %></span><% end %></li>
       <% end %>
     </ul>
   <% end %>
@@ -32,3 +43,4 @@
   <% end %>
 </section>
 <% end %>
+</div>

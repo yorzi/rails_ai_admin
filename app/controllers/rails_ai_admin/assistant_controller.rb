@@ -174,10 +174,10 @@ module RailsAiAdmin
       when Assistant::PageContext::EXPIRED
         @context_expired = true
         @message_error = t("rails_ai_admin.assistant.context_expired")
-        render template, layout: layout, status: :unprocessable_content
+        render template, layout: layout, status: 422
       else
         @message_error = t("rails_ai_admin.assistant.invalid_message", count: Assistant::Coordinator::MAX_CONTENT)
-        render template, layout: layout, status: :unprocessable_content
+        render template, layout: layout, status: 422
       end
     end
 
@@ -190,7 +190,7 @@ module RailsAiAdmin
       @draft = question.is_a?(String) ? question.first(Assistant::Coordinator::MAX_CONTENT + 1) : ""
       @chats = Assistant::Chat.for_owner(@context).where(status: "active").order(updated_at: :desc, id: :desc).limit(10).to_a
       layout = @drawer && turbo_frame_request? ? "rails_ai_admin/frame" : "rails_ai_admin/application"
-      render :drawer, layout: layout, status: :unprocessable_content
+      render :drawer, layout: layout, status: 422
     end
 
     # When a signed page_context token is supplied, it MUST verify cleanly

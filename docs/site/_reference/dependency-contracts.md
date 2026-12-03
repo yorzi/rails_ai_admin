@@ -19,7 +19,7 @@ After reading this guide, you will know:
 
 ## Use Released Dependency Lines
 
-The gem currently bounds Rails to 8.1.4.1 through below 8.2, `turbo-rails` to 2.x and
+The 1.0 engine accepts Rails 7.0.10+, 7.1.6+, 7.2.4+ and 8.1.4.1+ within those minor series. Pin JSON to 2.13 or newer within 2.x on Rails 7. The gem bounds `turbo-rails` to 2.x and
 `stimulus-rails` to 1.x. The optional `rails_tool_views` (1.0.2 through below 1.1) and
 RubyLLM (2.2.0 through below 3) come from your Gemfile and are checked at boot. Refer to the lockfile for the exact resolved graph. A
 candidate range does not prove all future versions in that range are compatible.

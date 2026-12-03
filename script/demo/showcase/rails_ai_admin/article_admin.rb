@@ -19,18 +19,18 @@ class ArticleAdmin < RailsAiAdmin::Resource
     file :cover, accept: %w[image/png image/jpeg image/webp image/gif], max_size: 2 * 1024 * 1024, tab: "Content"
     files :gallery, accept: %w[image/*], max_size: 2 * 1024 * 1024, max_files: 6, tab: "Content"
     json :settings, tab: "Publishing"
-    references :tags, tab: "Publishing"
+    references :tags, membership_policy: :explicit, tab: "Publishing"
     password :password, tab: "Publishing", help_text: "An editor password for this article (demo of a write-only field)."
   end
   index do
-    columns :id, :title, :views, :contact, :created_at
+    columns :title, :views, :contact, :created_at
     default_sort :created_at, :desc
     count :exact
   end
   scopes do
+    scope :all, label: "All articles", default: true
     scope :popular, -> { where(views: 50..) }, label: "Popular"
     scope :recent, -> { where(created_at: 7.days.ago..) }, label: "This week"
-    scope :all, label: "All articles"
   end
   dashboard do
     metric :all, label: "Articles"

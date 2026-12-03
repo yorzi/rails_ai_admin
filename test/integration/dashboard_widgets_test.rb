@@ -28,6 +28,7 @@ class DashboardWidgetsIntegrationTest < ActionDispatch::IntegrationTest
       values = css_select(".raa-metrics li").map { |item| item.text.squish }
       assert_equal [ "3 Articles", "1 Articles: Popular" ], values
       assert_select ".raa-metrics a[href='/backoffice/articles?scope=popular']"
+      assert_select ".raa-metrics a[href='/backoffice/articles?scope=_none']", text: /3 Articles/
       assert_select "figure.raa-trend figcaption", text: /Updated articles — 2 in the last 14 days/
       assert_select "svg.raa-chart[aria-hidden=true] rect.raa-bar", count: 14
       assert_select "figure.raa-trend details table tbody tr", count: 14

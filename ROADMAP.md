@@ -1,12 +1,50 @@
 # Roadmap
 
-Rails AI Admin is a Public Preview. See the [0.5.0 changelog](CHANGELOG.md#050-2026-11-22) for changes and
-[COMPATIBILITY.md](COMPATIBILITY.md) for version-specific validation evidence.
+The published Public Preview is 0.5.0. The next public release target is **1.0.0**, prepared as `1.0.0.dev`. Hosts upgrade directly from 0.5.0, including the internal 0.6–0.9 milestones. [Upgrade instructions](docs/site/_reference/upgrading.md) · [Tested configurations](COMPATIBILITY.md)
+
+Conventional host support starts at Rails 7.0.10 in the 1.0 candidate. The tested lines, database adapters and optional integration boundaries are listed in [Compatibility](COMPATIBILITY.md).
+
+## Preparing the first stable release
+
+For **1.0**, an operator should be able to find a record, explain what will change, get the right approval and recover when a worker or model fails. The same task must still be possible through the conventional admin with the assistant disabled. The milestones below are proposed sequencing. The original P0 requirements and Gates A–E remain the acceptance criteria. [Development plan, sections 15–16](docs/development-plan.md)
+
+| Order | Delivery | Evidence to review before moving on |
+| --- | --- | --- |
+| 1. Host migration and ordinary admin work | Exercise a migration from an existing Rails admin with real associations, policies and overrides. Test independent association attach and detach grants, safe unlinking and field visibility. Record atomic nested forms and polymorphic references as P1 migration gaps. | Three migration samples following the development plan. Show what survives a failed edit or a rollback. An independent installer completes the documented flow. A screen-reader user completes search, edit and approval. |
+| 2. Assistant reliability | Extend host evaluations around an operator's actual questions. Include expected tools, arguments, refusal cases, revoked access, ambiguous targets, duplicate confirmation and provider fallback. Compare provider/model changes on the same inputs. | The candidate passes 100 deterministic scenarios, including 33 recorded exchanges. Record native OpenAI and Anthropic checks under an approved budget, plus repeated live runs. Publish per-provider results with date, denominator and known misses. Check cost and latency on the same workload. |
+| 3. Release candidate and stable contract | Inventory public resource and operation DSLs, policy hooks, jobs, template revision rules and MCP tool schemas. Rehearse upgrading and restoring the candidate against both packaged hosts with queued work. Document supported versions, deprecations and migration paths. | Review Gates A–E, performance baselines, cross-tenant regressions, migration/restore results and the exact release artifact. A maintainer signs off on any scope changes and approves the stable release. |
+
+The candidate implements independent attach/detach grants, cancellation of queued import rows and opt-in private background CSV delivery. The two packaged hosts passed direct upgrade and snapshot restore with approved work waiting. The SQLite list and export baseline covers three dataset sizes through one million rows. Independent host trials, a human screen-reader session and current live model checks still need participants or provider access. [Executed checks](COMPATIBILITY.md)
+
+## What to borrow from other products
+
+Primary-source review, 2026-12-03. These are product design references. The hypotheses in the last column need testing with host teams.
+
+| Reference | What the other product documents | What to test in Rails AI Admin |
+| --- | --- | --- |
+| [ActiveAdmin forms](https://activeadmin.info/docs/5-forms.html) | A parent form can add and remove associated children. | During migration, time an order edit that changes two line items. Check field grants, child ownership, validation errors and atomic rollback before making a nested-write API stable. |
+| [Avo MCP](https://docs.avohq.io/4.0/mcp-api.html) | A connection can be narrowed by capability and resource. Operators can inspect the resulting tool list. | After 1.0, try a read-only token for one resource and a separate proposal-only token. Intersect each token with the actor's live grants on every call. Existing tokens need an explicit upgrade path. |
+| [Retool Agents](https://docs.retool.com/agents/concepts/intro) and [evals](https://docs.retool.com/agents/concepts/evals) | Datasets support tool-choice and parameter evaluations. Operators can inspect agent runs, usage and cost. | Start with a reproducible CLI comparison of two configurations on the same host dataset. Show the failed question and tool argument, redacted, alongside cost. Add a dashboard only if operators repeatedly need that comparison. |
+| [Forest Admin actions](https://docs.forestadmin.com/cloud/ui-customization/actions) | Custom actions support permissions, execution conditions and approval workflows. | Observe a real two-person review in Tasks. If reviewers repeatedly need risk-based routing, prototype a host policy that requires approval above a threshold. Keep a fixed target, named reviewer and receipt across retries. |
+
+## Maintaining 1.x
+
+Proposed cadence after 1.0: review feature candidates quarterly and target at most two planned minor releases per year. Ship security, data-integrity and compatibility patches as needed between them. Each minor should deliver one complete operator workflow with an upgrade guide, an example host and a rollback rehearsal. Keep provider/model refreshes and evaluation data independently revisable when the public API can stay stable.
+
+**First minor candidate.** narrower MCP connections, with a visible list of effective grants and an end-to-end revocation test. **Following candidate.** compare assistant evaluations and run receipts across configurations. Promote either only after a host demonstrates the problem and the maintainer can support the contract. Use host evidence to prioritize additional locales, policy adapters and conditional approval routing. Use the migration trials to decide whether atomic nested editing warrants a later minor. Revisit the cadence after two minor-release reviews.
+
+Add capabilities behind explicit grants or opt-in configuration. Deprecate public hooks in a minor release with a documented replacement and migration example before removing them in a major release. Review model defaults against dated host evaluations independently of this cadence.
+
+## 0.9 internal milestone — recipes and automation
+
+Hosts can bind seven recipe templates to a resource, quality rule or saved report. A recipe runs manually, on a five-field cron schedule in its configured time zone, or from a declared host event. Runs record the definition version and execution principal. Deduplication, overlap controls, recovery scans and per-tenant model budgets apply to background work.
+
+Recipes can open findings in Tasks or propose a host operation on one record or a fixed selection of up to 25. A different person must approve each proposed change. Confirmation rechecks the recipe version, grants and target versions. The offline demo includes a scheduled report, an event-driven duplicate check, a two-person award and a 125-row CSV import. [Recipes guide](docs/site/_advanced/recipes.md)
 
 ## 0.2.0: simpler setup (released)
 
 - Rails 8.1.4.1+ within the 8.1 series, Ruby 3.3+, SQLite and PostgreSQL.
-  Rails 7 and 8.0 are not supported.
+  The 0.2 release supported only Rails 8.1.
 - Detect existing Rails authentication or Devise, with host files preserved on rerun.
 - Opt-in trusted-staff policy; default installation continues to deny policy access.
 - Multiple and namespaced model generation, schema-based fields and explicit registration.
@@ -87,18 +125,3 @@ Operators can review another person’s proposal, track large bulk changes in Ta
 - **CSV import (E08).** Operators can map rows, skip scoped duplicates and confirm one audited create per selected row. Up to 100 selected rows commit together. Larger imports use encrypted rows, a background worker and a progress task. Operators can download and retry the failed subset. Optional AI mapping suggestions use headers and writable field definitions. Chat can reopen the latest draft in a private review card.
 - **Cross-resource queries (E02-P2).** Operators can search a related resource, include or exclude records with a matching relation, and break down an aggregate by category and calendar period. Each query uses the viewer’s current grants on both resources. [Assistant query guide](docs/site/_advanced/admin-assistant.md)
 - **Saved queries and dashboards (E09).** Operators can save a list or chat query, share it with their tenant under a host grant, and pin the live report to Overview. Grouped metrics have inline charts and accessible data tables. Every render checks the viewer’s current grants.
-
-## 0.9.0: recipes and automation (release preparation)
-
-Hosts can bind seven recipe templates to a resource, quality rule or saved report. A recipe runs manually, on a five-field cron schedule in its configured time zone, or from a declared host event. Runs record the definition version and execution principal. Deduplication, overlap controls, recovery scans and per-tenant model budgets apply to background work.
-
-Recipes can open findings in Tasks or propose a host operation on one record or a fixed selection of up to 25. A different person must approve each proposed change. Confirmation rechecks the recipe version, grants and target versions. The offline demo includes a scheduled report, an event-driven duplicate check, a two-person award and a 125-row CSV import. [Recipes guide](docs/site/_advanced/recipes.md)
-
-## Next candidates
-- **Everyday admin & validation (ongoing):** child forms that save with the
-  parent, polymorphic references, separately controlled attachment changes,
-  native OpenAI and Anthropic API checks, human screen-reader review, an
-  independent host trial, more locales and additional policy adapters.
-
-No date or version is committed for these candidates. Beta and 1.0 require broader
-host validation, stable contracts and evidence beyond the local test suite.

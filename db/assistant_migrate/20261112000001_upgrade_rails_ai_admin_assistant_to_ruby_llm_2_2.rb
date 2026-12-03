@@ -4,7 +4,7 @@
 # upgrade_ruby_llm_to_2_2 template. Every step is skipped when already present,
 # so it is safe beside a host that ran RubyLLM's own install or upgrade for the
 # shared tables (tool calls, usages, queued messages, chat files).
-class UpgradeRailsAiAdminAssistantToRubyLlm22 < ActiveRecord::Migration[8.0]
+class UpgradeRailsAiAdminAssistantToRubyLlm22 < ActiveRecord::Migration[7.0]
   CHATS = :rails_ai_admin_assistant_chats
   MESSAGES = :rails_ai_admin_assistant_messages
 

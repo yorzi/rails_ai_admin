@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AddVerificationAndCompensationToRailsAiAdminRuns < ActiveRecord::Migration[8.0]
+class AddVerificationAndCompensationToRailsAiAdminRuns < ActiveRecord::Migration[7.0]
   def change
     change_table :rails_ai_admin_operation_runs do |t|
       t.string :verification_status, limit: 32

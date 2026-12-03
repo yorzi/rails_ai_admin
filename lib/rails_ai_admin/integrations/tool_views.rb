@@ -849,7 +849,7 @@ module RailsAiAdmin
         def subject(review)
           singular = review.resource.label.singularize
           return "#{singular} ##{review.run.target_id}" if review.record.nil?
-          return "a new #{singular.downcase_first}" unless review.record.persisted?
+          return "a new #{RailsAiAdmin::Presentation.downcase_first(singular)}" unless review.record.persisted?
           review.access.record_label(review.record)
         end
 

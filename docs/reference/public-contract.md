@@ -111,9 +111,9 @@ The host is responsible for changing its security version on revocation.
 See the operation contract for the native form/preflight/confirmation routes,
 registered default CRUD, member handlers and durable post-commit Work. Registered
 collection handlers additionally support bounded asynchronous per-target execution.
-Global handlers, CRUD replacement, assistant APIs (beyond the opt-in review
-Surface below), exports and associations remain unimplemented. A published dependency API is not
-an implemented admin feature.
+A context adapter may opt into queued CSV exports by implementing `resolve_job(actor_ref:, tenant_ref:, security_version:)` and `deliver_csv_export(context:, resource:, csv:, export_id:)`. The latter receives a UTF-8 CSV for the resolved actor and tenant. Use the stable export ID to deduplicate delivery. The host controls the private destination and retention. [CSV delivery](../site/_core_features/csv-export.md#deliver-a-csv-in-the-background).
+
+The optional assistant and MCP expose scoped queries and reviewed proposals. The engine also supports bounded CSV export and declared association editors. [Assistant guide](../site/_advanced/admin-assistant.md) · [CSV guide](../site/_core_features/csv-export.md).
 
 ## Optional Pundit authorization
 
@@ -221,8 +221,7 @@ the supplied record when computing their field grants.
 
 ## Fixed target selections
 
-`Selections::Builder#capture(context:, resource:, target_ids:)` persists at most
-100 distinct canonical IDs and their current `lock_version`. The resource must be
+`Selections::Builder#capture(context:, resource:, target_ids:, max_items:)` defaults to 100 distinct canonical IDs and their current `lock_version`. Background callers can pass a larger bound after the bounds migration. The configured collection limit defaults to 1,000 and tops out at 10,000. The resource must be
 registered and use the same SQLite/PostgreSQL pool as the Selection tables, a single
 integer/string/UUID primary key and standard optimistic locking. The separate
 `select_records?(context:, resource:)` grant defaults to false. Pundit calls
@@ -245,8 +244,7 @@ Native `POST /:resource/selections` captures checked IDs and redirects with 303 
 expiry or identity/epoch/digest changes give controlled 409 responses; missing or
 inaccessible targets remain generic 404. Normal capture/view creates no
 OperationRun, business audit or WorkItem. Explicit collection preflight/admission
-can then create a parent approval and durable per-target work. Larger 10,000-item
-manifests, all-filtered materialization and retention remain roadmap work.
+can then create a parent approval and durable per-target work. After the bounds migration, the background collection path supports fixed manifests up to the configured ceiling of 10,000. Ordinary list selection stays bounded to 100.
 See the Fixed Selections guide for exact snapshot fields and host examples.
 
 
@@ -307,9 +305,7 @@ New/edit wrappers apply to GET, validation and conflict and keep the existing
 shared full form. Global field display/input defaults are overrideable; explicit
 field-type partials win. Scope/field/action decisions, CSRF, intent/confirmation,
 escaping, dirty-form and flow IDs remain part of the review. Fixed HTML statuses
-add status_layout/status_page; the resource_navigation partial, field_reference
-and resource_associations bring the catalog to 29 entries. Non-HTML plain responses and future Surface wrappers remain outside
-it. See ADR 0011/0015/0016 and the site template guide/catalog for exact paths and
+include status_layout/status_page. The current catalog contains 37 entries. [Template catalog](../site/_reference/template-catalog.md). See ADR 0011/0015/0016 and the site template guide/catalog for exact paths and
 bounds.
 
 ## Associations
@@ -320,8 +316,7 @@ foreign-key column. `Field#column` is that column (the field name for every othe
 type). Values are the target primary key as bounded text
 (`[A-Za-z0-9][A-Za-z0-9_-]{0,99}`), never records. Targets must be registered at
 boot; first use and doctor require a matching non-polymorphic model reflection
-to the target's single primary key. Search and sort are rejected; filters offer
-`eq` behind the independent `:filter` grant. Field types cannot refine
+to the target's single primary key. Reference search and sort can use the target title with current grants on both resources. Reference filters support `eq` and optionally `blank`. Field types cannot refine
 `belongs_to`.
 
 Labels, links and picker options come only from the target resource's current
@@ -333,6 +328,8 @@ accept a typed key. The Runner rejects a changed reference that is not currently
 visible (`is not an available choice`) in the write transaction, accepts an
 unchanged stored one, and maps a foreign-key violation to CONFLICT with full
 rollback. Audit `changed_fields` and validation errors use field names.
+
+A reference field with `membership_policy: :explicit` requires the mapped adapter's `change_association?(context:, resource:, record:, field:, action:, target_id:)` to return true for each added or removed target. Actions are `:attach` and `:detach`. Policy checks run during execution and native update undo. Existing declarations keep their field-write behavior. A writable direct `references` field backed by destructive `has_many` semantics is rejected. [Association guide](../site/_core_features/associations.md).
 
 `has_many :name, resource: :key, via: :field, label:, limit:` adds a readonly
 show-page panel of at most 50 children read through the child resource's index
@@ -511,6 +508,14 @@ ordinary HTML preview/303 confirmation contract and extension trust boundary.
 
 ## Reviewed CSV imports
 
-The native review accepts up to `min(100, config.import_limit)` rows per draft and the same UTF-8, byte and column bounds as the direct importer. Drafts bind the actor, tenant, security version, resource and create operation definition. The operator can map create-writable CSV fields, exclude rows and optionally check a mapped equality-filterable field against scoped records. Confirmation checks current permissions and the preview digest before opening any create intents. The selected creates and their receipts commit together. A second confirmation of the admitted digest returns its recorded count. Drafts expire after 30 minutes and the prune task removes them.
+The native review applies the same UTF-8, byte and column bounds as the direct importer. The row limit is `config.import_limit` when the host has import-row storage and a context adapter implementing `resolve_job`, and at most 100 otherwise. Drafts bind the actor, tenant, security version, resource and create operation definition. Operators can map create-writable fields, exclude rows and check a mapped equality-filterable field for duplicates in their scope.
+
+Confirmation rechecks permissions and the preview digest. Up to 100 selected creates commit together with their receipts. Larger selections become durable work. Workers process up to 25 rows per chunk and commit each successful create with its row progress. Reconfirming an admitted digest cannot enqueue a second import. Unconfirmed drafts expire after 30 minutes and admitted background batches after 24 hours. Operators can download failed rows and retry them under their current grants. The owner can stop the remaining queued rows under the same draft lock used by workers. Completed creates retain their receipts. A stopped batch is terminal.
 
 When an operator requests mapping suggestions, the configured assistant receives only bounded headers and writable field descriptors. Suggested targets must be on the current allowlist. Suggestions enter the reviewed workflow through the same form as manual edits. The read-only chat component `raa_import_preview` stores only the resource key and draft identifier, checks live owner, expiry and import grants, and links to the native review. The `preview_csv_import` tool returns only the surface reference.
+
+## Saved reports and recipes
+
+A saved report retains its query definition. Rendering reruns the query with the viewer's current tenant, time zone and resource and field grants. Pinning controls where it appears. Sharing requires `share_reports?(context:, resource:)`. [Dashboard guide](../site/_core_features/dashboard.md).
+
+Trusted host code uses `RailsAiAdmin::Recipes.configure!` to bind a versioned definition to an owner and execution principal. Both need assistant access and `run_recipe?`. Scheduled and event-driven checks re-resolve identity at execution. A proposed operation requires `approval: :separate_actor` and a separate reviewer. [Recipe configuration, triggers, recovery and limits](../site/_advanced/recipes.md).

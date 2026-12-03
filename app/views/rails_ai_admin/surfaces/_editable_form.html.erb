@@ -5,7 +5,7 @@
   <% native = !review.definition.custom? %>
   <% parsed_values = JSON.parse(active_wire) rescue {} %>
   <div class="raa-editable-form">
-    <h2><%= native ? t(run.operation, scope: %i[rails_ai_admin surfaces native], label: review.resource.label.singularize.downcase_first) : review.definition.description %></h2>
+    <h2><%= native ? t(run.operation, scope: %i[rails_ai_admin surfaces native], label: RailsAiAdmin::Presentation.downcase_first(review.resource.label.singularize)) : review.definition.description %></h2>
     <% if review.record&.persisted? %>
       <p><%= t("rails_ai_admin.operations.target_html", label: link_to(record_label(review.resource, review.record), resource_path(resource: review.resource.key, id: review.record.id))) %></p>
     <% end %>

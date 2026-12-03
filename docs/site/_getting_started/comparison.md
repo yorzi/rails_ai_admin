@@ -13,85 +13,30 @@ description: See how Rails AI Admin differs from ActiveAdmin, Avo, Administrate,
 After reading this guide, you will know:
 
 * What Rails AI Admin does differently from other Rails admin gems.
-* How the gems compare on access control, audit, AI and Rails support.
+* Which projects document nested editing, host-owned views or scoped AI connections.
 * When another admin gem is the better choice for your app.
 
 ## What Is Different
 
-Most Rails admin gems start from your models and add access control on top.
-Rails AI Admin starts closed. It shows only the resources you register, and the
-host's policy must return the records, actions and fields each administrator
-may use. A resource declaration narrows what the policy grants; it never widens it.
+Rails AI Admin registers resources explicitly. The host grants rows, fields and actions. A reviewed write checks the current actor and record version, and records the result in the audit trail. Its optional assistant and MCP endpoint can propose changes through the same operation layer.
 
-Every create, update, delete and custom operation runs through one write path.
-It checks the administrator's current permissions and the record version, then
-commits the change, its receipt and an audit event in one transaction.
+## Compare a task you actually run
 
-The optional assistant uses the same path. It reads records with the signed-in
-administrator's permissions, and a person confirms each change it proposes
-before anything is written. The assistant is part of the MIT-licensed gem and
-runs on [RubyLLM](https://rubyllm.com) with the provider your host configures.
+Pick a representative task, such as editing an order with line items or letting an external assistant inspect unpaid orders. Run it with a viewer and an operator in two tenants. Compare what each person can discover, how a failed save is explained and how you find the resulting change. The following examples come from the projects' documentation, reviewed on 2026-12-03.
 
-## Feature Comparison
+| Project | A reason to evaluate it | Project documentation |
+| --- | --- | --- |
+| Rails AI Admin | Default-deny policies, audited changes and a review before acting on an assistant proposal. The 1.0 line supports conventional admin on Rails 7.0, 7.1, 7.2 and 8.1 at the documented patch levels. | [Host configuration]({% link _getting_started/configuration.md %}) |
+| ActiveAdmin | A registration DSL and nested child forms, including child removal on submission. | [Forms](https://activeadmin.info/docs/5-forms.html) |
+| Avo | AI chat uses the signed-in operator's policies. Its MCP server exposes capabilities that can be restricted for each connection. Review the licensing terms for the features you need. | [AI](https://docs.avohq.io/4.0/ai.html) · [MCP](https://docs.avohq.io/4.0/mcp-api.html) · [Plans](https://avohq.io/pricing) |
+| Administrate | Generated dashboards with ordinary Rails controllers, views and field partials that the host can customize. | [Guide](https://administrate-demo.herokuapp.com/) |
+| RailsAdmin | Model-driven administration with authorization and history adapters, including PaperTrail. | [Project](https://github.com/railsadminteam/rails_admin) |
+| Madmin | Rails resource files and controllers that the host owns and extends. | [Project](https://github.com/excid3/madmin) |
+| Trestle | A resource DSL for building a customized Rails admin, with extensions for features such as authentication. | [Project](https://github.com/TrestleAdmin/trestle) |
 
-Comparison as of November 2026.
+## Where the differences matter
 
-| Gem | Rails | Default model exposure | Authorization | Audit and history | AI chat and MCP |
-| --- | --- | --- | --- | --- | --- |
-| **Rails AI Admin** | 8.1 | Registered only | Required host policy, default deny | Built in | Built in, optional |
-| ActiveAdmin | 6.1+ | Registered only | Optional CanCanCan or Pundit adapter | Other gems | None |
-| Avo | 6.1+ | Generated only | Pundit paid add-on | Enterprise plan | Paid add-ons |
-| Administrate | 6.0–8.x | Generated only | Optional Pundit concern | Other gems | None |
-| RailsAdmin | 6.0–8.x | All models | Optional CanCanCan or Pundit adapter | PaperTrail adapter | None |
-| Madmin | 7.0+ | Generated only | Host controller code | Other gems | None |
-| Trestle | 6.0+ | Registered only | Host application code | Other gems | None |
-
-Rails AI Admin policies grant access by row, action and field. Both Rails AI
-Admin and Avo require human confirmation for AI changes. Trestle can add sign-in
-through `trestle-auth`.
-
-### Setup, Licensing and Releases
-
-| Gem | Page setup | License | Cost | Release | Downloads |
-| --- | --- | --- | --- | --- | --- |
-| **Rails AI Admin** | Resource classes | MIT | Free | {{ site.version }} | New |
-| ActiveAdmin | Registration DSL | MIT | Free | 3.5.2 | 52M |
-| Avo | Resource classes | LGPL-3.0 or commercial | Free and paid plans | 4.4.4 | 3.8M |
-| Administrate | Generated dashboards and views | MIT | Free | 1.0.0 | 10M |
-| RailsAdmin | Initializer DSL | MIT | Free | 3.3.1 | 13M |
-| Madmin | Generated resources | MIT | Free | 3.4.1 | 0.6M |
-| Trestle | Resource DSL | LGPL-3.0 | Free | 0.10.1 | 1M |
-
-ActiveAdmin uses `ActiveAdmin.register` for registration and also offers a
-4.0 beta. Trestle uses `Trestle.resource` for its resource DSL.
-
-Versions, licenses, Rails requirements and download counts come from each
-gem's RubyGems page. Avo's plans come from its pricing page and change over
-time, so check [avohq.io/pricing](https://avohq.io/pricing) for current terms.
-{: .note }
-
-## When to Choose Another Gem
-
-Rails AI Admin is a Public Preview that supports only Rails 8.1. Another gem is
-likely the better fit when:
-
-* **Your app runs Rails 7 or 8.0.** Every other gem here supports older Rails
-  versions.
-* **You want an admin for every model with no setup.** RailsAdmin finds your
-  models without configuration. Rails AI Admin can generate a resource for every
-  model, but it stays closed until you connect sign-in and policies.
-* **You need a large plugin ecosystem or years of production history.**
-  ActiveAdmin and RailsAdmin have both.
-* **You want commercial support, themes and a paid feature set.** Avo offers
-  these through its paid plans.
-* **You prefer to own plain Rails views.** Administrate and Madmin generate code
-  you edit directly.
-
-Rails AI Admin fits when you want closed-by-default access, an audit trail and an
-AI assistant held to the same permissions, all in one free gem. Read
-[Development Status]({% link _reference/development-status.md %}) for the
-features that are not available yet, such as nested child forms and polymorphic
-writes.
+If a single save must commit the parent and its edited children together, trial that exact workflow. Rails AI Admin currently edits children individually. If an external agent should read just one resource, compare credential scopes. The current Rails AI Admin token follows its owner's live tenant and policy grants; Avo also documents per-connection restrictions. For hosts that need a second operator to approve a proposed change, try the full handoff through Tasks in the 1.0 candidate. [Associations]({% link _core_features/associations.md %}) · [MCP server]({% link _advanced/mcp-server.md %}) · [Tasks and approvals]({% link _core_features/tasks.md %})
 
 ## Next Steps
 

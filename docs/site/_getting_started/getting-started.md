@@ -45,9 +45,11 @@ gem "rails_ai_admin", "{{ site.version }}"
 ```
 {% endif %}
 
-The runtime requires Ruby 3.3+ and Rails 8.1.4.1+ below 8.2. Rails 7 and
-8.0 are unsupported. CI covers Ruby 3.3 and 4.0 on SQLite and PostgreSQL;
-`COMPATIBILITY.md` records executed evidence for specific combinations.
+The 1.0 line supports Ruby 3.3+ with Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within the corresponding minor series. Rails 6.x and earlier, Rails 8.0 and Rails 8.2 are outside this support matrix. The published 0.5.0 gem requires Rails 8.1.4.1 or newer within 8.1.
+
+For Rails 7, add `gem "json", ">= 2.13", "< 3"` to the host Gemfile before installing. For SQLite use `gem "sqlite3", "~> 1.7"` on Rails 7.0 and 7.1, or `gem "sqlite3", "~> 2.0"` on Rails 7.2. PostgreSQL hosts can use `pg` 1.x. Bundler selects the Turbo release compatible with your Rails pin. Use Devise or connect your existing session through `AdminContext`. The Rails authentication generator first shipped in Rails 8.
+
+The conventional engine works on each supported line. The optional Chat and review Surfaces workflow is tested on Rails 7.2 and 8.1. Its `rails_tool_views` dependency requires Rails 7.2 or newer. Rails upstream maintenance follows its own [maintenance policy](https://rubyonrails.org/maintenance).
 
 ## Install the Closed Engine
 

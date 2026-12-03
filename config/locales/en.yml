@@ -117,16 +117,18 @@ en:
         one: 1 file
         other: "%{count} files"
     resources:
+      record_actions: Record actions
       index:
         omitted_rows: Some records on this page are not available to you.
+        tools: List tools
         no_list_tab: Showing every record you can access, without a list tab.
         filters: Filters
         active_filters:
           one: "%{count} active"
           other: "%{count} active"
-        selection_help: Tick records to act on several at once (up to 100). Every action asks you to confirm first.
+        selection_help: Select records for bulk actions.
         selected:
-          none: Tick records to act on several at once (up to 100). Every action asks you to confirm first.
+          none: Select records for bulk actions.
           one: "%{count} record selected"
           other: "%{count} records selected"
           all: "All %{count} matching records selected"
@@ -185,6 +187,10 @@ en:
       batch_refresh: Refresh progress
       batch_download: Download failed rows
       batch_retry: Retry failed rows
+      batch_stop: Stop remaining rows
+      batch_stopped:
+        one: "Stopped 1 waiting row. Previously created records were kept."
+        other: "Stopped %{count} waiting rows. Previously created records were kept."
       ai_suggest: Suggest column mapping with AI
       ai_notice: Sends up to 50 CSV headers and permitted field names, labels and types to your configured provider. All data rows stay local.
       ai_review: "%{count} suggested mappings. Check the selections and update the preview before confirming."
@@ -250,6 +256,10 @@ en:
       row: Row
     exports:
       button: Export CSV
+      background: Queue CSV export
+      audit_requested: CSV export requested
+      audit_failed: CSV export failed
+      queued: CSV export queued for your private delivery destination.
       too_many: This list has more than %{limit} records. Narrow it with search or filters, then export again.
     files:
       current: "Current file: %{file}"
@@ -592,6 +602,7 @@ en:
       collection_jobs: Collection jobs
       audit_log: Audit log
       resources_nav: Admin resources
+      drawer: Open assistant
       menu: Menu
       sign_out: Sign out
       return_state_discarded: Some list settings are no longer available. Return links use the current
@@ -599,6 +610,7 @@ en:
       administration: Administration
       settings_unavailable: Some list settings are no longer available.
     dashboard:
+      scoped_count: "%{count_text} · %{scope_label}"
       count:
         one: 1 record
         other: "%{number} records"
@@ -614,6 +626,7 @@ en:
       show_data: Show the numbers
       day: Day
       records: Records
+      resources: Resources
       intro: Select a resource to manage. Available resources follow your current permissions.
       empty: No resources are available for this session.
     associations:

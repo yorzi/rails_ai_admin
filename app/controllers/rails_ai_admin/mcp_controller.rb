@@ -11,9 +11,9 @@ module RailsAiAdmin
       context, token = authenticate
       return unauthorized unless context
       require "rails_ai_admin/mcp"
-      return render(json: rpc_error(nil, -32600, "Request too large"), status: :content_too_large) if request.content_length.to_i > Mcp::MAX_BODY
+      return render(json: rpc_error(nil, -32600, "Request too large"), status: 413) if request.content_length.to_i > Mcp::MAX_BODY
       raw = read_bounded_body
-      return render(json: rpc_error(nil, -32600, "Request too large"), status: :content_too_large) if raw.nil?
+      return render(json: rpc_error(nil, -32600, "Request too large"), status: 413) if raw.nil?
       message = begin
         JSON.parse(raw)
       rescue JSON::ParserError

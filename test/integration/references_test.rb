@@ -10,6 +10,35 @@ class ReferencesIntegrationTest < ActionDispatch::IntegrationTest
   include DatabaseHelpers
   include EssentialFixtures
 
+  class GuardedArticle < RailsAiAdmin::Resource
+    model "Article"
+    key :articles
+    title :title
+    fields do
+      text :title
+      references :tags, membership_policy: :explicit
+    end
+  end
+
+  class AttachOnly < EssentialFixtures::Policy
+    def change_association?(context:, resource:, record:, field:, action:, target_id:)
+      resource.key == :articles && field == :tags && action == :attach
+    end
+  end
+
+  def test_guarded_list_preserves_hidden_links_and_refuses_an_ungranted_removal
+    EssentialFixtures::Policy.hidden_tags = [ "Secret" ]
+    resources = %w[ReferencesIntegrationTest::GuardedArticle EssentialFixtures::TagAdmin]
+    with_essential_resources(resources: resources, policy: "ReferencesIntegrationTest::AttachOnly") do
+      edit([ @ruby.id.to_s ])
+      assert_response :see_other
+      assert_equal [ @ruby.id, @secret.id ].sort, @article.reload.tag_ids.sort
+      edit([ @rails.id.to_s ])
+      assert_response :unprocessable_content
+      assert_equal [ @ruby.id, @secret.id ].sort, @article.reload.tag_ids.sort
+    end
+  end
+
   def setup
     reset_database
     reset_essentials

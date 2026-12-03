@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "minitest/mock"
+
 # Registered only inside with_association_resources; the global test registry
 # keeps its existing resources.
 module AssociationFixtures
@@ -22,6 +24,16 @@ module AssociationFixtures
       id :id
       text :number, required: true, nullable: false
       belongs_to :customer, filterable: true
+    end
+  end
+
+  class GuardedInvoiceAdmin < RailsAiAdmin::Resource
+    model "Invoice"
+    key :invoices
+    title :number
+    fields do
+      text :number
+      belongs_to :customer, membership_policy: :explicit
     end
   end
 
@@ -96,11 +108,18 @@ module AssociationFixtures
     end
   end
 
+  class MembershipPolicy < Policy
+    class_attribute :association_actions, default: []
+    def change_association?(context:, resource:, record:, field:, action:, target_id:)
+      field == :customer && resource.key == :invoices && association_actions.include?([ action, target_id ])
+    end
+  end
+
   RESOURCES = %w[AssociationFixtures::CustomerAdmin AssociationFixtures::InvoiceAdmin].freeze
 
-  def with_association_resources(resources = RESOURCES)
+  def with_association_resources(resources = RESOURCES, policy: "AssociationFixtures::Policy")
     config = RailsAiAdmin.configuration.dup
-    config.authorization_adapter = "AssociationFixtures::Policy"
+    config.authorization_adapter = policy
     registry = RailsAiAdmin::Registry.new(resources)
     operations = RailsAiAdmin::Operations::Registry.new(registry.resources)
     RailsAiAdmin.stub(:configuration, config) do

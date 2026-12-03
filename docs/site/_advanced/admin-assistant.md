@@ -37,6 +37,8 @@ creates no assistant tables and never calls a provider.
 
 ## Install
 
+Use Rails 7.2.4+ within 7.2 or Rails 8.1.4.1+ within 8.1 for the tested Chat and review Surfaces workflow. On Rails 7 use JSON 2.x as described in [Getting Started]({% link _getting_started/getting-started.md %}).
+
 The gem does not depend on RubyLLM. Add `ruby_llm` (>= 2.2.0, < 3; boot checks
 the range) to your Gemfile and run the generator:
 
@@ -290,7 +292,7 @@ and record grants still apply.
 | `record_history` | The latest 20 audited changes to one record: time, change, field labels under current grants, who and through what. Needs the `view_history?` grant; values are never returned because they are never recorded |
 | `propose_change` | A review Surface for a native create, update or delete, when the resource declares it with `assistant_changes` (only with `config.surfaces`) |
 | `propose_operation` | A review Surface for one declared member operation (only with `config.surfaces`) |
-| `propose_bulk_change` | One review that sets the same values on up to 100 records, when a resource declares `bulk_update` (see [Change Many Records in One Review](#change-many-records-in-one-review)) |
+| `propose_bulk_change` | One review that sets the same values on up to 100 explicit IDs or a query result within `config.async_bulk_limit`, when a resource declares `bulk_update` (see [Change Many Records in One Review](#change-many-records-in-one-review)) |
 
 Field values are typed JSON: null is `null`, booleans and integers keep their
 JSON types, decimals are exact strings padded to their scale, dates and times
@@ -608,7 +610,7 @@ or a provider, so it cannot prove that credentials work.
 
 ## Current Limits
 
-The 0.9 candidate replays all 33 stored evaluation scenarios successfully. The inactive-customer question accepts either the scoped count or the verified active/inactive breakdown. This regrade used the existing OpenRouter recordings.
+The 1.0 development suite grades 100 deterministic scenarios. It exercises 33 questions with stored OpenRouter replies and adds 67 scripted reporting questions in English and Chinese. The additional checks compare the requested tool and arguments, the resulting number and the final answer. The inactive-customer question accepts either the scoped count or the verified active/inactive breakdown. To measure a current provider, run a fresh evaluation and record the model, date, cost and misses.
 
 The engine suite replays real conversations recorded on 2026-11-22 through
 RubyLLM 2.2.3's OpenRouter provider with prompt caching on: totals with real
@@ -659,8 +661,7 @@ fallback answered every request through OpenRouter. RubyLLM tries the primary
 model again for each request of a reply and records each failed attempt as a
 usage row with no tokens. A real provider outage has not been observed. The
 evaluation task has tests against a scripted provider only. Recorded replays render the read-only
-record card, record table and metric card. Undo of a confirmed change
-and bulk changes over more than 100 records are not available yet. Streaming is saved and polled, not pushed over WebSockets.
+record card, record table and metric card. Host operations can declare [undo]({% link _core_features/approvals-and-undo.md %}). Larger reviewed bulk changes use the background collection workflow described above. Clients poll saved streaming output.
 
 ## How It Compares
 

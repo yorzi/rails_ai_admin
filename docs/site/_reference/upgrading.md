@@ -11,32 +11,50 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-## Upgrade from 0.5.0 to the 0.9.0 development line
+## Upgrade from 0.5.0 to the 1.0.0 development line
 
-Run `bin/rails generate rails_ai_admin:install --skip`, `bin/rails db:migrate` and `bin/rails rails_ai_admin:doctor`. There are eight new migrations since 0.5.0. The last three install saved queries, recipes and recipe runs, and encrypted import rows. The gem adds `fugit` to evaluate five-field cron expressions.
+Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
 
-For template overrides, compare the current resource index (revision 11), dashboard (5) and import form (3) to your host copies. The upload form uses `@review.limit`. The layout remains at contract 7. Check the earlier milestone notes below for other affected templates.
-
-Schedule `bin/rails rails_ai_admin:imports:scan` and `bin/rails rails_ai_admin:recipes:scan` for the background features you enable. Run an Active Job worker and keep the prune task scheduled. Background imports require a context adapter with `resolve_job`. Hosts without it keep synchronous review up to 100 rows. Sharing reports requires `share_reports?`. Recipe owners and principals require `run_recipe?` and assistant access. Reviewers need the operation and approval grants. [Recipes]({% link _advanced/recipes.md %}).
-
-## 0.8.0 milestone
-
-The 0.6, 0.7 and 0.8 milestones are included in the 0.9.0 development line.
-
-**Import drafts.** For staged CSV review, run `bin/rails generate rails_ai_admin:install --skip` and `bin/rails db:migrate` to install the import-drafts table. If your host overrides `resource_import`, update its upload form to template revision 2 to expose **Review CSV import**. Schedule `bin/rails rails_ai_admin:prune` to delete expired drafts. The review uses the existing import and create grants. [CSV export and import]({% link _core_features/csv-export.md %}).
-
-**Data quality rules.** No migration. Register rules in `config.quality_rules` and grant each one with `run_quality_rule?(context:, resource:, rule:)`; every preset, including `FullAccessAdapter`, denies it. If you copied `resources/index.html.erb`, add the **Data quality** link shown when `@quality_rules_available` is true, as in the default template, and set the header's `contract` to 10. A rule's evidence must name declared, visible scalar fields, or the check raises `ConfigurationError`. [Data Quality Rules]({% link _core_features/data-quality.md %}).
-
-## Upgrade to 0.7.0
-
-This section describes the 0.7 milestone on `main`. It includes every 0.6.0 change below.
+1. Rehearse on a copy of your 0.5.0 host. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
+2. Resolve the candidate using the [source installation]({% link _getting_started/getting-started.md %}) while it is in development. When upgrading to the approved 1.0.0 package after publication, pin `gem "rails_ai_admin", "~> 1.0.0"` and run `bundle update rails_ai_admin`.
+3. Run the commands below. The installer copies eight migrations since 0.5.0. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
 
 ```sh
-bundle update rails_ai_admin
 bin/rails generate rails_ai_admin:install --skip
 bin/rails db:migrate
 bin/rails rails_ai_admin:doctor
 ```
+
+4. Compare copied templates with the installed catalog. Review the resource index (contract 11), dashboard (5), import (3) and layout (7). The upload form uses `@review.limit`. Review source changes even when the contract number matches. Smoke-test the host's original record list, a record edit and its history. [Template review procedure]({% link _advanced/template-overrides.md %}).
+5. Enable only the workflows your operators use. Larger imports need `resolve_job` and an Active Job worker. To offer background CSV exports, configure the [private delivery callback]({% link _core_features/csv-export.md %}#deliver-a-csv-in-the-background). Reports need `share_reports?` to share across a tenant. Recipe owners and principals need assistant access and `run_recipe?`. Reviewers need the operation and approval grants. Test with an operator and a second reviewer, including a denied action. Schedule the applicable `rails_ai_admin:imports:scan`, `rails_ai_admin:recipes:scan` and `rails_ai_admin:collections:scan` tasks and retain the prune schedule. [Recipes]({% link _advanced/recipes.md %}).
+6. If verification fails during the maintenance window, stop the new workers and restore the matching database snapshot, application revision and lockfile together. Verify a known record and receipt before reopening writes. After writes resume, account for records, jobs and external effects created after the snapshot before restoring it.
+
+Review writable `references` backed by a direct `has_many` with `dependent: :destroy`, `:destroy_async` or `:delete_all`. Replace that editor with the child's `belongs_to` field before upgrading. Add `membership_policy: :explicit` to require separate attach and detach grants on sensitive relationships. Other reference fields preserve their earlier grants. [Association guide]({% link _core_features/associations.md %}#grant-attaching-and-detaching-separately).
+
+## Moving a screen from another Rails admin
+
+Mount the engine alongside the existing admin in a staging host. Start with a read-only resource and two accounts from different tenants. Record which rows and fields each can see in the existing screen. Compare the same cases in Rails AI Admin, including direct record URLs, searches and exports. Keep the previous screen available during the trial.
+
+| Existing screen | What to port first | What to exercise before switching |
+| --- | --- | --- |
+| ActiveAdmin resource registration | Translate the index, permitted attributes, filters and member actions into a resource and explicit policy grants. | Edit a parent and a child. A host that requires atomic nested edits should keep that screen on its current editor until a tested replacement supports the whole transaction. |
+| Administrate dashboard | Map the list, show and form attributes independently. Move custom field rendering to the documented field or template extension point. | Check each view with a read-only operator, a writable record and a hidden field. Rehearse updating an overridden template. |
+| Avo resource | Map field visibility, actions and policy scope. Introduce assistant access and external MCP access separately. | Compare the tools visible to two roles, revoke access and review a proposed write with a second operator. Record any dependency on per-connection resource limits. |
+
+For each migrated screen, record the old and new resource, policy exceptions, unsupported workflows, acceptance results and how to switch the route back. [Resource declarations]({% link _core_features/resources-and-fields.md %}) · [Association editors]({% link _core_features/associations.md %}) · [Compare admin gems]({% link _getting_started/comparison.md %}).
+
+## 0.8.0 milestone
+
+The 0.6 through 0.9 milestones are included in the 1.0.0 development line.
+
+**Import drafts.** For staged CSV review, run `bin/rails generate rails_ai_admin:install --skip` and `bin/rails db:migrate` to install the import-drafts table. If your host overrides `resource_import`, update its upload form to template revision 2 to expose **Review CSV import**. Schedule `bin/rails rails_ai_admin:prune` to delete expired drafts. The review uses the existing import and create grants. [CSV export and import]({% link _core_features/csv-export.md %}).
+
+**Data quality rules.** No migration. Register rules in `config.quality_rules` and grant each one with `run_quality_rule?(context:, resource:, rule:)`; every preset, including `FullAccessAdapter`, denies it. If you copied `resources/index.html.erb`, add the **Data quality** link shown when `@quality_rules_available` is true, as in the default template, and merge the current default and review its source and contract headers. Revision 10 introduced the quality-rule link. A rule's evidence must name declared, visible scalar fields, or the check raises `ConfigurationError`. [Data Quality Rules]({% link _core_features/data-quality.md %}).
+
+## 0.7.0 milestone
+{: #upgrade-to-070 }
+
+These changes are included in the 1.0 upgrade above. Use the current installed templates when merging an older host override.
 
 The installer copies four migrations. They add approval, verification and undo
 columns to `rails_ai_admin_operation_runs` and the proposer to
@@ -80,14 +98,10 @@ drain task still handles up to 100 items per run.
 `config.async_bulk_limit` records by query or filters (1,000 by default).
 Lower the limit if your reviewers should not confirm that many at once.
 
-## Upgrade to 0.6.0
+## 0.6.0 milestone
+{: #upgrade-to-060 }
 
-0.6.0 was not released on its own; its changes ship in the next release from `main`. Run these commands from the host application.
-
-```sh
-bundle update rails_ai_admin
-bin/rails rails_ai_admin:doctor
-```
+The 0.6 milestone is included in the 1.0 upgrade above.
 
 There is no new migration. Install 0.5.0 and run its migration first if the
 host is on 0.4.x or earlier.

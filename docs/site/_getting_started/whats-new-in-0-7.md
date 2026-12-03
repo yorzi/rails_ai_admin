@@ -1,7 +1,7 @@
 ---
 layout: default
 title: What's New in 0.7
-nav_order: 6
+nav_order: 8
 description: A second person can approve risky operations, results are checked after they commit, committed changes can be undone once, large bulk changes run in the background, and one Tasks page shows what waits and what ran.
 ---
 
@@ -10,7 +10,7 @@ description: A second person can approve risky operations, results are checked a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-0.7.0 is in development; this page describes the `main` branch. It builds on
+These changes were introduced during the 0.7 milestone and are included in [the 1.0 line]({% link _getting_started/whats-new-in-1-0.md %}). It builds on
 [What's New in 0.6]({% link _getting_started/whats-new-in-0-6.md %}).
 {: .note }
 

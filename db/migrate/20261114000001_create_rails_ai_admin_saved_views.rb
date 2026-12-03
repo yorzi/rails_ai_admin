@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CreateRailsAiAdminSavedViews < ActiveRecord::Migration[8.0]
+class CreateRailsAiAdminSavedViews < ActiveRecord::Migration[7.0]
   def change
     create_table :rails_ai_admin_saved_views do |t|
       t.string :actor_ref, :tenant_ref, null: false, limit: 150

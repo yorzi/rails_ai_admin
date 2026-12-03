@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CreateRailsAiAdminRecipes < ActiveRecord::Migration[8.0]
+class CreateRailsAiAdminRecipes < ActiveRecord::Migration[7.0]
   def change
     create_table :rails_ai_admin_recipes, id: :string, limit: 36 do |t|
       t.string :tenant_ref, :owner_ref, :owner_epoch, :principal_ref, :principal_epoch, null: false, limit: 150

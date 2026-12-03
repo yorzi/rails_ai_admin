@@ -56,6 +56,94 @@ class CsvExportIntegrationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  class ExportContext < TestContext
+    class_attribute :delivery, :resolved_context
+
+    def resolve_job(**) = resolved_context
+    def deliver_csv_export(**options) = self.class.delivery.call(**options)
+  end
+
+  def queue_export(params = {})
+    post "/backoffice/articles/exports", params: params.merge(delivery: "background")
+    assert_response :see_other
+    job = ActiveJob::Base.queue_adapter.enqueued_jobs.last
+    assert_equal RailsAiAdmin::CsvExportJob, job.fetch(:job)
+    job.fetch(:args)
+  end
+
+  def test_queued_export_is_private_scoped_and_delivered_once
+    with_essential_resources do
+      get "/backoffice/articles"
+      assert_select "button[value=background]", count: 0
+      post "/backoffice/articles/exports", params: { delivery: "background" }
+      assert_response :not_found
+    end
+    with_essential_resources(context_adapter: ExportContext.name) do
+      get "/backoffice/articles"
+      assert_select "button[value=background]"
+      args = queue_export(q: "Quote")
+      refute_includes args.inspect, "Quote"
+      ExportContext.resolved_context = context
+      deliveries = []
+      ExportContext.delivery = ->(**delivery) { deliveries << delivery }
+      2.times { RailsAiAdmin::CsvExportJob.perform_now(*args) }
+      file = deliveries.sole
+      assert_equal [ context.actor_ref, :articles ], [ file.fetch(:context).actor_ref, file.fetch(:resource).key ]
+      assert_includes file.fetch(:csv), 'Quote ""me""'
+      refute_includes file.fetch(:csv), "First"
+      refute_includes file.fetch(:csv), "Other tenant"
+      assert_equal %w[requested succeeded], RailsAiAdmin::AuditEvent.where(correlation_ref: file.fetch(:export_id)).order(:id).pluck(:status)
+    end
+  ensure
+    ExportContext.delivery = ExportContext.resolved_context = nil
+  end
+
+  def test_delivery_failure_can_retry_under_fresh_field_grants
+    with_essential_resources(context_adapter: ExportContext.name) do
+      ExportContext.resolved_context = context
+      args = queue_export(q: "First")
+      ExportContext.delivery = ->(**) { raise IOError }
+      assert_raises(IOError) { RailsAiAdmin::CsvExportJob.perform_now(*args) }
+      assert_equal "requested", RailsAiAdmin::AuditEvent.last.status
+      EssentialFixtures::Policy.read = %i[id title]
+      ExportContext.delivery = ->(csv:, **) do
+        assert_includes csv, "First"
+        refute_includes csv, "ada@example.com"
+      end
+      RailsAiAdmin::CsvExportJob.perform_now(*args)
+      assert_equal "succeeded", RailsAiAdmin::AuditEvent.last.status
+    end
+  ensure
+    ExportContext.delivery = ExportContext.resolved_context = nil
+  end
+
+  def test_worker_rechecks_export_grant_identity_expiry_and_row_limit
+    ExportContext.delivery = ->(**) { flunk "Denied export reached the host" }
+    with_essential_resources(context_adapter: ExportContext.name, export_limit: 2) do
+      ExportContext.resolved_context = context
+      over_limit = queue_export
+      RailsAiAdmin::CsvExportJob.perform_now(*over_limit)
+      assert_equal "EXPORT_LIMIT", RailsAiAdmin::AuditEvent.last.code
+      changed_identity = queue_export
+      ExportContext.resolved_context = context(actor: 2)
+      RailsAiAdmin::CsvExportJob.perform_now(*changed_identity)
+      assert_equal "failed", RailsAiAdmin::AuditEvent.last.status
+      ExportContext.resolved_context = context
+      revoked = queue_export(q: "Quote")
+      EssentialFixtures::Policy.export = false
+      RailsAiAdmin::CsvExportJob.perform_now(*revoked)
+      assert_equal "failed", RailsAiAdmin::AuditEvent.last.status
+      EssentialFixtures::Policy.export = true
+      expired = queue_export(q: "Quote")
+      travel 25.hours do
+        RailsAiAdmin::CsvExportJob.perform_now(*expired)
+        assert_equal "APPROVAL_EXPIRED", RailsAiAdmin::AuditEvent.last.code
+      end
+    end
+  ensure
+    ExportContext.delivery = ExportContext.resolved_context = nil
+  end
+
   def test_export_needs_its_grant_csrf_and_a_bounded_list
     EssentialFixtures::Policy.export = false
     with_essential_resources do

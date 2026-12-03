@@ -128,7 +128,7 @@ raises `AccessDenied` with `INVALID_QUERY`; the query API never falls back.
 
 ## Templates and Tests
 
-The `resource_index` template (revision 3) receives `list_scopes` (current
+The `resource_index` template receives `list_scopes` (current
 granted definitions) and `current_scope` (the applied name, or nil). An override
 should keep the labelled `nav.raa-scopes` links, `aria-current="true"` on the
 applied scope, and the hidden `scope` field in the search form.
@@ -140,5 +140,4 @@ RailsAiAdmin::TestKit.assert_named_scopes(context: context, resource: OrderAdmin
   expected: %w[drafts reviewed all])
 ```
 
-Scopes do not add record counts, saved views or typed filters. Those remain
-planned work; see the development status.
+Combine a named scope with [typed filters]({% link _core_features/typed-filters.md %}) and keep the combination in a [saved view]({% link _core_features/saved-views.md %}).

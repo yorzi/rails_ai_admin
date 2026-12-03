@@ -104,7 +104,7 @@ module RailsAiAdmin
       @form_values = input.is_a?(Hash) ? input.stringify_keys.slice(*names).reject { |_, value| value.is_a?(Array) || value.is_a?(Hash) } : {}
       @errors, @failure_code = result.errors, result.code
       status = case result.code
-      when "VALIDATION_FAILED" then :unprocessable_content
+      when "VALIDATION_FAILED" then 422
       when "CONFLICT" then :conflict
       else :service_unavailable
       end

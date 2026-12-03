@@ -5,6 +5,15 @@ module RailsAiAdmin
   class Engine < ::Rails::Engine
     isolate_namespace RailsAiAdmin
 
+    initializer "rails_ai_admin.runtime" do
+      # Rails main prereleases are exercised separately by the advisory job.
+      issue = RailsAiAdmin.rails_version_problem(Rails.gem_version)
+      raise ConfigurationError, issue if issue && !Rails.gem_version.prerelease?
+      if Rails::VERSION::MAJOR == 7 && Gem::Version.new(JSON::VERSION) >= Gem::Version.new("3")
+        raise ConfigurationError, 'Rails 7 needs gem "json", ">= 2.13", "< 3" in the host Gemfile.'
+      end
+    end
+
     initializer "rails_ai_admin.request_logging" do |app|
       app.middleware.insert_before Rails::Rack::Logger, RequestLogFilter
     end

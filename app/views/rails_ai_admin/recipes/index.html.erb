@@ -3,7 +3,7 @@
 <%= link_to t("rails_ai_admin.tasks.title"), admin_tasks_path %>
 <% if @recipes.empty? %><p><%= t("rails_ai_admin.recipes.empty") %></p><% end %>
 <% @recipes.each do |recipe, runs| %>
-  <section>
+  <section class="raa-dashboard-section">
     <h2><%= recipe.name %></h2>
     <p><%= recipe.instructions %></p>
     <p>v<%= recipe.version %> · <%= recipe.trigger_kind.humanize %> · <%= recipe.enabled? ? t("rails_ai_admin.recipes.enabled") : t("rails_ai_admin.recipes.paused") %></p>

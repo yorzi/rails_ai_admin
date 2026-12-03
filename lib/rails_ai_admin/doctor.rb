@@ -176,7 +176,7 @@ module RailsAiAdmin
           same_pool = model.connection_pool.equal?(OperationRun.connection_pool) && model.connection_pool.equal?(AuditEvent.connection_pool) && model.connection_pool.equal?(WorkItem.connection_pool)
           version = RecordVersion.strategy(model)
           writable = !resource.readonly?
-          status = writable && (!same_pool || version.nil? || model.composite_primary_key?) ? :error : :ok
+          status = writable && (!same_pool || version.nil? || model.primary_key.is_a?(Array)) ? :error : :ok
           status = :error if writable && !%w[SQLite PostgreSQL].include?(model.connection.adapter_name)
           message = "same_pool=#{same_pool}; version=#{version || "missing"}; readonly=#{resource.readonly?}. Host callbacks must be database-only. " \
             "List pages omit in-scope records that deny show; check scope/show agreement with TestKit.assert_scope_matches_show."
@@ -204,16 +204,9 @@ module RailsAiAdmin
 
     def queue_name(config) = config.respond_to?(:queue_name) ? config.queue_name.to_s : "rails_ai_admin"
 
-    # The gemspec requires Rails 8.1 from its patched release; a host that
-    # loads the engine some other way still gets the answer here.
-    PATCHED_RAILS = { "8.1" => "8.1.4.1" }.freeze
-
     def rails_check(version: Rails.gem_version)
-      series = version.segments.first(2).join(".")
-      patched = PATCHED_RAILS[series]
-      return Check.new("rails", :ok, "Rails #{version} is at or above the patched #{series} release.") if patched && version >= Gem::Version.new(patched)
-      return Check.new("rails", :error, "Rails #{version} is outside the supported series (#{PATCHED_RAILS.keys.join(', ')}).") unless patched
-      Check.new("rails", :error, "Rails #{version} is older than the patched #{series} release (#{patched}). Update Rails; known advisories affect this version.")
+      issue = RailsAiAdmin.rails_version_problem(version)
+      Check.new("rails", issue ? :error : :ok, issue || "Rails #{version} is supported.")
     end
 
     # Says plainly when the policy is the trusted-staff preset, and whether

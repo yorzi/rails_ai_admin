@@ -311,8 +311,7 @@ Ruby query keeps `recover_empty_page: false` by default. Page numbers stop at
 1000 and search strings at 200 characters; invalid encoding and C0/DEL control
 characters are rejected before database use.
 [List Navigation]({% link _core_features/list-navigation.md %}) explains retained
-state, current-grant revalidation and the 25,000-row maximum recovery count. Filter AST,
-keyset pagination, saved views and association sorting are future work.
+state, current-grant revalidation and the 25,000-row maximum recovery count. See [Typed Filters]({% link _core_features/typed-filters.md %}), [Saved Views]({% link _core_features/saved-views.md %}) and [Index Tables]({% link _core_features/index-tables.md %}) for filter, saved-view and reference sorting options.
 
 ## Next Steps
 

@@ -30,10 +30,10 @@ class AssistantEvalRecordedTest < ActiveSupport::TestCase
     skip "recording" if RecordedProvider::RECORD || RecordedProvider::REGRADE
     grades = RecordedProvider.manifest.dig("eval", MODEL)
     assert grades, "record the evaluation (test/support/recorded_provider.rb)"
-    assert_equal AssistantEval.questions.map { |question| question.fetch("id") }.sort, grades.keys.sort
+    assert_equal AssistantEval.recorded_questions.map { |question| question.fetch("id") }.sort, grades.keys.sort
   end
 
-  AssistantEval.questions.each do |question|
+  AssistantEval.recorded_questions.each do |question|
     id = question.fetch("id")
     define_method("test_recorded_eval_#{id.tr('-', '_')}") do
       with_recorded_assistant(model: MODEL) do

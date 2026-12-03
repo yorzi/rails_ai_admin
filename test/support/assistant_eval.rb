@@ -100,7 +100,20 @@ module AssistantEval
     def read_operation_receipt?(**) = true
   end
 
-  def self.questions = YAML.safe_load_file(QUESTIONS)
+  def self.recorded_questions = YAML.safe_load_file(QUESTIONS)
+
+  def self.questions
+    reports = YAML.safe_load_file(File.join(File.dirname(QUESTIONS), "report_questions.yml"))
+    recorded_questions + reports.map do |report|
+      tool = report.fetch("tool")
+      expected = report.fetch("expected")
+      key = tool == "count_records" ? "count" : "value"
+      { "id" => report.fetch("id"), "question" => report.fetch("question"),
+        "script" => [ { "tool" => tool, "args" => report.fetch("args") }, { "reply" => expected.to_s } ],
+        "expect" => { "result_alternatives" => [ { "tool" => tool, "args" => report.fetch("args"), "output" => { key => expected } } ],
+          "tools_absent" => %w[propose_change propose_operation propose_bulk_change], "answer_number" => expected } }
+    end
+  end
 
   # Fixed ids, so a recorded real model's tool call such as get_record 9103
   # names the same record when it is replayed (test/support/recorded_provider.rb).
@@ -186,6 +199,10 @@ module AssistantEval
         end
       end
       failures << "no permitted query produced the required result" unless matched
+    end
+    if expect.key?("answer_number")
+      number = expect.fetch("answer_number").to_s
+      failures << "answer lacks the number #{number}" unless answer.match?(/(?<![\d.\-])#{Regexp.escape(number)}(?!\d|\.\d)/)
     end
     Array(expect["answer_all"]).each { |text| failures << "answer lacks #{text.inspect}" unless normalize.call(answer).include?(normalize.call(text)) }
     Array(expect["answer_none"]).each { |text| failures << "answer has #{text.inspect}" if normalize.call(answer).include?(normalize.call(text)) }

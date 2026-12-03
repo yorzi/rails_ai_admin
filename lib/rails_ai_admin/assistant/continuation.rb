@@ -34,7 +34,7 @@ module RailsAiAdmin
       # Server-written summary of the committed outcome; no Surface input text.
       def content(review, outcome, decision = "confirmed")
         subject = "#{review.resource.label.singularize} \"#{Integrations::ToolViews.subject(review)}\""
-        action = review.definition.custom? ? review.definition.description.to_s.truncate(120) : "#{review.definition.key} #{review.resource.label.singularize.downcase_first}"
+        action = review.definition.custom? ? review.definition.description.to_s.truncate(120) : "#{review.definition.key} #{RailsAiAdmin::Presentation.downcase_first(review.resource.label.singularize)}"
         verb = decision == "dismissed" ? "dismissed" : "confirmed"
         "Review result: the user #{verb} \"#{action}\" for #{subject}. #{outcome}"
       end

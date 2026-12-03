@@ -350,8 +350,7 @@ database durability and lease fencing do not prove downstream exactly-once effec
 This is a bounded fixed-manifest implementation, not completion of the full batch
 roadmap. Global operations, custom CRUD replacement, retention and general
 reconciliation remain planned; the [Tasks]({% link _core_features/tasks.md %})
-page lists running and finished jobs. AI/Surface dispatch and real-provider validation remain separate work.
-All full release Gates remain open.
+page lists running and finished jobs. An eligible assistant bulk proposal can enter this reviewed collection workflow. See [Change Many Records in One Review]({% link _advanced/admin-assistant.md %}#change-many-records-in-one-review) for its narrower contract.
 
 ## Next Steps
 

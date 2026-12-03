@@ -19,7 +19,7 @@ module RailsAiAdmin
     end
 
     def supported?(model)
-      !strategy(model).nil? && !model.composite_primary_key?
+      !strategy(model).nil? && !model.primary_key.is_a?(Array)
     end
 
     # A nonnegative Integer. A record whose updated_at is still NULL is

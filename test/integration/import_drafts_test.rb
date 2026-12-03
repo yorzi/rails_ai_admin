@@ -89,6 +89,32 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_owner_can_stop_outstanding_rows_after_a_chunk_commits
+    with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
+      upload("Title,Views\n" + (1..101).map { |i| "Batch #{i},#{i}\n" }.join)
+      path = response.location
+      follow_redirect!
+      post "#{path}/confirm", params: { review_digest: digest }
+      draft = RailsAiAdmin::ImportDraft.sole
+      RailsAiAdmin::Presentation::ImportBatch.process(draft.id)
+      post "/test/sign_in/2"
+      post "#{path}/cancel"
+      assert_response :not_found
+      assert_equal 76, draft.rows.where(status: "queued").count
+      post "/test/sign_in/1"
+      2.times { post "#{path}/cancel"; assert_response :see_other }
+      follow_redirect!
+      assert_select "[role=status]", text: /Stopped 76 waiting rows/
+      assert_select "form[action$='/cancel']", count: 0
+      refute RailsAiAdmin::Presentation::ImportBatch.process(draft.id)
+      assert_equal 25, draft.reload.created_count
+      assert_equal 76, draft.rows.where(status: "skipped", error_code: "CANCELLED", input_blob: nil).count
+      assert_equal "cancelled", RailsAiAdmin::AdminTask.find(draft.id).status
+      post "#{path}/retry", params: { review_digest: RailsAiAdmin::Presentation::ImportBatch.retry_digest(draft) }
+      assert_response :conflict
+    end
+  end
+
   def test_confirmed_large_import_resumes_downloads_and_retries_only_failed_rows
     with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
       upload("Title,Views\n" + (1..100).map { |i| "Batch #{i},#{i}\n" }.join + "Cannot save,-5\n")
@@ -130,8 +156,8 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  class JobContext < TestContext
-    def resolve_job(**args) = OperationJobContext.new.resolve_job(**args)
+  class JobContext < OperationJobContext
+    self.epoch = "1"
   end
 
   def test_failed_save_rolls_back_every_create_and_the_draft_claim

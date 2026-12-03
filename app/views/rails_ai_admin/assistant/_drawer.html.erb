@@ -1,6 +1,6 @@
 <% page_context = assistant_page_context %>
-<aside id="raa-assistant-drawer" class="raa-drawer" hidden aria-label="<%= t("rails_ai_admin.assistant.drawer.title") %>"
-  data-raa-drawer-target="panel"
+<dialog id="raa-assistant-drawer" class="raa-drawer" hidden aria-label="<%= t("rails_ai_admin.assistant.drawer.title") %>"
+  data-raa-drawer-target="panel" data-action="cancel->raa-drawer#cancel"
   data-owner-digest="<%= assistant_drawer_owner_digest %>"
   data-page-context-token="<%= page_context&.token %>"
   data-page-context-label="<%= page_context&.label %>"
@@ -28,4 +28,4 @@
       <p class="raa-drawer-loading"><%= t("rails_ai_admin.assistant.waiting") %></p>
     <% end %>
   </div>
-</aside>
+</dialog>

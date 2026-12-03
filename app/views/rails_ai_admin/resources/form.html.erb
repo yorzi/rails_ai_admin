@@ -1,6 +1,6 @@
 <% parent_path = parent_return_path %>
 <p><% if parent_path %><%= link_to parent_return.resource.label.singularize, parent_path %><% else %><%= link_to list_return_label, list_return_path %><% end %></p>
-<% heading = @operation == :create ? t("rails_ai_admin.resources.new", label: @resource.label.singularize.downcase_first) : t("rails_ai_admin.resources.edit_title", label: record_label(@resource, @record)) %>
+<% heading = @operation == :create ? t("rails_ai_admin.resources.new", label: RailsAiAdmin::Presentation.downcase_first(@resource.label.singularize)) : t("rails_ai_admin.resources.edit_title", label: record_label(@resource, @record)) %>
 <% admin_title heading, @resource.label %>
 <h1><%= heading %></h1>
 <% target = @operation == :create ? resources_path(resource: @resource.key) : resource_path(resource: @resource.key, id: @record.id) %>

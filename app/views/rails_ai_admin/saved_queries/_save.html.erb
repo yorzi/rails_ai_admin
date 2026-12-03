@@ -1,4 +1,4 @@
-<details>
+<details class="raa-save-report">
   <summary><%= t("rails_ai_admin.reports.save") %></summary>
   <%= form_with url: saved_queries_path(resource: resource.key), local: true, data: { turbo_frame: "_top" } do |form| %>
     <%= hidden_field_tag :definition, definition.to_json, id: nil %>

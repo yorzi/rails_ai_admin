@@ -85,9 +85,10 @@ module RailsAiAdmin
           model = child.model_class
           records = Queries::List.unique_records(access.relation.where(field.column => record.id))
             .reorder(model.arel_table[model.primary_key].asc).limit(definition.limit + 1).to_a
-          rows = records.first(definition.limit).filter_map do |child_record|
+          rows = records.filter_map do |child_record|
             begin
               access.authorize!(:show, child_record)
+              next unless access.fields(:read, child_record, view: :index).include?(field)
             rescue AccessDenied
               next
             end
@@ -99,7 +100,7 @@ module RailsAiAdmin
             Row.new(child_record.id.to_s.freeze, access.record_label(child_record, view: :index).freeze, true, editable)
           end
           filter = access.fields(:filter).include?(field) ? { field.name.to_s => { "eq" => record.id.to_s } }.freeze : nil
-          Panel.new(definition.name, definition.caption, child.key, rows.freeze, records.size > definition.limit, filter,
+          Panel.new(definition.name, definition.caption, child.key, rows.first(definition.limit).freeze, rows.size > definition.limit, filter,
             access.named_scopes.any?(&:default?), definition.single, creatable(access, field, record),
             { "resource" => parent.key.to_s, "id" => record.id.to_s }.freeze)
         rescue AccessDenied
@@ -110,6 +111,7 @@ module RailsAiAdmin
           child = access.relation.new
           access.authorize!(:create, child)
           return unless access.fields(:write, child, operation: :create).include?(field)
+          return if field.options[:membership_policy] && !access.association_change_allowed?(child, field, :attach, record.id.to_s)
           { field.name.to_s => record.id.to_s }.freeze
         rescue AccessDenied
           nil

@@ -102,9 +102,19 @@ If a target disappears after that check and a database foreign key rejects the
 write, the whole transaction rolls back and the result is `CONFLICT`. Add a
 foreign-key constraint to make that race visible.
 
-The field's write grant is the reparenting authority: granting `:customer` lets
-an actor move an order to another visible customer. A separate attach/detach
-policy is not implemented.
+### Grant attaching and detaching separately
+
+By default, writable reference fields on existing hosts keep the 0.5 behavior. Declare `belongs_to :customer, membership_policy: :explicit` to require a separate host decision for each change. A move needs both permission to detach the old key and permission to attach the new key. Keeping the same value needs neither. An attach still requires a visible target. The same option works on join-backed `references` lists. Hidden list members are preserved.
+
+```ruby
+def change_association?(context:, resource:, record:, field:, action:, target_id:)
+  return false unless resource.key == :orders && field == :customer
+  return true if context.actor.admin?
+  action == :attach && context.actor.operator? && record.new_record?
+end
+```
+
+The default adapter denies explicit changes. Pundit hosts define `change_association?(field, action, target_id)` on the mapped record policy. Target IDs are strings. The Runner checks these grants during preview and again at execution, including native update undo. For a direct one-to-many association, put the explicit grant on the child's `belongs_to`. A writable direct `references` declaration with destructive dependent behavior is refused. To delete a child, use its separately authorized destroy action.
 
 ## Filtering by Reference
 
@@ -284,5 +294,4 @@ target grants.
   reference (`order.customer.account.name`).
 * Polymorphic associations, and editing a `has_one` child from its parent.
 * Editing children inside the parent's form in one save (nested forms); use
-  the panel's Add and Edit links, attach/detach/reparent policies and the dependent-destroy
-  preview required by CRUD-021.
+  the panel's Add and Edit links for individual changes.

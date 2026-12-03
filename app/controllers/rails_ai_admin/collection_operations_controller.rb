@@ -74,7 +74,7 @@ module RailsAiAdmin
         load_form
         @form_values = input.is_a?(Hash) ? input.stringify_keys.slice(*@form_fields.map { |field| field.name.to_s }).reject { |_, value| value.is_a?(Array) || value.is_a?(Hash) } : {}
         @errors = result.errors
-        render :new, status: :unprocessable_content
+        render :new, status: 422
       else
         render :failure, status: %w[TIMEOUT OPERATION_FAILED].include?(result.code) ? :service_unavailable : :conflict
       end

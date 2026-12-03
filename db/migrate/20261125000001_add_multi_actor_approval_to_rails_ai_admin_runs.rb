@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AddMultiActorApprovalToRailsAiAdminRuns < ActiveRecord::Migration[8.0]
+class AddMultiActorApprovalToRailsAiAdminRuns < ActiveRecord::Migration[7.0]
   def change
     change_table :rails_ai_admin_operation_runs do |t|
       t.string :proposed_by_actor_ref, limit: 150

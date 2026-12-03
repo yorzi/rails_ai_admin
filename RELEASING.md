@@ -1,10 +1,10 @@
 # Releasing
 
-The owner authorized publication of the 0.5.0 Public Preview on 2026-11-22.
-The release commit opens `allowed_push_host`. Development continues as
-`0.9.0.dev` with publishing blocked.
+The latest published gem is [0.5.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0). The next release target is 1.0.0. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [remaining acceptance checks](ROADMAP.md). Development packages use a blocked push host.
 
 ## Candidate checks
+
+Verify the three Rails 7 packaged-host jobs and the Rails 7.2 engine suite for the release commit. [Local reproduction](CONTRIBUTING.md#rails-7-compatibility)
 
 Run these against the candidate, using disposable PostgreSQL databases:
 
@@ -30,22 +30,31 @@ Ruby dependency advisories and npm advisories. Record executed combinations in
 `COMPATIBILITY.md`; local results do not establish that remote CI passed. The
 candidate check accepts a closed publishing gate and never publishes.
 
-Run the 0.9 Chromium tour against a freshly seeded offline demo as described in `CONTRIBUTING.md`. It covers chat chart refresh and persistence, separate-person approval of a collection, background CSV progress and account switching.
+Run the screenshot tour and the recipes Chromium tour against a freshly seeded offline demo as described in `CONTRIBUTING.md`. It covers chat chart refresh and persistence, separate-person approval of a collection, background CSV progress and account switching.
+
+For 1.0, start with the published 0.5.0 gem. Set `RAA_PREVIOUS_GEM` to the local copy and run `bundle exec ruby script/packaged_upgrade_smoke.rb` after building the candidate. The script verifies the published checksum, uses the tagged fixture, queues a reviewed collection and resumes it under both the upgraded package and the restored old package. SQLite requires the sqlite3 CLI. For the Devise host, set `RAA_UPGRADE_DATABASE_URL` and `RAA_RESTORE_DATABASE_URL` to two distinct, empty PostgreSQL test databases and put the PostgreSQL client binaries on PATH. The PostgreSQL databases are disposable and keep their contents after the run.
+
+With the packaged SQLite host installed, create a fresh disposable database, run the host migrations against it and run `script/support/list_benchmark.rb` via that host's `bin/rails runner`. Supply `RAILS_ENV=test` and the same absolute `DATABASE_URL` for migration and measurement. The benchmark checks results, records p95 latency, SQL statements and Ruby allocations, and rolls back its synthetic data.
+
+Generate the candidate's CycloneDX JSON with `bundle exec ruby script/release_sbom.rb > pkg/rails_ai_admin.cdx.json` after the reproducible build and frontend asset check. It includes the package SHA-256, the Ruby runtime dependency graph resolved on the build platform, and the embedded browser libraries. Verify the JSON against the CycloneDX 1.6 schema. Generate a new inventory for the final tagged package.
+
+Also rehearse the documented upgrade on an independent host with representative records and audit history. Verify the previous gem against its RubyGems SHA-256, record the migration count, run the installer twice and restore the previous package and database snapshot together. Record the result and the limits of the rehearsal in `COMPATIBILITY.md`.
+
+Check both the development and documentation lockfiles against a current Ruby advisory database, and run `npm audit --prefix frontend --audit-level=high`. Build the versioned guides and API references, including links from the candidate release notes to installation, upgrade and workflow guides.
 
 Before approval, review generated resource exposure, tenant policies and the
-upgrade guide. A human screen-reader pass, independent host trial, native OpenAI and Anthropic
-API checks and repeated live runs remain open. The recorded OpenRouter replays in
+upgrade guide. A human screen-reader pass, three representative migration trials, an independent installation, native OpenAI and Anthropic API checks and repeated live runs remain open. The recorded OpenRouter replays in
 `test/cassettes/openrouter` are evidence that the engine handles those model
 replies, not of how a model answers today; if the assistant's instructions or
 tools changed since the manifest's recording date, record them again first
 (`test/support/recorded_provider.rb`). Nested child forms that save with the
-parent, polymorphic references and separate attach/detach grants remain future work. The 0.9 development line includes reviewed background collections and opt-in undo.
+parent and polymorphic references remain P1 candidates. The 1.0 development line includes explicit association grants, reviewed background collections and opt-in undo.
 
 ## After owner approval
 
 1. Synchronize the final version in `lib/rails_ai_admin/version.rb`, `Gemfile.lock`,
    both `spec_hosts/*/Gemfile` pins and `docs/site/_config.yml`. Set `released: true`,
-   date the versioned changelog section and update release history and upgrade notes.
+   date the versioned changelog section and update release history and upgrade notes. Update the published-version pointers in README, SECURITY, roadmap, demo and support material. Check both the stable site install command and the next-site source instructions.
 2. Open `allowed_push_host` to `https://rubygems.org` only in the approved release
    commit. Build and run `release:check`, then push for CI. Merge only after the
    exact commit passes. No publishing is performed by the ordinary CI workflow.

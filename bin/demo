@@ -145,7 +145,7 @@ puts <<~TEXT
     Start:     http://127.0.0.1:#{options[:port]}/login → Sign in as Admin
     Reports:   Overview → Orders by review state
     Recipes:   Tasks → Recipes → First customer award → Run for review; sign in as Reviewer to approve
-    Batch:     Articles → Import CSV → Review CSV import using #{DISPLAY_TARGET}/articles-batch.csv
+    Batch:     Articles → List tools → Import CSV → Review CSV import using #{DISPLAY_TARGET}/articles-batch.csv
     CSV:       #{DISPLAY_TARGET}/articles-import.csv
     Chat:      #{admin}/assistant → New conversation
 TEXT

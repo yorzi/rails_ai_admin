@@ -5,13 +5,16 @@ module RailsAiAdmin
   class ImportsController < ApplicationController
     before_action :load_import
 
-    before_action :load_draft, only: %i[show update confirm suggest failed retry_failed]
+    before_action :load_draft, only: %i[show update confirm suggest failed retry_failed cancel]
 
     def new; end
 
     def show
       @preview = @review.preview(@draft) if @draft.status == "draft"
-      @counts = @draft.rows.group(:status).count if @draft.try(:execution_zone)
+      if @draft.try(:execution_zone)
+        @counts = @draft.rows.group(:status).count
+        @cancelled_count = Presentation::ImportBatch.cancelled_rows(@draft).count
+      end
     end
 
     def suggest
@@ -52,6 +55,11 @@ module RailsAiAdmin
       send_data Presentation::ImportBatch.failed_csv(@review, @draft), filename: "#{@resource.key}-failed.csv", type: "text/csv; charset=utf-8"
     end
 
+    def cancel
+      Presentation::ImportBatch.cancel!(@review, @draft)
+      redirect_to resource_import_draft_path(resource: @resource.key, id: @draft.id), status: :see_other
+    end
+
     def retry_failed
       Presentation::ImportBatch.retry!(@review, @draft, params[:review_digest])
       dispatch_batch
@@ -67,12 +75,12 @@ module RailsAiAdmin
       file = params[:file]
       unless file.is_a?(ActionDispatch::Http::UploadedFile)
         @problem = t("rails_ai_admin.imports.choose_file")
-        return render(:new, status: :unprocessable_content)
+        return render(:new, status: 422)
       end
       raise AccessDenied, "INVALID_QUERY" unless params[:mode].nil? || %w[check import review].include?(params[:mode])
       if file.size > Presentation::CsvImport::MAX_BYTES
         @problem = t("rails_ai_admin.imports.too_large")
-        return render(:new, status: :unprocessable_content)
+        return render(:new, status: 422)
       end
       if params[:mode] == "review"
         raise ConfigurationError, "Install the import-drafts migration" unless ImportDraft.table_exists?
@@ -80,10 +88,10 @@ module RailsAiAdmin
         return redirect_to resource_import_draft_path(resource: @resource.key, id: draft.id), status: :see_other
       end
       @report = @import.call(file.read, write: params[:mode] == "import")
-      render :new, status: @report.failed.any? ? :unprocessable_content : :ok
+      render :new, status: @report.failed.any? ? 422 : :ok
     rescue Presentation::CsvImport::Invalid => error
       @problem = error.message
-      render :new, status: :unprocessable_content
+      render :new, status: 422
     end
 
     private

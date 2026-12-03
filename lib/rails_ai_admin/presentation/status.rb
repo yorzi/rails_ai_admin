@@ -2,6 +2,8 @@
 
 module RailsAiAdmin
   module Presentation
+    def self.downcase_first(label) = label.sub(/\A./, &:downcase)
+
     # Fixed public status text. Exceptions, params and record values are not inputs.
     class Status < Data.define(:kind, :http_status, :code, :title, :message)
       DEFINITIONS = {

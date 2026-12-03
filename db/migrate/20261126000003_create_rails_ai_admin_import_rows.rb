@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CreateRailsAiAdminImportRows < ActiveRecord::Migration[8.0]
+class CreateRailsAiAdminImportRows < ActiveRecord::Migration[7.0]
   def change
     add_column :rails_ai_admin_import_drafts, :execution_zone, :string, limit: 64
     create_table :rails_ai_admin_import_rows do |t|

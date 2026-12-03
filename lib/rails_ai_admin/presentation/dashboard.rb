@@ -115,7 +115,7 @@ module RailsAiAdmin
           counts = Hash.new(0)
           values.first(TREND_LIMIT).compact.each { |value| counts[value.respond_to?(:in_time_zone) && !value.is_a?(Date) ? value.in_time_zone(zone).to_date : value.to_date] += 1 }
           days = (first..today).map { |day| [ day, counts[day] ] }
-          TrendValue.new(widget.label || "#{access.resource.label} by #{field.label.downcase_first}", days.freeze, values.size > TREND_LIMIT)
+          TrendValue.new(widget.label || "#{access.resource.label} by #{RailsAiAdmin::Presentation.downcase_first(field.label)}", days.freeze, values.size > TREND_LIMIT)
         end
       end
 

@@ -24,14 +24,14 @@ module RailsAiAdmin
       if selected_ids.empty?
         @review_signature = Operations::BulkChange.sign_review(@selection, params[:change], @ready) if @ready.any?
         @revise_error = t("rails_ai_admin.bulk_changes.revise.empty_selection")
-        return render :show, status: :unprocessable_content
+        return render :show, status: 422
       end
       raise AccessDenied, "INVALID_QUERY" unless (selected_ids - ready_ids).empty?
       revised_values = revised_input_values
       if revised_values.nil?
         @review_signature = Operations::BulkChange.sign_review(@selection, params[:change], @ready) if @ready.any?
         @revise_error = t("rails_ai_admin.bulk_changes.revise.invalid_values")
-        return render :show, status: :unprocessable_content
+        return render :show, status: 422
       end
       revised_selection = nil
       Selection.transaction do
@@ -62,7 +62,7 @@ module RailsAiAdmin
         remember_submission
         @review_signature = Operations::BulkChange.sign_review(@selection, params[:change], @ready)
         @revise_error = t("rails_ai_admin.bulk_changes.revise.confirm_changed")
-        return render :show, status: :unprocessable_content
+        return render :show, status: 422
       end
       return execute_async_bulk_change(decision) if @async_mode
       Operations::BulkChange.decide!(@selection, decision)

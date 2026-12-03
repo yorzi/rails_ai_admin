@@ -1,0 +1,22 @@
+<details class="raa-list-tools">
+  <summary><%= t("rails_ai_admin.resources.index.tools") %></summary>
+  <div class="raa-list-links">
+    <% if @exportable %>
+      <%= form_with url: resource_export_path(resource: @resource.key), method: :post, local: true, class: "raa-export", data: { turbo: false } do |form| %>
+        <%= list_state_fields("q", "sort", "direction", "scope", "filter") %>
+        <%= form.submit t("rails_ai_admin.exports.button"), class: "raa-secondary", name: nil %>
+        <% if RailsAiAdmin::CsvExportJob.available? %>
+          <%= form.button t("rails_ai_admin.exports.background"), type: "submit", name: "delivery", value: "background", class: "raa-secondary" %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if @quality_rules_available %><%= link_to t("rails_ai_admin.quality.title"), quality_rules_path(resource: @resource.key), class: "raa-button raa-secondary" %><% end %>
+    <% if @importable %><%= link_to t("rails_ai_admin.imports.button"), new_resource_import_path(resource: @resource.key), class: "raa-button raa-secondary" %><% end %>
+    <% if @deleted_records %><%= link_to t("rails_ai_admin.deleted_records.link"), deleted_records_path(resource: @resource.key, **navigation_params) %><% end %>
+    <% if reports %>
+      <%= link_to t("rails_ai_admin.reports.title"), saved_queries_path(resource: @resource.key) %>
+      <%= render "rails_ai_admin/saved_queries/save", resource: @resource, context: @context, definition: { kind: "list", search: navigation_state["q"], filters: navigation_state["filter"], sort: navigation_state["sort"], direction: navigation_state["direction"], scope: @current_scope || RailsAiAdmin::Queries::NamedScope::NONE }.compact %>
+    <% end %>
+    <% if assistant_for?(@resource) %><%= render "rails_ai_admin/assistant/ask", resource: @resource, record: nil %><% end %>
+  </div>
+</details>

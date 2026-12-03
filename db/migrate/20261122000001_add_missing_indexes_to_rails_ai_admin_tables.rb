@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AddMissingIndexesToRailsAiAdminTables < ActiveRecord::Migration[8.1]
+class AddMissingIndexesToRailsAiAdminTables < ActiveRecord::Migration[7.0]
   def change
     add_index :rails_ai_admin_batch_items, :selection_item_id, name: "raa_batch_selection_item"
     add_index :rails_ai_admin_batch_items, [ :status, :next_attempt_at ], name: "raa_batch_queued"

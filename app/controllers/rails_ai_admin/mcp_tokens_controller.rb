@@ -18,7 +18,7 @@ module RailsAiAdmin
       raise unless error.code == "INVALID_QUERY"
       @problem = t("rails_ai_admin.mcp.invalid")
       load_tokens
-      render :index, status: :unprocessable_content
+      render :index, status: 422
     end
 
     def revoke

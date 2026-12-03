@@ -7,9 +7,14 @@
   <% if @counts %>
     <% if tasks_available? %><%= link_to t("rails_ai_admin.tasks.title"), admin_task_path(id: @draft.id) %><% end %>
     <p><%= t("rails_ai_admin.imports.batch_status", pending: @counts.fetch("queued", 0), failed: @counts.fetch("failed", 0), skipped: @counts.fetch("skipped", 0)) %> <%= link_to t("rails_ai_admin.imports.batch_refresh"), resource_import_draft_path(resource: @resource.key, id: @draft.id) %></p>
+    <% if @counts["queued"] %>
+      <%= button_to t("rails_ai_admin.imports.batch_stop"), cancel_resource_import_path(resource: @resource.key, id: @draft.id) %>
+    <% elsif @cancelled_count.positive? %>
+      <p role="status"><%= t("rails_ai_admin.imports.batch_stopped", count: @cancelled_count) %></p>
+    <% end %>
     <% if @counts["failed"] %>
       <%= link_to t("rails_ai_admin.imports.batch_download"), failed_resource_import_path(resource: @resource.key, id: @draft.id) %>
-      <% unless @counts["queued"] %><%= button_to t("rails_ai_admin.imports.batch_retry"), retry_resource_import_path(resource: @resource.key, id: @draft.id), params: { review_digest: RailsAiAdmin::Presentation::ImportBatch.retry_digest(@draft) } %><% end %>
+      <% if !@counts["queued"] && @cancelled_count.zero? %><%= button_to t("rails_ai_admin.imports.batch_retry"), retry_resource_import_path(resource: @resource.key, id: @draft.id), params: { review_digest: RailsAiAdmin::Presentation::ImportBatch.retry_digest(@draft) } %><% end %>
     <% end %>
   <% end %>
   <p role="status"><%= t("rails_ai_admin.imports.created", count: @draft.created_count, total: @draft.row_count) %></p>

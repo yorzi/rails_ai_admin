@@ -65,6 +65,8 @@ module RailsAiAdmin
         counts = draft.rows.group(:status).count
         status = if counts["queued"]
           "executing"
+        elsif counts["skipped"] && cancelled_rows(draft).exists?
+          "cancelled"
         elsif counts["failed"]
           counts["failed"] == counts.values.sum ? "failed" : "partially_failed"
         else
@@ -109,6 +111,18 @@ module RailsAiAdmin
         draft.rows.where(status: "queued").update_all(status: "failed", error_code: code, updated_at: Time.current)
       end
 
+      def cancelled_rows(draft)
+        draft.rows.where(status: "skipped", error_code: "CANCELLED")
+      end
+
+      def cancel!(review, draft)
+        draft.with_lock do
+          review.authorize_batch!(draft)
+          stopped = draft.rows.where(status: "queued").update_all(status: "skipped", error_code: "CANCELLED", input_blob: nil, updated_at: Time.current)
+          sync_task!(draft) if stopped.positive?
+        end
+      end
+
       def retry_digest(draft)
         InputSchema.digest([ draft.confirmed_digest, draft.rows.where(status: "failed").order(:number).pluck(:id, :attempts, :error_code, :updated_at).map { |id, attempts, code, at| [ id, attempts, code, at.utc.iso8601(6) ] } ])
       end
@@ -116,7 +130,7 @@ module RailsAiAdmin
       def retry!(review, draft, digest)
         draft.with_lock do
           review.authorize_batch!(draft)
-          raise AccessDenied, "CONFLICT" if draft.rows.where(status: "queued").exists?
+          raise AccessDenied, "CONFLICT" if draft.rows.where(status: "queued").exists? || cancelled_rows(draft).exists?
           review.check_digest!(retry_digest(draft), digest)
           failed = draft.rows.where(status: "failed")
           raise AccessDenied, "CONFLICT" unless failed.exists?

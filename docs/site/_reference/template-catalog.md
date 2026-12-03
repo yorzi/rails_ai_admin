@@ -29,10 +29,7 @@ outside this ERB template catalog.
 
 The current catalog contains 37 entries; the table below is generated from
 `RailsAiAdmin::Templates::Catalog::ENTRIES` and lists each revision.
-Resource index revision 10 adds `quality_rules_available` for the Data quality link. Dashboard revision 4 supplies `counts` and `widgets`. New pages for record history,
-the audit log, search, CSV import and bulk delete start at revision 1 or, when
-they carry list navigation, revision 2. `session_links`
-(`rails_ai_admin/shared/_session.html.erb`, empty by default) holds the
+The index offers report saving, the dashboard receives pinned reports and the import page receives a review object. The `session_links` partial (`rails_ai_admin/shared/_session.html.erb`, empty by default) holds the
 signed-in user and sign-out links. Source bytes and context revision
 can change independently; always inspect the installed version when upgrading.
 
@@ -84,11 +81,11 @@ legacy visible_resources still includes hidden-menu resources. See
 | `status_page` | 1 | `rails_ai_admin/statuses/show.html.erb` | `admin_status`, `status_sign_in_path` | None |
 | `session_links` | 1 | `rails_ai_admin/shared/_session.html.erb` | `context` | None |
 | `resource_navigation` | 1 | `rails_ai_admin/shared/_navigation.html.erb` | None | `groups` |
-| `dashboard` | 4 | `rails_ai_admin/dashboard/index.html.erb` | `context`, `counts`, `widgets` | None |
+| `dashboard` | 5 | `rails_ai_admin/dashboard/index.html.erb` | `context`, `counts`, `widgets`, `reports` | None |
 | `audit_log` | 1 | `rails_ai_admin/audit/index.html.erb` | `context`, `log`, `filters`, `page`, `actor_labels` | None |
-| `resource_import` | 2 | `rails_ai_admin/imports/new.html.erb` | `context`, `resource`, `import`, `report`, `problem` | None |
+| `resource_import` | 3 | `rails_ai_admin/imports/new.html.erb` | `context`, `resource`, `import`, `review`, `report`, `problem` | None |
 | `search` | 1 | `rails_ai_admin/search/index.html.erb` | `context`, `query`, `sections` | None |
-| `resource_index` | 10 | `rails_ai_admin/resources/index.html.erb` | `context`, `resource`, `page`, `columns`, `rows`, `searchable`, `selectable`, `exportable`, `importable`, `sortable_fields`, `list_scopes`, `current_scope`, `filter_fields`, `omitted_rows`, `bulk_destroy`, `bulk_operations`, `saved_views`, `deleted_records`, `quality_rules_available`, `list_navigation` | None |
+| `resource_index` | 11 | `rails_ai_admin/resources/index.html.erb` | `context`, `resource`, `page`, `columns`, `rows`, `searchable`, `selectable`, `exportable`, `importable`, `sortable_fields`, `list_scopes`, `current_scope`, `filter_fields`, `omitted_rows`, `bulk_destroy`, `bulk_operations`, `saved_views`, `deleted_records`, `quality_rules_available`, `list_navigation` | None |
 | `resource_show` | 3 | `rails_ai_admin/resources/show.html.erb` | `context`, `resource`, `record`, `values`, `fields`, `operations`, `association_panels`, `list_navigation` | None |
 | `resource_history` | 2 | `rails_ai_admin/resources/history.html.erb` | `context`, `resource`, `record`, `history`, `actor_labels`, `list_navigation` | None |
 | `resource_associations` | 1 | `rails_ai_admin/resources/_associations.html.erb` | None | `panels` |

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class WidenRailsAiAdminBulkBounds < ActiveRecord::Migration[8.0]
+class WidenRailsAiAdminBulkBounds < ActiveRecord::Migration[7.0]
   disable_ddl_transaction!
 
   def up

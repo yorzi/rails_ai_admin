@@ -18,7 +18,7 @@ After reading this guide, you will know:
 
 ## Prepare Sign-In
 
-Use Ruby 3.3+ and Rails 8.1.4.1+ below 8.2. In a fresh Rails app:
+On Rails 7, follow the [version-specific Gemfile and sign-in instructions]({% link _getting_started/getting-started.md %}), then continue at **Install and Generate**. On Rails 8.1.4.1+ with Ruby 3.3+, a new host can generate its sign-in system:
 
 ```sh
 bin/rails generate authentication

@@ -77,7 +77,7 @@ through `lock_version` or `updated_at` and share the domain's connection pool.
 
 ## See It Running
 
-![A searchable list of articles with scopes, filters, CSV export and import]({{ '/assets/images/screenshots/list.png' | relative_url }})
+![A searchable list of articles with scope tabs, search, filters and list tools]({{ '/assets/images/screenshots/list.png' | relative_url }})
 
 Records are edited through typed forms. When the assistant proposes a change,
 a person reviews and confirms it in the conversation:
@@ -99,5 +99,4 @@ The pictures come from `bin/demo`, a single local admin with seeded data, an off
 
 ## Version {{ site.version }}
 
-This release is a Public Preview. Read [what's new in 0.5]({% link _reference/whats-new-in-0-5.md %})
-and the [current limitations]({% link _reference/development-status.md %}) before adopting it.
+{% if site.docs_unreleased %}This is the development candidate. {% endif %}Read [what’s new in 1.0]({% link _getting_started/whats-new-in-1-0.md %}), the [upgrade guide]({% link _reference/upgrading.md %}) and the [current limitations]({% link _reference/development-status.md %}).

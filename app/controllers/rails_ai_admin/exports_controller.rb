@@ -14,8 +14,12 @@ module RailsAiAdmin
       @list_navigation = Navigation::ListState.new(access, raw, strict: true)
       raise AccessDenied, "INVALID_QUERY" if @list_navigation.discarded?
       state = @list_navigation.state
-      result = Presentation::CsvExport.new(@context, @resource).call(search: state["q"], sort: state["sort"],
-        direction: state.fetch("direction", "asc"), scope: state["scope"], filters: state["filter"])
+      if params[:delivery] == "background"
+        CsvExportJob.request!(@context, @resource, state)
+        redirect_to resources_path(resource: @resource.key, **state.symbolize_keys), status: :see_other, notice: t("rails_ai_admin.exports.queued")
+        return
+      end
+      result = Presentation::CsvExport.new(@context, @resource).from_list(state)
       if result.too_many
         redirect_to resources_path(resource: @resource.key, **state.symbolize_keys), status: :see_other,
           notice: t("rails_ai_admin.exports.too_many", limit: RailsAiAdmin.configuration.export_limit)

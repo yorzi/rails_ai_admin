@@ -138,6 +138,17 @@ class NamedScopesTest < Minitest::Test
     end
   end
 
+  def test_building_a_named_scope_does_not_fetch_records
+    TestPolicy.granted_scopes = [ :active ]
+    fetches = []
+    listener = ->(event) { fetches << event.payload[:sql] if event.payload[:sql].match?(/SELECT .*FROM "customers"/i) }
+    relation = ActiveSupport::Notifications.subscribed(listener, "sql.active_record") do
+      RailsAiAdmin::Queries::List.new(context, TestResource).relation
+    end
+    assert_empty fetches
+    assert_equal [ "Alice" ], relation.limit(1).pluck(:name)
+  end
+
   def test_scopes_compose_with_search_sort_pagination_and_empty_page_recovery
     TestPolicy.granted_scopes = %i[active all]
     expected = 27.times.map { |index| Customer.create!(account_id: 1, name: "Scoped #{index.to_s.rjust(2, "0")}") }

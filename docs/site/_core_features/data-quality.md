@@ -7,9 +7,15 @@ description: "Find duplicates or missing values in permitted records and review 
 
 # {{ page.title }}
 
-On a resource list, choose **Data quality** and open a check. A duplicate check shows matching records together with the fields used for comparison. Open **Edit record** to correct a value, then run the check again. A host can also link a finding to an existing member operation that has its own preview, confirmation and receipt.
+After reading this guide, you will know:
 
-In `bin/demo`, sign in as Admin and open **Orders → Data quality → Orders missing a delivery date**. To try a merge, open **Customers → Data quality → Active customers with the same name**. Choose **Keep this record** for one of the two North Pier customers and preview the transfer. Sign in as Reviewer to approve it in Tasks. The demo transfers the points to the selected account and deactivates the other account. Existing orders keep their original customer links.
+* How to register a duplicate or missing-value check and grant access to it.
+* Which fields a detector may use as evidence.
+* How to send a proposed correction to a reviewer.
+
+On a resource list, open **List tools**, choose **Data quality** and open a check. A duplicate check shows matching records together with the fields used for comparison. Open **Edit record** to correct a value, then run the check again. A host can also link a finding to an existing member operation that has its own preview, confirmation and receipt.
+
+In `bin/demo`, sign in as Admin and open **Orders → List tools → Data quality → Orders missing a delivery date**. To try a merge, open **Customers → List tools → Data quality → Active customers with the same name**. Choose **Keep this record** for one of the two North Pier customers and preview the transfer. Sign in as Reviewer to approve it in Tasks. The demo transfers the points to the selected account and deactivates the other account. Existing orders keep their original customer links.
 
 ## Register a check
 

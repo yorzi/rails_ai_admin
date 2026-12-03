@@ -1,0 +1,3 @@
+eval_gemfile File.expand_path("../Gemfile", __dir__)
+gem "rails", "~> 7.2.4"
+gem "json", "< 3"

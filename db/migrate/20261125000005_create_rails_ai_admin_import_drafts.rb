@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CreateRailsAiAdminImportDrafts < ActiveRecord::Migration[8.0]
+class CreateRailsAiAdminImportDrafts < ActiveRecord::Migration[7.0]
   def change
     create_table :rails_ai_admin_import_drafts, id: :string, limit: 36 do |t|
       t.string :tenant_ref, :actor_ref, :resource_key, :security_version, null: false, limit: 150

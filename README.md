@@ -8,13 +8,15 @@ questions about records and prepare changes for review.
 [Quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/) ·
 [RubyGems](https://rubygems.org/gems/rails_ai_admin)
 
-![A searchable list of articles with scopes, filters, CSV export and import](docs/site/assets/images/screenshots/list.png)
+The screenshots and local demo below show the 1.0 development candidate. The install command uses the published 0.5.0 gem. [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
+
+![The development article list with search, filters and list tools](docs/site/assets/images/screenshots/list.png)
 
 | Edit records through typed forms | Review a change the assistant proposes |
 | --- | --- |
 | ![The edit form for an article](docs/site/assets/images/screenshots/form.png) | ![An assistant conversation with a change to confirm or dismiss](docs/site/assets/images/screenshots/assistant.png) |
 
-## What you can do
+## What you can do in the published 0.5 preview
 
 - **Manage records.** Configure forms, associations, searchable and filterable
   lists with saved views and bulk actions, soft delete with restore, dashboards,
@@ -30,26 +32,11 @@ questions about records and prepare changes for review.
   same permission-checked tools. Its tests replay conversations recorded with
   real OpenAI, Anthropic and Google models through OpenRouter.
 
+The **1.0 candidate** adds a contextual assistant, saved reports, separate-person approvals, recipes and resumable CSV imports. It can propose a fixed query-based change beyond 100 records, up to the host's configured limit. [1.0 candidate notes](docs/site/_getting_started/whats-new-in-1-0.md).
+
 ## How it compares
 
-Most Rails admin gems show your models first and add permissions on top. Rails
-AI Admin starts closed, and its optional assistant follows the same permissions
-and audited write path as the forms.
-
-| Gem | Rails | Default model exposure | Authorization | Audit and history | AI chat and MCP | License |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Rails AI Admin** | 8.1 | Registered only | Required, default deny | Built in | Built in, optional and free | MIT |
-| ActiveAdmin | 6.1+ | Registered only | Optional adapter | Other gems | None | MIT |
-| Avo | 6.1+ | Generated only | Paid add-on | Enterprise plan | Paid add-ons | LGPL-3.0 or commercial |
-| Administrate | 6.0–8.x | Generated only | Optional | Other gems | None | MIT |
-| RailsAdmin | 6.0–8.x | All models | Optional adapter | PaperTrail adapter | None | MIT |
-| Madmin | 7.0+ | Generated only | Host application | Other gems | None | MIT |
-| Trestle | 6.0+ | Registered only | Host application | Other gems | None | LGPL-3.0 |
-
-Choose another gem if you need Rails 7 or 8.0, an established plugin ecosystem,
-or an admin for every model without connecting sign-in and policies first. The
-[full comparison](https://rails-ai-admin.wangyaodi.com/next/comparison/) has
-sources and more detail. Data as of November 2026.
+Choose Rails AI Admin when your application needs default-deny resource policies, an audit trail and human-reviewed changes from forms, chat and MCP. The conventional admin works without model credentials. For nested forms, compare ActiveAdmin. For AI chat and per-connection MCP grants, compare Avo. For generated Rails dashboards and views, compare Administrate. The [comparison guide](docs/site/_getting_started/comparison.md) links to each project's documentation.
 
 ## Install in a Rails app
 
@@ -59,8 +46,7 @@ Add the gem to your Gemfile and run `bundle install`:
 gem "rails_ai_admin", "~> 0.5.0"
 ```
 
-Requires Ruby 3.3+ and Rails 8.1.4.1+ (below 8.2). Rails 7 and 8.0 are not supported. See the [installation guide](https://rails-ai-admin.wangyaodi.com/getting-started/)
-for supported Rails patch versions. The [quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/)
+The published 0.5.0 gem requires Ruby 3.3+ and Rails 8.1.4.1+ within 8.1. For Rails 7, install the 1.0 development checkout using the [candidate installation guide](docs/site/_getting_started/getting-started.md). It supports Rails 7.0.10+, 7.1.6+ and 7.2.4+ within their respective series. Pin JSON to `>= 2.13, < 3` on Rails 7. Use existing host authentication or Devise. The [quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/)
 walks through connecting sign-in and policies, then registering your first
 resource. Conventional admin pages work without a model provider or API key.
 If you already use the engine, follow the [upgrade guide](https://rails-ai-admin.wangyaodi.com/upgrading/) to copy and run the new migration.

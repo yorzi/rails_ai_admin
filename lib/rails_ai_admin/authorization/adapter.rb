@@ -29,6 +29,10 @@ module RailsAiAdmin
         []
       end
 
+      # Additional grant for a declared membership_policy: :explicit field.
+      # action is :attach or :detach. Replacing a belongs_to needs both grants.
+      def change_association?(context:, resource:, record:, field:, action:, target_id:) = false
+
       # Delivery authorizes a committed fact, not re-execution of its command.
       def deliver_work?(context:, resource:, operation:, work_kind:, record:)
         false

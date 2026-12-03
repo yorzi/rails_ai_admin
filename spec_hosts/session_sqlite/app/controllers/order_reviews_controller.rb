@@ -23,7 +23,7 @@ class OrderReviewsController < RailsAiAdmin::CustomController
       @can_review = true
       @form_values = safe_values(input)
       @errors = proposal.errors
-      render :show, status: :unprocessable_content
+      render :show, status: 422
     else
       @proposal = proposal
       @wire_input = JSON.generate(proposal.values)
@@ -41,7 +41,7 @@ class OrderReviewsController < RailsAiAdmin::CustomController
       prepare_inputs
       @can_review = true
       @form_values, @errors = safe_values(input), result.errors
-      return render :show, status: :unprocessable_content
+      return render :show, status: 422
     end
     return admin_status(failure_kind(result.code)) unless result.success?
     redirect_to admin_routes.resource_path(resource: :orders, id: result.record_id), status: :see_other,

@@ -16,6 +16,9 @@ module RailsAiAdmin
     # "Updated", "Created", "Deleted" or a custom operation's description,
     # plus the outcome when the change was not saved.
     def admin_history_change(resource, entry)
+      if entry.operation == "export" && %w[requested failed].include?(entry.status)
+        return t("rails_ai_admin.exports.audit_#{entry.status}")
+      end
       name = if %w[create update destroy restore export].include?(entry.operation)
         t(entry.operation, scope: %i[rails_ai_admin history operations])
       else

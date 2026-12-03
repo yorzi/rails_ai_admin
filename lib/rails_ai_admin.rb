@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "logger"
 require "rails"
 require "rails/engine"
 require "active_record"
@@ -58,6 +59,15 @@ require_relative "rails_ai_admin/navigation/saved_views"
 # Provides an isolated admin engine. The host supplies all authority.
 module RailsAiAdmin
   Snapshot = Data.define(:registry, :operation_registry, :work_registry, :field_registry, :quality_registry)
+
+  def self.after_commit(&block)
+    if ActiveRecord.respond_to?(:after_all_transactions_commit)
+      ActiveRecord.after_all_transactions_commit(&block)
+    else
+      require "after_commit_everywhere"
+      AfterCommitEverywhere.after_commit(&block)
+    end
+  end
 
   class << self
     # Returns the process configuration, frozen after Rails initialization.

@@ -73,7 +73,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
       token = css_select("input[name=authenticity_token]").first["value"]
       intent = css_select("input[name=intent_ref]").first["value"]
       patch "/staff/customers/#{@customer.id}", params: { authenticity_token: token, intent_ref: intent, record: { name: "" } }
-      assert_response :unprocessable_content
+      assert_response 422
       assert_select "[data-raa-override=resource_edit]"
       assert_select "[data-raa-override=resource_errors]"
       assert_equal "Packaged Customer", @customer.reload.name
@@ -165,12 +165,12 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     ref = css_select("input[name=intent_ref]").first["value"]
     input = { number: "ORD-100", total: "-1.25", delivery_on: "2026-11-02", expedited: "false" }
     post "/staff/orders", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: input }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_select "input[name='record[total]'][value='-1.25']"
     assert_equal 0, Order.count
     input[:total] = "123.456"
     post "/staff/orders", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: input }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal 0, Order.count
     input[:total] = "123.45"
     post "/staff/orders", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: input }
@@ -195,10 +195,10 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     assert_select "input[name='record[delivery_on]'][value='2026-11-02']"
     assert_select "select[name='record[expedited]'] option[selected][value=false]"
     patch "/staff/orders/#{order.id}", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: { state: "approved" } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal "draft", order.reload.state
     patch "/staff/orders/#{order.id}", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: { delivery_on: "2026-02-30" } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal Date.new(2026, 11, 2), order.reload.delivery_on
     patch "/staff/orders/#{order.id}", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: { total: "0", expedited: "true" } }
     assert_response :see_other
@@ -226,7 +226,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Content-Security-Policy"], "'nonce-#{nonce}'"
     refute_includes response.body, "private-payment-fixture"
     post "#{path}/preview", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], expected_version: 0, input: { decision: "approve", note: "   " } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal "draft", order.reload.state
     assert_empty RailsAiAdmin::OperationRun.where(resource_key: "orders")
     post "#{path}/preview", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], expected_version: 0, input: { decision: "approve", note: "  Checked total and delivery  " } }
@@ -329,7 +329,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     get "/login"
     anonymous_csrf = css_select("input[name=authenticity_token]").first["value"]
     patch "/staff/customers/#{@customer.id}", params: { authenticity_token: anonymous_csrf, intent_ref: ref, record: { name: "Must not execute" } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal "session", response.headers["X-RailsAiAdmin-Form-Recovery"]
     assert_equal "Packaged Customer", @customer.reload.name
     login
@@ -415,7 +415,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     token = css_select("input[name=authenticity_token]").first["value"]
     intent = css_select("input[name=intent_ref]").first["value"]
     patch "/staff/customers/#{@customer.id}", params: { authenticity_token: token, intent_ref: intent, record: { status_summary: "Forged" } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_equal 0, @customer.reload.points
     patch "/staff/customers/#{@customer.id}", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: intent, record: { points: "8", active: "false" } }
     assert_response :see_other
@@ -447,7 +447,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "SCOPE-RUSH"
     refute_includes response.body, "SCOPE-FOREIGN"
     get "/staff/orders", params: { scope: "unknown" }
-    assert_response :unprocessable_content
+    assert_response 422
     @user.update!(role: "viewer")
     get "/staff/orders", params: { q: "SCOPE", scope: "expedited", page: "2" }
     assert_response :see_other
@@ -507,7 +507,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "FILTER-LARGE"
     refute_includes response.body, "FILTER-SMALL"
     get "/staff/orders", params: { filter: { total: { gte: "ten" } } }
-    assert_response :unprocessable_content
+    assert_response 422
     get "/staff/orders", params: { q: "FILTER", scope: "all", sort: "customer" }
     assert_response :success
     assert_select "th[aria-sort=ascending] a", text: "Customer"
@@ -548,7 +548,7 @@ class PackagedAcceptanceTest < ActionDispatch::IntegrationTest
     token = css_select("input[name=authenticity_token]").first["value"]
     ref = css_select("input[name=intent_ref]").first["value"]
     post "/staff/orders", params: { authenticity_token: token, intent_ref: ref, record: { number: "REF-3", total: "7.00", customer: foreign.id.to_s, expedited: "false" } }
-    assert_response :unprocessable_content
+    assert_response 422
     assert_select ".raa-field-error", text: "is not an available choice"
     refute Order.exists?(number: "REF-3")
     post "/staff/orders", params: { authenticity_token: css_select("input[name=authenticity_token]").first["value"], intent_ref: ref, record: { number: "REF-3", total: "7.00", customer: @customer.id.to_s, expedited: "false" } }

@@ -1,29 +1,8 @@
 <% admin_title @resource.label %>
-<%# The first screen shows records: search sits beside the heading, filters fold away (RAA-025). %>
-<% creatable = allowed_action?(@resource, :create) %>
-<div class="raa-heading raa-list-heading"><h1><%= @resource.label %></h1>
-<% if @searchable || @exportable || @importable || @quality_rules_available || creatable %>
-<div class="raa-actions raa-list-toolbar">
-<% if @searchable %>
-  <%= form_with url: resources_path(resource: @resource.key), method: :get, local: true, class: "raa-search", html: { role: "search", aria: { label: t("rails_ai_admin.resources.index.search_label", label: @resource.label.downcase_first) } } do |form| %>
-    <%= form.label :q, t("rails_ai_admin.resources.index.search_label", label: @resource.label.downcase_first), class: "raa-visually-hidden" %><%= form.search_field :q, value: navigation_state["q"], maxlength: 200, size: 24, placeholder: admin_search_placeholder(@access.fields(:search)) %>
-    <%= list_state_fields("sort", "direction", "scope", "filter") %>
-    <%= form.submit t("rails_ai_admin.resources.index.search") %>
-  <% end %>
-<% end %>
-<% if @exportable %>
-  <%= form_with url: resource_export_path(resource: @resource.key), method: :post, local: true, class: "raa-export", data: { turbo: false } do |form| %>
-    <%= list_state_fields("q", "sort", "direction", "scope", "filter") %>
-    <%= form.submit t("rails_ai_admin.exports.button"), class: "raa-secondary", name: nil %>
-  <% end %>
-<% end %>
-<% if @quality_rules_available %><%= link_to t("rails_ai_admin.quality.title"), quality_rules_path(resource: @resource.key), class: "raa-button raa-secondary" %><% end %>
-<% if @importable %><%= link_to t("rails_ai_admin.imports.button"), new_resource_import_path(resource: @resource.key), class: "raa-button raa-secondary" %><% end %>
-<% if creatable %><%= link_to t("rails_ai_admin.resources.new", label: @resource.label.singularize.downcase_first), new_resource_path(resource: @resource.key, **navigation_params), class: "raa-button" %><% end %>
+<div class="raa-heading raa-list-heading">
+  <h1><%= @resource.label %></h1>
+  <% if allowed_action?(@resource, :create) %><%= link_to t("rails_ai_admin.resources.new", label: RailsAiAdmin::Presentation.downcase_first(@resource.label.singularize)), new_resource_path(resource: @resource.key, **navigation_params), class: "raa-button" %><% end %>
 </div>
-<% end %>
-</div>
-<% if assistant_for?(@resource) %><%= render "rails_ai_admin/assistant/ask", resource: @resource, record: nil %><% end %>
 <% if @list_scopes.any? %>
   <nav class="raa-scopes" aria-label="<%= t("rails_ai_admin.resources.index.scopes", label: @resource.label) %>"><ul>
     <% @list_scopes.each do |definition| %>
@@ -34,54 +13,22 @@
   </ul></nav>
   <% if navigation_state["scope"] == RailsAiAdmin::Queries::NamedScope::NONE %><p class="raa-notice" role="status"><%= t("rails_ai_admin.resources.index.no_list_tab") %></p><% end %>
 <% end %>
-<% if RailsAiAdmin::SavedQuery.table_exists? %>
-  <%= link_to t("rails_ai_admin.reports.title"), saved_queries_path(resource: @resource.key) %>
-  <%= render "rails_ai_admin/saved_queries/save", resource: @resource, context: @context, definition: { kind: "list", search: navigation_state["q"], filters: navigation_state["filter"], sort: navigation_state["sort"], direction: navigation_state["direction"], scope: @current_scope || RailsAiAdmin::Queries::NamedScope::NONE }.compact %>
-<% end %>
-<% if @saved_views %>
-  <%# Saved views stay one line of links; saving folds away like filters. %>
-  <% current_view = navigation_state.except("page") %>
-  <div class="raa-saved-views">
-  <% if @saved_views.any? %><nav aria-label="<%= t("rails_ai_admin.saved_views.title") %>"><span class="raa-saved-views-label"><%= t("rails_ai_admin.saved_views.title") %></span>
-    <ul class="raa-saved-view-list"><% @saved_views.each do |view| %><li>
-      <%= link_to view.name, resources_path(resource: @resource.key, **view.state.symbolize_keys), aria: { current: view.state == current_view ? "true" : nil } %>
-      <%= form_with url: saved_view_path(resource: @resource.key, id: view.id), method: :delete, local: true, class: "raa-inline-form" do %>
-        <%= return_navigation_fields %>
-        <%= button_tag t("rails_ai_admin.saved_views.delete"), type: "submit", name: nil, class: "raa-link-button", aria: { label: t("rails_ai_admin.saved_views.delete_named", name: view.name) } %>
-      <% end %>
-    </li><% end %></ul></nav><% end %>
-  <details class="raa-save-view-panel"><summary><%= t("rails_ai_admin.saved_views.save_current") %></summary>
-  <%= form_with url: saved_views_path(resource: @resource.key), method: :post, local: true, class: "raa-save-view" do |form| %>
-    <%= return_navigation_fields %>
-    <%= form.label :name, t("rails_ai_admin.saved_views.name"), for: "raa-saved-view-name" %>
-    <%= form.text_field :name, id: "raa-saved-view-name", maxlength: RailsAiAdmin::Navigation::SavedViews::MAX_NAME, required: true, autocomplete: "off" %>
-    <%= form.submit t("rails_ai_admin.saved_views.save"), name: nil, class: "raa-secondary" %>
-    <p class="raa-field-help"><%= t("rails_ai_admin.saved_views.help") %></p>
+<div class="raa-list-toolbar">
+  <% if @searchable %>
+    <%= form_with url: resources_path(resource: @resource.key), method: :get, local: true, class: "raa-search", html: { role: "search", aria: { label: t("rails_ai_admin.resources.index.search_label", label: RailsAiAdmin::Presentation.downcase_first(@resource.label)) } } do |form| %>
+      <%= form.label :q, t("rails_ai_admin.resources.index.search_label", label: RailsAiAdmin::Presentation.downcase_first(@resource.label)), class: "raa-visually-hidden" %><%= form.search_field :q, value: navigation_state["q"], maxlength: 200, size: 24, placeholder: admin_search_placeholder(@access.fields(:search)) %>
+      <%= list_state_fields("sort", "direction", "scope", "filter") %>
+      <%= form.submit t("rails_ai_admin.resources.index.search") %>
+    <% end %>
   <% end %>
-  </details>
-  </div>
-<% end %>
-<% if @filter_fields.any? %>
-  <% active_filters = navigation_state["filter"].to_h.values.sum(&:size) %>
-  <details class="raa-filter-panel"<% if active_filters.positive? %> open<% end %>>
-  <summary><%= t("rails_ai_admin.resources.index.filters") %><% if active_filters.positive? %> (<%= t("rails_ai_admin.resources.index.active_filters", count: active_filters) %>)<% end %></summary>
-  <%= form_with url: resources_path(resource: @resource.key), method: :get, local: true, class: "raa-filters" do |form| %>
-    <fieldset><legend><%= t("rails_ai_admin.resources.index.filters") %></legend>
-      <% @filter_fields.each do |field| %><% field.filter_operators.each do |operator| %>
-        <% id = "raa-filter-#{field.name}-#{operator}" %>
-        <% if operator == :in %><%= admin_filter_choices(field, navigation_state.dig("filter", field.name.to_s, "in"), id: id) %><% next %><% end %>
-        <div class="raa-filter"><label for="<%= id %>"><%= admin_filter_label(field, operator) %></label>
-        <%= admin_filter_input(field, operator, navigation_state.dig("filter", field.name.to_s, operator.to_s), id: id) %></div>
-      <% end %><% end %>
-    </fieldset>
-    <%= list_state_fields("q", "sort", "direction", "scope") %>
-    <div class="raa-actions"><%= form.submit t("rails_ai_admin.resources.index.apply_filters"), name: nil %>
-    <% if navigation_state["filter"] %><%= link_to t("rails_ai_admin.resources.index.clear_filters"), resources_path(resource: @resource.key, **navigation_state.except("filter", "page").symbolize_keys) %><% end %></div>
+  <%= render "rails_ai_admin/resources/filters" if @filter_fields.any? %>
+  <% reports = RailsAiAdmin::SavedQuery.table_exists? %>
+  <% if @exportable || @importable || @quality_rules_available || @deleted_records || reports || assistant_for?(@resource) %>
+    <%= render "rails_ai_admin/resources/list_tools", reports: reports %>
   <% end %>
-  </details>
-<% end %>
-<% if navigation_state.any? || @deleted_records %><p class="raa-list-links"><% if navigation_state.any? %><%= link_to t("rails_ai_admin.resources.index.reset"), resources_path(resource: @resource.key) %><% end %>
-<% if @deleted_records %><%= link_to t("rails_ai_admin.deleted_records.link"), deleted_records_path(resource: @resource.key, **navigation_params) %><% end %></p><% end %>
+</div>
+<%= render "rails_ai_admin/resources/saved_views" if @saved_views %>
+<% if navigation_state.any? %><%= link_to t("rails_ai_admin.resources.index.reset"), resources_path(resource: @resource.key), class: "raa-reset-list" %><% end %>
 <% if @omitted_rows %><p class="raa-notice" role="status"><%= t("rails_ai_admin.resources.index.omitted_rows") %></p><% end %>
 <% if @page.count %><p class="raa-count"><%= @page.count_capped ? t("rails_ai_admin.resources.index.count_capped", count: @page.count, number: number_with_delimiter(@page.count)) : t("rails_ai_admin.resources.index.count", count: @page.count, number: number_with_delimiter(@page.count)) %></p><% end %>
 <% if @selectable %>
@@ -96,12 +43,14 @@
     <% elsif @matching_count %>
       <span class="raa-field-help"><%= t("rails_ai_admin.resources.index.all_matching_limit", count: RailsAiAdmin::Selections::Builder::LIMIT) %></span>
     <% end %>
-    <% @bulk_operations.each do |operation| %>
-      <%= button_tag operation.description, type: "submit", name: "then", value: "operation:#{operation.key}", data: { raa_selection_target: "submit" } %>
-    <% end %>
-    <% if @bulk_destroy %><%= button_tag t("rails_ai_admin.resources.index.delete_selected"), type: "submit", name: "then", value: "destroy", class: "raa-danger", data: { raa_selection_target: "submit" } %><% end %>
-    <% if assistant_for?(@resource) %><%= button_tag t("rails_ai_admin.resources.index.ask_selected"), type: "submit", name: "then", value: "assistant", class: "raa-secondary", data: { raa_selection_target: "submit" } %><% end %>
-    <%= button_tag t("rails_ai_admin.resources.index.capture_selection"), type: "submit", name: nil, class: "raa-secondary", data: { raa_selection_target: "submit" } %>
+    <div class="raa-selection-actions" data-raa-selection-target="actions">
+      <% @bulk_operations.each do |operation| %>
+        <%= button_tag operation.description, type: "submit", name: "then", value: "operation:#{operation.key}", data: { raa_selection_target: "submit" } %>
+      <% end %>
+      <% if @bulk_destroy %><%= button_tag t("rails_ai_admin.resources.index.delete_selected"), type: "submit", name: "then", value: "destroy", class: "raa-danger", data: { raa_selection_target: "submit" } %><% end %>
+      <% if assistant_for?(@resource) %><%= button_tag t("rails_ai_admin.resources.index.ask_selected"), type: "submit", name: "then", value: "assistant", class: "raa-secondary", data: { raa_selection_target: "submit" } %><% end %>
+      <%= button_tag t("rails_ai_admin.resources.index.capture_selection"), type: "submit", name: nil, class: "raa-secondary", data: { raa_selection_target: "submit" } %>
+    </div>
   <% end %>
 <% end %>
 <%# The title column links to the record, around the field's own list display
@@ -110,7 +59,7 @@
 <% title_column = @columns.any? { |field| field.name == @resource.title } %>
 <% row_actions = !title_column || @rows.any? { |row| row[:editable] } %>
 <div class="raa-table-scroll" role="region" aria-label="<%= t("rails_ai_admin.resources.index.records_region") %>" tabindex="0">
-<table><caption><%= t("rails_ai_admin.resources.index.caption", label: @resource.label, page: @page.number) %></caption>
+<table><caption class="raa-visually-hidden"><%= t("rails_ai_admin.resources.index.caption", label: @resource.label, page: @page.number) %></caption>
 <thead><tr><% if @selectable %><th scope="col"><span class="raa-visually-hidden"><%= t("rails_ai_admin.resources.index.select") %></span><input type="checkbox" hidden data-raa-select-all aria-label="<%= t("rails_ai_admin.resources.index.select_all") %>"></th><% end %><% @columns.each do |field| %>
   <% sorted = @page.sort == field.name.to_s %>
   <% direction = @page.direction %>
@@ -122,12 +71,12 @@
   </th>
 <% end %><% if row_actions %><th scope="col"><%= t("rails_ai_admin.resources.index.actions") %></th><% end %></tr></thead>
 <tbody><% @rows.each_with_index do |row, index| %><tr>
-  <% if @selectable %><td><%= check_box_tag "target_ids[]", row[:id], false, id: "raa-target-#{index}", form: "raa-selection", aria: { label: t("rails_ai_admin.resources.index.select_row", label: row[:label].to_s.truncate(120)) } %></td><% end %>
+  <% if @selectable %><td class="raa-select-cell"><label><%= check_box_tag "target_ids[]", row[:id], false, id: "raa-target-#{index}", form: "raa-selection", aria: { label: t("rails_ai_admin.resources.index.select_row", label: row[:label].to_s.truncate(120)) } %></label></td><% end %>
   <% @columns.each do |field| %><td<% if field.name == @resource.title %> class="raa-cell-title"<% elsif RailsAiAdmin::Presentation::IndexSettings::COMPACT_TYPES.include?(field.scalar_type) %> class="raa-cell-compact"<% end %>><% if field.name == @resource.title %><%= link_to resource_path(resource: @resource.key, id: row[:id], **navigation_params), class: "raa-row-title" do %><% if row[:values].key?(field.name.to_s) && !RailsAiAdmin::Presentation::IndexSettings::SELF_LINKING_TYPES.include?(field.scalar_type) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% else %><%= row[:label] %><% end %><% end %><% elsif row[:values].key?(field.name.to_s) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% end %></td><% end %>
   <% if row_actions %><td class="raa-row-actions"><% unless title_column %><%= link_to t("rails_ai_admin.resources.index.view"), resource_path(resource: @resource.key, id: row[:id], **navigation_params), aria: { label: t("rails_ai_admin.resources.index.view_row", label: row[:label]) } %><% end %>
     <% if row[:editable] %><%= link_to t("rails_ai_admin.resources.edit"), edit_resource_path(resource: @resource.key, id: row[:id], **navigation_params), aria: { label: t("rails_ai_admin.resources.edit_title", label: row[:label]) } %><% end %></td><% end %>
 </tr><% end %></tbody></table></div>
-<% if @rows.empty? && !@omitted_rows %><p><%= t("rails_ai_admin.resources.index.empty") %></p><% end %>
+<% if @rows.empty? && !@omitted_rows %><p class="raa-empty"><%= t("rails_ai_admin.resources.index.empty") %></p><% end %>
 <%# With an exact count the list shows numbered pages; otherwise Previous/Next. %>
 <% last_page = @page.count && !@page.count_capped ? [ [ (@page.count - 1).div(@page.page_size) + 1, 1 ].max, 1000 ].min : nil %>
 <% if @page.number > 1 || @page.has_next %>

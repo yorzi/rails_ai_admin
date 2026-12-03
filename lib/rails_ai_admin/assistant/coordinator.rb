@@ -109,7 +109,7 @@ module RailsAiAdmin
 
       # Workers are an accelerator; a recurring scan recovers lost jobs.
       def self.enqueue_after_commit(ref)
-        ::ActiveRecord.after_all_transactions_commit { AssistantTurnJob.perform_later(ref) }
+        ::RailsAiAdmin.after_commit { AssistantTurnJob.perform_later(ref) }
       end
 
       # Enqueues chats with due queued turns or expired leases.

@@ -1,7 +1,13 @@
 # rails_ai_admin — AI-native Rails Admin Framework
 
+这份设计保留了 2026 年 10 月立项时的需求、优先级和 1.0 验收门槛。当前已发布 0.5.0，下一次公开发布目标是 1.0.0，从 0.5.0 直接升级并包含 0.6 至 0.9 的内部里程碑。各阶段的交付顺序见[维护路线图](../ROADMAP.md)，已执行的检查见[兼容性记录](../COMPATIBILITY.md)，已发布的功能见[变更记录](../CHANGELOG.md)。
+
+2026-12-03 更新：1.0 的常规管理功能支持 Rails 7.0.10、7.1.6、7.2.4 和 8.1.4.1 起的对应次版本。低于 Rails 7 的宿主不在支持范围。Chat 与 Surfaces 的验证线为 7.2 和 8.1。下列早期调查保留当时选型依据，当前依赖与验证组合以[兼容表](../COMPATIBILITY.md)为准。
+
+
 > **工程立项 / 产品需求文档 / 架构设计 / 测试与发布计划 / AI Agent 可执行任务书**  
-> 状态：**Reviewed Proposal · v0.3（第二轮源码级复核完成；尚未实现、运行验证或批准发布）**  
+> 立项时状态：**Reviewed Proposal · v0.3（第二轮源码级复核完成；尚未实现、运行验证或批准发布）**
+>
 > 实施检查点（2026-10-30）：常规 CRUD、成员级自定义 Operation/确认与事务 outbox、固定 Selection 捕获/重验与异步集合逐项执行/取消、显式 Pundit 适配器、两个独立 packaged Host、真实重载及崩溃恢复，以及 schema 注释建议、安装预检、Doctor/TestKit 初版已取得本地验收证据；当前依赖已升级 rails_tool_views 1.0.2；标量字段插件注册/规范化/校验/Schema/Partial、固定 Select 与只读字段语法已取得本地证据；有界只读 Virtual/计算字段的依赖授权、快照与重载已验证；常规模板单文件覆盖/源版本与 Context revision/Doctor 漂移诊断已验证；每视图字段掩码、受权只读上下文、分组表单及渐进增强 Tabs 已取得本地契约与 Chrome 验收；通用 Create/Update 开放标签页的会话恢复已按同一 intent/新认证/版本权限重验取得本地与 Chrome 证据；结构化列表返回位置、受权排序/分页、同筛选空页夹取与 Unicode 恢复已取得本地/消费端/Chrome 证据；固定状态页/普通 Host Controller 扩展与第三领域 Order 的 CRUD/Review/重载/Chrome 恢复已取得本地证据；按当前 index 授权构建的资源菜单分组/标签/固定图标/排序/隐藏配置已取得本地与 packaged 证据；独立授权、只能收窄 Policy relation 的命名 Scope 与独立 :filter 授权的类型化过滤已取得本地/packaged/Chromium 证据；Index 表格设置（列/默认排序/页大小/有界计数）亦已验收（Phase 3 Filter AST、浏览器矩阵与 Gate 仍未完成）；完整范围与未完成项见 `ROADMAP.md` / `COMPATIBILITY.md`。以下审查结论保留为立项时历史基线，不能用于推断任何 Gate 已通过。
 > 制定日期：2026-10-29  
 > 复核日期：2026-10-29（Asia/Shanghai）；v0.2 设计复核 + v0.3 对本地 `rails_tool_views`/RubyLLM 源码与上游 Release 的二次核对；两轮均只修改计划，无产品代码  
@@ -1118,7 +1124,7 @@ Direct upload/附件 attach 绑定 actor、tenant、上传意图与期限；blob
 | 轴 | 基线 | 验证方式 |
 |---|---|---|
 | Ruby | 4.0 主线；3.4 下限线 | `ruby/setup-ruby` + Appraisal；维护状态与实际通过组合分别列出 |
-| Rails | 8.1.4+；发布前复核当时受维护线 | 最新补丁；Rails main（8.2.0.alpha）nightly 允许失败；7.2 仅独立 legacy 迁移 job，不计正式支持 |
+| Rails | 8.1.4+；发布前复核当时受维护线 | 最新补丁；Rails main（8.2.0.alpha）nightly 允许失败；7.0/7.1/7.2 均有宿主兼容测试，7.2 覆盖 AI 集成 |
 | Boot 形态 | development reload、`eager_load = true` production、`assets:precompile`、`zeitwerk:check` | 每个 packaged Host 都跑；也测 Host 已有 `app/admin`（ActiveAdmin ignore）与 Host 自有 `rails_tool_views` 产品 Surface 的共存 |
 | DB | SQLite / PostgreSQL | 迁移、并发、事务、查询/排序测试 |
 | Browser | Chrome + Firefox，Safari 通过单独环境/人工 | 核心 E2E、键盘/响应式 |
@@ -1257,7 +1263,7 @@ Evaluation 应至少覆盖：
 - [ ] `RAA-0108` Install generator：路由、initializer、示例 Resource、Policy、测试、文档链接。
 - [ ] `RAA-0109` Resource generator：基于模型只生成**可审阅的字段建议**，敏感字段屏蔽。
 - [ ] `RAA-0110` 建立 Dummy Host + 两个以 `.gem` 安装的 Consumer Host 基架。
-- [ ] `RAA-0111` Ruby 4.0/3.4 + Rails 8.1.4+ + SQLite/PG 的 packaged install/migrate/boot smoke（含 `zeitwerk:check` 与 eager-load production boot）；Rails main nightly 允许失败；7.2 仅 legacy 实验。
+- [ ] `RAA-0111` Ruby 4.0/3.4 + Rails 8.1.4+ + SQLite/PG 的 packaged install/migrate/boot smoke（含 `zeitwerk:check` 与 eager-load production boot）；Rails main nightly 允许失败；7.x 支持范围按当前兼容表验收。
 - [ ] `RAA-0112` **首次 CRUD 写入前**实现最小 OperationRegistry/typed Result/默认 CRUD handlers、受限输入、版本冲突和所有入口共享的执行协议。
 - [ ] `RAA-0113` **首次 CRUD 写入前**实现 OperationRun unique claim、原子 audit/receipt、确认绑定与 post-commit 可恢复待办；FAIL-01/02/06 通过才开放写路由。
 - [ ] `RAA-0114` 前端构建：`frontend/` 源码 → `app/assets/builds/` 预构建资产；gemspec 只打包产物；在三类资产管线与严格 CSP 下验证（SPIKE-07）。

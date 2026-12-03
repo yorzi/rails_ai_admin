@@ -220,9 +220,7 @@ approval nor execution authority. The original selection must still be valid at
 admission; admitted execution uses its approved exact manifest and a separate job
 deadline rather than extending the selection.
 
-Selections above 100 records (an asynchronous all-filtered capture),
-10,000-target manifests and a complete job center remain planned. The full batch/async scope and release Gates remain required; this
-bounded implementation does not narrow those goals.
+The ordinary list selection is bounded to 100 records. After the bounds migration, background collection operations can use a fixed manifest up to `config.async_bulk_limit` (default 1,000, maximum 10,000). The [collection guide]({% link _core_features/collection-operations.md %}) covers capture, admission and retries.
 
 ## Next Steps
 

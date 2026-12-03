@@ -44,6 +44,7 @@ The [RDoc reference]({{ '/api/' | relative_url }}) opens on `RailsAiAdmin` and h
 | Enable an assistant bulk review | `Resource.assistant_changes`, `Operations::BulkChange` |
 | Expose a field to assistant aggregates | `Field#aggregatable?` |
 | Verify host boundaries | `TestKit`, `Doctor` |
+| Configure, trigger and scan recipes | `RailsAiAdmin::Recipes.configure!`, `.trigger!`, `.emit`, `.scan` |
 
 Use [Configuration]({% link _getting_started/configuration.md %}) and
 [Operations]({% link _core_features/operations.md %}) for host contracts.

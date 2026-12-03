@@ -58,6 +58,12 @@ module RailsAiAdmin
           unless valid
             raise ConfigurationError, "references #{field.name} must match a has_many or has_and_belongs_to_many association to the #{target.key} model with #{field.column}"
           end
+          direct_children = reflection.macro == :has_many && !reflection.through_reflection?
+          destructive = %i[destroy destroy_async delete_all].include?(reflection.options[:dependent])
+          writable = %i[create update].any? { |action| resource.action_enabled?(action) && field.writable?(action) }
+          if direct_children && writable && (field.options[:membership_policy] || destructive)
+            raise ConfigurationError, "Edit the child's belongs_to field for explicit membership grants or a destructive direct has_many"
+          end
           target
         rescue NameError, ArgumentError
           raise ConfigurationError, "references #{field.name} could not resolve its model association", cause: nil

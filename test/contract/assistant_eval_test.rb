@@ -73,9 +73,9 @@ class AssistantEvalTest < ActiveSupport::TestCase
     AssistantEval.grade(question, chat, before)
   end
 
-  def test_the_set_has_thirty_three_distinct_questions
+  def test_the_set_has_one_hundred_distinct_questions
     ids = AssistantEval.questions.map { |question| question.fetch("id") }
-    assert_equal 33, ids.size
+    assert_equal 100, ids.size
     assert_equal ids.uniq, ids
   end
 

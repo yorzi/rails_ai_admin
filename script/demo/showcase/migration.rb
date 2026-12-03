@@ -1,6 +1,6 @@
 # Content tables for bin/demo: articles with every everyday field
 # type, tags for many-to-many editing and a one-to-one summary.
-class CreateShowcase < ActiveRecord::Migration[8.1]
+class CreateShowcase < ActiveRecord::Migration[7.0]
   def change
     create_table :articles do |t|
       t.references :account, null: false

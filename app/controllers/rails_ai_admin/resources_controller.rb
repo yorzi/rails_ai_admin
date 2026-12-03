@@ -181,7 +181,9 @@ module RailsAiAdmin
         value = raw[field.name.to_s]
         next unless value.is_a?(String)
         key = field.coerce(value)
-        values[field.name.to_s] = key if key && resolver.admissible?(field, key)
+        next unless key && resolver.admissible?(field, key)
+        next if field.options[:membership_policy] && !@access.association_change_allowed?(@record, field, :attach, key)
+        values[field.name.to_s] = key
       rescue ArgumentError
         next
       end
@@ -214,7 +216,7 @@ module RailsAiAdmin
         # A restricted delete can succeed once the references are gone.
         @needs_reload = !%w[VALIDATION_FAILED RESTRICTED].include?(result.code)
         render operation == :destroy ? :confirm_destroy : operation == :create ? :new : :edit,
-          status: %w[VALIDATION_FAILED RESTRICTED].include?(result.code) ? :unprocessable_content : :conflict
+          status: %w[VALIDATION_FAILED RESTRICTED].include?(result.code) ? 422 : :conflict
       end
     rescue ActiveRecord::RecordNotFound
       raise AccessDenied

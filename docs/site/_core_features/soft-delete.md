@@ -22,7 +22,7 @@ After reading this guide, you will know:
 Give the model a nullable timestamp column, then name it in the resource:
 
 ```ruby
-class AddDiscardedAtToArticles < ActiveRecord::Migration[8.1]
+class AddDiscardedAtToArticles < ActiveRecord::Migration[7.0]
   def change
     add_column :articles, :discarded_at, :datetime
     add_index :articles, :discarded_at

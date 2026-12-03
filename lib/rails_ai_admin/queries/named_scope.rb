@@ -54,7 +54,14 @@ module RailsAiAdmin
       private
 
       def build(model)
-        ActiveRecord::Base.while_preventing_writes { model.all.instance_exec(&body) }
+        # Rails loads a relation returned directly from a connection-role block.
+        # Keep the host scope lazy until it is intersected with the policy scope.
+        candidate = nil
+        ActiveRecord::Base.while_preventing_writes do
+          candidate = model.all.instance_exec(&body)
+          nil
+        end
+        candidate
       rescue ConfigurationError
         raise
       rescue StandardError

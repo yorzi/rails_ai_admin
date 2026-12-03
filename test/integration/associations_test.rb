@@ -18,6 +18,25 @@ class AssociationsIntegrationTest < ActionDispatch::IntegrationTest
 
   def intent = css_select("input[name=intent_ref]").first["value"]
 
+  class MaskedInvoicePolicy < AssociationFixtures::Policy
+    def fields(context:, resource:, action:, record: nil)
+      granted = super
+      return granted - [ :customer ] if resource.key == :invoices && action == :read && record&.number == "Private link"
+      granted
+    end
+  end
+
+  def test_parent_panel_hides_membership_when_the_child_back_reference_is_masked
+    Invoice.create!(account_id: 1, number: "Private link", customer: @customer)
+    invoice = Invoice.create!(account_id: 1, number: "Public link", customer: @customer)
+    with_association_resources(policy: MaskedInvoicePolicy.name) do
+      get "/backoffice/customers/#{@customer.id}"
+      assert_response :success
+      assert_select "section.raa-association a[href='/backoffice/invoices/#{invoice.id}']", text: "Public link"
+      refute_includes response.body, "Private link"
+    end
+  end
+
   def test_index_labels_references_through_target_grants_without_per_row_queries
     Invoice.create!(account_id: 1, number: "INV-1", customer: @customer)
     Invoice.create!(account_id: 1, number: "INV-2", customer: @bob)

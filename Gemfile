@@ -2,7 +2,7 @@ source "https://rubygems.org"
 gemspec
 
 gem "rake", "~> 13.0"
-gem "minitest", "~> 6.0"
+gem "minitest", ">= 5.27", "< 7"
 # Minitest 6 extracted minitest/mock (stub/Mock) into its own gem.
 gem "minitest-mock", "~> 5.27"
 gem "sqlite3", "~> 2.0"

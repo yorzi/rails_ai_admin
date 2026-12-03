@@ -1,18 +1,27 @@
 <section id="report-<%= report.query.id %>" class="raa-dashboard-section">
   <h2><%= report.query.name %></h2>
-  <p><%= report.resource.label %> · <%= @context.time_zone %> · <%= l(report.evaluated_at.in_time_zone(@context.time_zone), format: :short) %></p>
+  <p class="raa-report-meta"><%= report.resource.label %> · <%= @context.time_zone %> · <%= l(report.evaluated_at.in_time_zone(@context.time_zone), format: :short) %></p>
   <% list = report.query.query_ast["kind"] == "list" %>
   <% unless list %><p class="raa-metric-value"><%= report.value.nil? ? "—" : number_with_delimiter(report.value) %></p><% end %>
   <% if report.rows.any? %>
-    <% unless list %>
-      <%= admin_report_chart(report.rows, time_series: report.query.query_ast["period"].present? && !report.query.query_ast["period_field"]) %>
+    <% time_series = report.query.query_ast["period"].present? && !report.query.query_ast["period_field"] %>
+    <% if time_series %>
+      <%= admin_report_chart(report.rows, time_series: true) %>
+    <% elsif !list && report.rows.all? { |_, value| value.is_a?(Numeric) && value >= 0 } %>
+      <% maximum = report.rows.map(&:last).max %>
     <% end %>
-    <table><caption><%= report.query.name %></caption><thead><tr><th scope="col"><%= report.resource.label %></th><% unless list %><th scope="col"><%= t("rails_ai_admin.reports.value") %></th><% end %></tr></thead>
+    <div class="raa-report-data"><table><caption class="raa-visually-hidden"><%= report.query.name %></caption><thead><tr><th scope="col"><%= report.resource.label %></th><% unless list %><th scope="col"><%= t("rails_ai_admin.reports.value") %></th><% end %></tr></thead>
       <tbody><% report.rows.each do |label, value| %><tr>
         <% if list %><td><%= link_to label, resource_path(resource: report.resource.key, id: value) %></td>
-        <% else %><th scope="row"><%= label %></th><td><%= value.nil? ? "—" : number_with_delimiter(value) %></td><% end %>
+        <% else %>
+          <th scope="row"><%= label %></th>
+          <td><div class="raa-report-value">
+            <% if maximum&.positive? %><meter aria-hidden="true" min="0" max="<%= maximum %>" value="<%= value %>"></meter><% end %>
+            <span><%= value.nil? ? "—" : number_with_delimiter(value) %></span>
+          </div></td>
+        <% end %>
       </tr><% end %></tbody>
-    </table>
+    </table></div>
   <% end %>
   <% if report.truncated %><p><%= t("rails_ai_admin.reports.truncated") %></p><% end %>
   <details><summary><%= t("rails_ai_admin.reports.definition") %></summary><code><%= report.query.query_ast.to_json %></code></details>

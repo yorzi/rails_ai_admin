@@ -1,4 +1,4 @@
-class CreateNotes < ActiveRecord::Migration[8.1]
+class CreateNotes < ActiveRecord::Migration[7.0]
   def change
     create_table :notes do |t|
       t.references :account, null: false, foreign_key: true

@@ -10,7 +10,7 @@ description: "One page per tenant for proposals waiting for review, background j
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-0.7.0 is in development; this page describes the `main` branch.
+These changes were introduced during the 0.7 milestone and are included in [the 1.0 line]({% link _getting_started/whats-new-in-1-0.md %}).
 {: .note }
 
 After reading this guide, you will know:

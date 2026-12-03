@@ -84,6 +84,15 @@ module RailsAiAdmin
         policy_error!(resource, error)
       end
 
+      def change_association?(context:, resource:, record:, field:, action:, target_id:)
+        policy = policy_class(resource)&.new(context, record)
+        policy && policy.respond_to?(:change_association?) && policy.change_association?(field, action, target_id) == true
+      rescue Pundit::NotAuthorizedError
+        false
+      rescue StandardError => error
+        policy_error!(resource, error)
+      end
+
       def deliver_work?(context:, resource:, operation:, work_kind:, record:)
         klass = policy_class(resource)
         return false unless klass

@@ -33,7 +33,7 @@ module RailsAiAdmin
     TIME_OF_DAY = /\A([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,6})?)?\z/
     # A practical address check (Rails' own URI::MailTo pattern), not delivery proof.
     EMAIL = URI::MailTo::EMAIL_REGEXP
-    OPTIONS = %i[readonly required nullable values max_length searchable sortable filterable aggregatable create edit label choices index show hidden help_text description tab panel resource foreign_key precision scale accept max_size max_files].freeze
+    OPTIONS = %i[readonly required nullable values max_length searchable sortable filterable aggregatable create edit label choices index show hidden help_text description tab panel resource foreign_key membership_policy precision scale accept max_size max_files].freeze
     # A belongs_to value is the target's opaque primary-key text, never a record.
     REFERENCE = /\A[A-Za-z0-9][A-Za-z0-9_-]{0,99}\z/
     NAME = /\A[a-z][a-z0-9_]*\z/
@@ -604,6 +604,9 @@ module RailsAiAdmin
     end
 
     def validate_association_options!
+      if options.key?(:membership_policy) && !(REFERENCE_TYPES.include?(scalar_type) && options[:membership_policy] == :explicit)
+        raise ConfigurationError, "membership_policy: :explicit requires a belongs_to or references field"
+      end
       if !REFERENCE_TYPES.include?(scalar_type)
         raise ConfigurationError, "resource and foreign_key are belongs_to and references options" if options.key?(:resource) || options.key?(:foreign_key)
         return

@@ -102,7 +102,7 @@ module RailsAiAdmin
       end
 
       def schedule_continuation(job_ref)
-        ActiveRecord.after_all_transactions_commit do
+        RailsAiAdmin.after_commit do
           ExecutionJob.perform_later(job_ref)
         rescue StandardError
           nil

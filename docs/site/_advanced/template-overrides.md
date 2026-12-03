@@ -90,9 +90,7 @@ accessibility IDs. Type-specific partials still own their field input/display.
 
 `input_fields` accepts optional `plan` for grouped rendering, falling back to a
 writable-only plan from fields/values. `resource_errors` accepts optional `form`
-and `fields` locals for summary-to-control links. The resource_new/resource_edit/
-resource_form catalog contracts are revision 4; resource_errors/input_fields are
-revision 2. Existing older copies require context/source review rather than a
+and `fields` locals for summary-to-control links. The form templates use contract 5, `resource_errors` uses 3 and `input_fields` uses 2. Existing older copies require context/source review rather than a
 header-only update. See [Resources and Fields]({% link _core_features/resources-and-fields.md %})
 for view masks, readonly context and the no-JavaScript fallback.
 
@@ -108,9 +106,7 @@ Navigation-aware templates also receive immutable `@list_navigation`; it carries
 only normalized list hints, not routing or record authority. Keep registered
 navigation helpers, hidden return fields, the recovery encoded return-state/discarded data
 and discard notices instead of routing from raw return_to. resource_index receives
-sortable_fields for permitted sort headers. The layout is revision 7; index/
-show/destroy, member and collection form/review/failure, selection and job-show
-context contracts are revision 2. See [List Navigation]({% link _core_features/list-navigation.md %}) for
+sortable_fields for permitted sort headers. Check the installed revisions and assigns for each override in the [Template Catalog]({% link _reference/template-catalog.md %}). See [List Navigation]({% link _core_features/list-navigation.md %}) for
 the exact helper and query/header boundaries.
 
 The `resource_navigation` partial (revision 1) receives immutable groups from

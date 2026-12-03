@@ -63,6 +63,57 @@ class AssociationsContractTest < Minitest::Test
     assert_raises(RailsAiAdmin::ConfigurationError) { plugin.metadata }
   end
 
+  class DestructiveCustomer < Customer
+    has_many :invoices, foreign_key: :customer_id, dependent: :destroy
+  end
+
+  class DirectCustomerAdmin < RailsAiAdmin::Resource
+    model "AssociationsContractTest::DestructiveCustomer"
+    key :customers
+    title :name
+    fields do
+      text :name
+      references :invoices
+    end
+  end
+
+  def test_a_destructive_direct_collection_cannot_be_used_to_unlink_a_child
+    with_association_resources([ DirectCustomerAdmin.name, AssociationFixtures::InvoiceAdmin.name ]) do |registry|
+      field = DirectCustomerAdmin.fields.last
+      error = assert_raises(RailsAiAdmin::ConfigurationError) { Association.validate!(DirectCustomerAdmin, field, registry: registry) }
+      assert_match(/child's belongs_to/, error.message)
+    end
+  end
+
+  def test_guarded_membership_needs_both_grants_and_rechecks_the_target
+    resources = %w[AssociationFixtures::CustomerAdmin AssociationFixtures::GuardedInvoiceAdmin]
+    second = Customer.create!(account_id: 1, name: "Second")
+    invoice = Invoice.create!(account_id: 1, number: "INV-1", customer: @customer)
+    with_association_resources(resources) do |registry|
+      @invoices = invoice_admin(registry)
+      assert_equal "VALIDATION_FAILED", update_invoice(invoice, { customer: nil }).code
+      assert update_invoice(invoice, { customer: @customer.id.to_s }).success?
+    end
+    with_association_resources(resources, policy: "AssociationFixtures::MembershipPolicy") do |registry|
+      @invoices = invoice_admin(registry)
+      policy = AssociationFixtures::MembershipPolicy
+      policy.association_actions = [ [ :attach, second.id.to_s ] ]
+      assert_equal "VALIDATION_FAILED", update_invoice(invoice.reload, { customer: second.id.to_s }).code
+      assert_equal @customer.id, invoice.reload.customer_id
+      policy.association_actions += [ [ :detach, @customer.id.to_s ], [ :attach, @other.id.to_s ] ]
+      assert_equal "VALIDATION_FAILED", update_invoice(invoice, { customer: @other.id.to_s }).code
+      assert update_invoice(invoice, { customer: second.id.to_s }).success?
+      assert_equal second.id, invoice.reload.customer_id
+      assert_equal "VALIDATION_FAILED", update_invoice(invoice, { customer: "" }).code
+      policy.association_actions = [ [ :detach, second.id.to_s ] ]
+      assert update_invoice(invoice, { customer: "" }).success?
+      assert_nil invoice.reload.customer_id
+      assert Customer.exists?(second.id)
+    end
+  ensure
+    AssociationFixtures::MembershipPolicy.association_actions = []
+  end
+
   def test_registry_requires_registered_targets_and_has_many_back_references
     error = assert_raises(RailsAiAdmin::ConfigurationError) { RailsAiAdmin::Registry.new([ "AssociationFixtures::InvoiceAdmin" ]) }
     assert_match(/unregistered resource customers/, error.message)

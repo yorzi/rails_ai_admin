@@ -1,7 +1,7 @@
 ---
 layout: default
 title: What's New in 0.6
-nav_order: 8
+nav_order: 9
 description: The assistant opens beside any admin page and knows which record, list or selection you are looking at, filters through related records, answers with live record and total cards, and lets you narrow or edit a bulk change before you confirm it.
 ---
 
@@ -10,7 +10,7 @@ description: The assistant opens beside any admin page and knows which record, l
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-0.6.0 is in development; this page describes the `main` branch.
+These changes were introduced during the 0.6 milestone and are included in [the 1.0 line]({% link _getting_started/whats-new-in-1-0.md %}).
 {: .note }
 
 After reading this guide, you will know:

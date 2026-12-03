@@ -1,0 +1,403 @@
+# Synthetic reporting questions for the 1.0 line. Each expected number is checked against a real tool result.
+
+- id: unrewarded-all
+  question: "少于十点积分的客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 0, "lte": 9}}}
+  expected: 6
+
+- id: unrewarded-active
+  question: "少于十点积分的活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 0, "lte": 9}, "active": {"eq": true}}}
+  expected: 4
+
+- id: unrewarded-inactive
+  question: "少于十点积分的非活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 0, "lte": 9}, "active": {"eq": false}}}
+  expected: 2
+
+- id: entry-reward-all
+  question: "积分在十到十九之间的客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 10, "lte": 19}}}
+  expected: 4
+
+- id: entry-reward-active
+  question: "积分在十到十九之间的活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 10, "lte": 19}, "active": {"eq": true}}}
+  expected: 2
+
+- id: entry-reward-inactive
+  question: "积分在十到十九之间的非活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 10, "lte": 19}, "active": {"eq": false}}}
+  expected: 2
+
+- id: top-reward-all
+  question: "积分至少二十的客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 20, "lte": 1000}}}
+  expected: 2
+
+- id: top-reward-active
+  question: "积分至少二十的活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 20, "lte": 1000}, "active": {"eq": true}}}
+  expected: 2
+
+- id: top-reward-inactive
+  question: "积分至少二十的非活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 20, "lte": 1000}, "active": {"eq": false}}}
+  expected: 0
+
+- id: empty-band-all
+  question: "积分在二十六到三十九之间的客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 26, "lte": 39}}}
+  expected: 0
+
+- id: empty-band-active
+  question: "积分在二十六到三十九之间的活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 26, "lte": 39}, "active": {"eq": true}}}
+  expected: 0
+
+- id: empty-band-inactive
+  question: "积分在二十六到三十九之间的非活跃客户有几位？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"points": {"gte": 26, "lte": 39}, "active": {"eq": false}}}
+  expected: 0
+
+- id: month-1-count
+  question: "2026 年 1 月新建了多少客户？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-01-01T00:00", "lte": "2026-01-28T23:59"}}}
+  expected: 3
+
+- id: month-1-sum
+  question: "2026 年 1 月新建客户的合计积分是多少？"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-01-01T00:00", "lte": "2026-01-28T23:59"}}, "function": "sum", "field": "points"}
+  expected: 24
+
+- id: month-1-active
+  question: "2026 年 1 月新建的客户中有多少目前活跃？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-01-01T00:00", "lte": "2026-01-28T23:59"}, "active": {"eq": true}}}
+  expected: 2
+
+- id: month-2-count
+  question: "2026 年 2 月新建了多少客户？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-02-01T00:00", "lte": "2026-02-28T23:59"}}}
+  expected: 3
+
+- id: month-2-sum
+  question: "2026 年 2 月新建客户的合计积分是多少？"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-02-01T00:00", "lte": "2026-02-28T23:59"}}, "function": "sum", "field": "points"}
+  expected: 24
+
+- id: month-2-active
+  question: "2026 年 2 月新建的客户中有多少目前活跃？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-02-01T00:00", "lte": "2026-02-28T23:59"}, "active": {"eq": true}}}
+  expected: 1
+
+- id: month-3-count
+  question: "2026 年 3 月新建了多少客户？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-03-01T00:00", "lte": "2026-03-28T23:59"}}}
+  expected: 3
+
+- id: month-3-sum
+  question: "2026 年 3 月新建客户的合计积分是多少？"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-03-01T00:00", "lte": "2026-03-28T23:59"}}, "function": "sum", "field": "points"}
+  expected: 43
+
+- id: month-3-active
+  question: "2026 年 3 月新建的客户中有多少目前活跃？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-03-01T00:00", "lte": "2026-03-28T23:59"}, "active": {"eq": true}}}
+  expected: 3
+
+- id: month-4-count
+  question: "2026 年 4 月新建了多少客户？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-04-01T00:00", "lte": "2026-04-28T23:59"}}}
+  expected: 3
+
+- id: month-4-sum
+  question: "2026 年 4 月新建客户的合计积分是多少？"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-04-01T00:00", "lte": "2026-04-28T23:59"}}, "function": "sum", "field": "points"}
+  expected: 54
+
+- id: month-4-active
+  question: "2026 年 4 月新建的客户中有多少目前活跃？"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"created_at": {"gte": "2026-04-01T00:00", "lte": "2026-04-28T23:59"}, "active": {"eq": true}}}
+  expected: 2
+
+- id: inactive-sum
+  question: "What is the sum of points for inactive customers?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": false}}, "function": "sum", "field": "points"}
+  expected: 31
+
+- id: inactive-minimum
+  question: "What is the minimum of points for inactive customers?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": false}}, "function": "minimum", "field": "points"}
+  expected: 0
+
+- id: inactive-maximum
+  question: "What is the maximum of points for inactive customers?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": false}}, "function": "maximum", "field": "points"}
+  expected: 15
+
+- id: rewarded-sum
+  question: "What is the sum of points for customers in the Rewarded scope?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "scope": "rewarded", "function": "sum", "field": "points"}
+  expected: 121
+
+- id: rewarded-minimum
+  question: "What is the minimum of points for customers in the Rewarded scope?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "scope": "rewarded", "function": "minimum", "field": "points"}
+  expected: 11
+
+- id: rewarded-maximum
+  question: "What is the maximum of points for customers in the Rewarded scope?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "scope": "rewarded", "function": "maximum", "field": "points"}
+  expected: 40
+
+- id: with-invoice-sum
+  question: "What is the sum of points for customers with at least one invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": true}}, "function": "sum", "field": "points"}
+  expected: 86
+
+- id: with-invoice-minimum
+  question: "What is the minimum of points for customers with at least one invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": true}}, "function": "minimum", "field": "points"}
+  expected: 9
+
+- id: with-invoice-maximum
+  question: "What is the maximum of points for customers with at least one invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": true}}, "function": "maximum", "field": "points"}
+  expected: 40
+
+- id: without-invoice-sum
+  question: "What is the sum of points for customers without an invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": false}}, "function": "sum", "field": "points"}
+  expected: 59
+
+- id: without-invoice-minimum
+  question: "What is the minimum of points for customers without an invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": false}}, "function": "minimum", "field": "points"}
+  expected: 0
+
+- id: without-invoice-maximum
+  question: "What is the maximum of points for customers without an invoice?"
+  tool: aggregate_records
+  args: {"resource": "eval_customers", "relation_filters": {"invoices": {"_exists": false}}, "function": "maximum", "field": "points"}
+  expected: 18
+
+- id: invoice-owner-points-1
+  question: "How many invoices belong to customers with at least 10 points?"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"points": {"gte": 10}}}}
+  expected: 4
+
+- id: invoice-owner-points-2
+  question: "How many invoices belong to customers with at least 20 points?"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"points": {"gte": 20}}}}
+  expected: 2
+
+- id: invoice-owner-points-3
+  question: "How many invoices belong to customers with at least 30 points?"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"points": {"gte": 30}}}}
+  expected: 1
+
+- id: invoice-owner-points-4
+  question: "How many invoices belong to customers with at most 9 points?"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"points": {"lte": 9}}}}
+  expected: 1
+
+- id: invoice-owner-points-5
+  question: "How many invoices belong to customers with at most 4 points?"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"points": {"lte": 4}}}}
+  expected: 0
+
+- id: active-with-invoices
+  question: "How many active customers are with invoices?"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": true}}, "relation_filters": {"invoices": {"_exists": true}}}
+  expected: 4
+
+- id: active-without-invoices
+  question: "How many active customers are without invoices?"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": true}}, "relation_filters": {"invoices": {"_exists": false}}}
+  expected: 4
+
+- id: inactive-with-invoices
+  question: "How many inactive customers are with invoices?"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": false}}, "relation_filters": {"invoices": {"_exists": true}}}
+  expected: 0
+
+- id: inactive-without-invoices
+  question: "How many inactive customers are without invoices?"
+  tool: count_records
+  args: {"resource": "eval_customers", "filters": {"active": {"eq": false}}, "relation_filters": {"invoices": {"_exists": false}}}
+  expected: 4
+
+- id: invoice-owner-alice
+  question: "当前租户中，客户 Alice Adams 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Alice Adams"}}}
+  expected: 2
+
+- id: invoice-owner-bob
+  question: "当前租户中，客户 Bob Brown 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Bob Brown"}}}
+  expected: 0
+
+- id: invoice-owner-carol
+  question: "当前租户中，客户 Carol Clark 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Carol Clark"}}}
+  expected: 1
+
+- id: invoice-owner-heidi
+  question: "当前租户中，客户 Heidi Klum 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Heidi Klum"}}}
+  expected: 1
+
+- id: invoice-owner-judy
+  question: "当前租户中，客户 Judy Jones 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Judy Jones"}}}
+  expected: 1
+
+- id: invoice-owner-zoe
+  question: "当前租户中，客户 Zoë Müller 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Zoë Müller"}}}
+  expected: 0
+
+- id: invoice-owner-mallory
+  question: "当前租户中，客户 Mallory Moss 名下有多少张发票？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "relation_filters": {"customer": {"_query": "Mallory Moss"}}}
+  expected: 0
+
+- id: union-inactive-40
+  question: "How many distinct customers are inactive or have at least 40 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": false}}, {"points": {"gte": 40}}]}
+  expected: 5
+
+- id: union-inactive-20
+  question: "How many distinct customers are inactive or have at least 20 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": false}}, {"points": {"gte": 20}}]}
+  expected: 6
+
+- id: union-inactive-15
+  question: "How many distinct customers are inactive or have at least 15 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": false}}, {"points": {"gte": 15}}]}
+  expected: 7
+
+- id: union-inactive-10
+  question: "How many distinct customers are inactive or have at least 10 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": false}}, {"points": {"gte": 10}}]}
+  expected: 8
+
+- id: union-active-40
+  question: "How many distinct customers are active or have at least 40 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": true}}, {"points": {"gte": 40}}]}
+  expected: 8
+
+- id: union-active-25
+  question: "How many distinct customers are active or have at least 25 points?"
+  tool: count_records
+  args: {"resource": "eval_customers", "any": [{"active": {"eq": true}}, {"points": {"gte": 25}}]}
+  expected: 8
+
+- id: invoice-number-inv-1
+  question: "有多少张可见发票的编号含有 INV-1？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "query": "INV-1"}
+  expected: 1
+
+- id: invoice-number-inv-3
+  question: "有多少张可见发票的编号含有 INV-3？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "query": "INV-3"}
+  expected: 1
+
+- id: invoice-number-inv-5
+  question: "有多少张可见发票的编号含有 INV-5？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "query": "INV-5"}
+  expected: 1
+
+- id: invoice-number-inv-9
+  question: "有多少张可见发票的编号含有 INV-9？"
+  tool: count_records
+  args: {"resource": "eval_invoices", "query": "INV-9"}
+  expected: 0
+
+- id: customer-name-zoe
+  question: "How many customer names in this account contain “Zoë”?"
+  tool: count_records
+  args: {"resource": "eval_customers", "query": "Zoë"}
+  expected: 1
+
+- id: customer-name-son
+  question: "How many customer names in this account contain “son”?"
+  tool: count_records
+  args: {"resource": "eval_customers", "query": "son"}
+  expected: 4
+
+- id: customer-name-alice
+  question: "How many customer names in this account contain “Alice”?"
+  tool: count_records
+  args: {"resource": "eval_customers", "query": "Alice"}
+  expected: 1
+
+- id: customer-name-unknown-contact
+  question: "How many customer names in this account contain “Unknown contact”?"
+  tool: count_records
+  args: {"resource": "eval_customers", "query": "Unknown contact"}
+  expected: 0
+
+- id: customer-name-mallory
+  question: "How many customer names in this account contain “Mallory”?"
+  tool: count_records
+  args: {"resource": "eval_customers", "query": "Mallory"}
+  expected: 0

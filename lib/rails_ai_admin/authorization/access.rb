@@ -92,6 +92,11 @@ module RailsAiAdmin
         declared.select { |definition| names.include?(definition.name) }
       end
 
+      def association_change_allowed?(record, field, action, target_id)
+        @adapter.respond_to?(:change_association?) && @adapter.change_association?(context: context, resource: resource,
+          record: record, field: field.name, action: action, target_id: target_id) == true
+      end
+
       def authorize_selection!
         authorize!(:index)
         allowed = @adapter.respond_to?(:select_records?) && @adapter.select_records?(context: context, resource: resource) == true

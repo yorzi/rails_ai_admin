@@ -3,7 +3,7 @@
 # Streaming replies keep the text of the request in progress on its turn, and
 # MCP clients authenticate with personal access tokens. Steps already present
 # are skipped.
-class AddStreamingAndAccessTokensToRailsAiAdminAssistant < ActiveRecord::Migration[8.0]
+class AddStreamingAndAccessTokensToRailsAiAdminAssistant < ActiveRecord::Migration[7.0]
   def up
     add_column :rails_ai_admin_assistant_turns, :draft, :text unless column_exists?(:rails_ai_admin_assistant_turns, :draft)
     return if table_exists?(:rails_ai_admin_access_tokens)

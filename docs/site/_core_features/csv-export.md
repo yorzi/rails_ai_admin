@@ -33,7 +33,7 @@ With the Pundit adapter, add `export_records?` to the resource's policy:
 def export_records? = user.actor.admin?
 ```
 
-The list page then shows an **Export CSV** button. It submits a POST with the
+The list page then shows an **Export CSV** button under **List tools**. It submits a POST with the
 CSRF token, so a link on another site cannot start a download, and each export
 writes an audit event.
 
@@ -68,6 +68,26 @@ Each export records an audit event with operation `export`, no record id, and
 the exported field names in `changed_fields`. The response is sent with
 `Cache-Control: no-store`.
 
+## Deliver a CSV in the Background
+
+A host with an Active Job worker can add **Queue CSV export** under **List tools**. Implement both `resolve_job(actor_ref:, tenant_ref:, security_version:)` and `deliver_csv_export` on the context adapter. The worker resolves the requesting actor and tenant again, checks the security version and time zone, and applies the requested list tab, current export and field permissions, and the same row limit as a direct download. Requests expire after 24 hours.
+
+For example, a host with a private `StaffExport` model can deposit the file in the requester's inbox. In this example the host provides a unique database index on `export_ref`, encrypts the `body` column, and scopes access to the owner and tenant. Adapt the model and retention period to your application.
+
+```ruby
+def deliver_csv_export(context:, resource:, csv:, export_id:)
+  StaffExport.create_or_find_by!(export_ref: export_id) do |file|
+    file.user = context.actor
+    file.account = context.tenant
+    file.filename = "#{resource.key}.csv"
+    file.body = csv
+    file.expires_at = 1.day.from_now
+  end
+end
+```
+
+The adapter runs in the transaction that records successful delivery. Keep the callback short and use the stable `export_id` to deduplicate retries. Schedule external notifications after commit. The host owns download authorization, expiration and deletion. The job carries encrypted list parameters and the audit log records the request and its outcome. A delivery exception leaves the request eligible for the queue's retry policy.
+
 ## Importing Records
 
 A separate default-deny grant, `import_records?(context:, resource:)` (Pundit:
@@ -101,7 +121,7 @@ If the host enables assistant Surfaces, ask chat to “open my latest CSV import
 
 ### Check a file or import a larger file
 
-**Check file** checks types, references, create policy and model validations using the template headers. Confirming more than 100 selected rows queues an import. Workers re-resolve the operator and check permissions, duplicate matches and field contracts on each row. Each committed create and its progress marker share a transaction. Refresh the review for progress, download failed rows, or retry just those rows under current grants. Schedule `bin/rails rails_ai_admin:imports:scan` to recover missed job deliveries. Admitted batches stay available for 24 hours. The **Import** button uses the synchronous direct importer. It processes each row independently and reports the first 100 failures. Hosts that have yet to install the draft migration also use this workflow.
+**Check file** checks types, references, create policy and model validations using the template headers. Confirming more than 100 selected rows queues an import. Workers re-resolve the operator and check permissions, duplicate matches and field contracts on each row. Each committed create and its progress marker share a transaction. Refresh the review for progress, download failed rows, or retry just those rows under current grants. Choose **Stop remaining rows** to end the batch. Waiting rows are skipped and their encrypted inputs cleared. Completed records and their receipts remain available. To import more rows after stopping, review a new upload. Schedule `bin/rails rails_ai_admin:imports:scan` to recover missed job deliveries. Admitted batches stay available for 24 hours. The **Import** button uses the synchronous direct importer. It processes each row independently and reports the first 100 failures. Hosts that have yet to install the draft migration also use this workflow.
 
 Upload UTF-8 CSV of at most 2 MB. Quote cells containing commas or line breaks
 and double any quotation mark inside a quoted cell. The whole file is parsed

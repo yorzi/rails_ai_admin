@@ -24,9 +24,13 @@ module ShowcasePolicy
     end
   end
 
+  def change_association?(context:, resource:, record:, field:, action:, target_id:)
+    resource.key == :articles && field == :tags && context.actor.role == "admin"
+  end
+
   def named_scopes(context:, resource:)
     return [ :first_award ] if resource.key == :customers && context.actor.role == "admin"
-    resource.key == :articles ? %i[popular recent] : super
+    resource.key == :articles ? %i[all popular recent] : super
   end
 
   def share_reports?(context:, resource:) = context.actor.role == "admin"

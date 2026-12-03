@@ -1,5 +1,60 @@
 # Compatibility
 
+## 2026-12-03 — Rails 7 compatibility for 1.0
+
+The minimum supported Rails major is 7. On Ruby 3.3 or newer, use Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within the indicated minor. The gemspec gives Bundler the outer resolution bounds and the engine checks the series and patch level at boot. The previously excluded Rails 8.0 series remains outside the matrix. For a Rails 7 host, pin JSON to `>= 2.13, < 3` in the Gemfile. Rails 7 calls JSON with options removed in JSON 3. Upstream maintenance dates are available in the [Rails maintenance policy](https://rubyonrails.org/maintenance).
+
+| Local environment | Coverage |
+| --- | --- |
+| Ruby 3.3.14, Rails 7.0.10 and 7.1.6 | Installed the built gem into a session-authenticated host on both SQLite (`sqlite3` 1.7.3) and PostgreSQL 17. Each of the four combinations passed 19 acceptance tests and 343 assertions, including CRUD, policy boundaries, form errors, audit records, approval and worker replay. The installer, migrations, Zeitwerk, doctor and a nested transaction rollback probe also ran. |
+| Ruby 3.3.14, Rails 7.2.4 | The same packaged host passed all 19 tests on both databases (`sqlite3` 2.10.2 on SQLite). The full engine suite with RubyLLM 2.2.3 and rails_tool_views 1.0.2 also passed on SQLite and PostgreSQL, 921 tests and 7,767 assertions each. Provider responses were offline fixtures. |
+| Ruby 4.0.10, Rails 8.1.4.1 | Full engine regression suite on SQLite and PostgreSQL, 921 tests and 8,296 assertions each. |
+| Release artifact | Local development package `1.0.0.dev`, SHA-256 `ee7580390500fcadeebf526f1ae21b7247ea4f3904318f391b1560e1c59280b2`. Rebuild the package and SBOM for the signed release commit. |
+
+The Rails 7 matrix uses a host's existing sign-in, conventional admin features and server-rendered forms. Chat with review Surfaces requires Rails 7.2 or later within a supported series because rails_tool_views 1.0.2 requires Rails >= 7.2. The versioned documentation for the published 0.5.0 gem continues to describe its Rails 8.1 requirement. [Install the candidate](docs/site/_getting_started/getting-started.md)
+
+## 2026-12-03 — direct 1.0 preparation
+
+The published gem remains 0.5.0. The local `1.0.0.dev` package was built twice from the working tree based on `f12f533` with the same source timestamp. Both builds produced SHA-256 `073afb28cc609af78c45510b76ff565eea81c3eb64c51cfc564cbd51b554b324`. The candidate check found 279 packaged files and a closed publishing gate. The local results below apply to this development package. The signed release commit, remote CI and published package require their own verification.
+
+| Check | Result |
+| --- | --- |
+| Engine | Ruby 3.3.14 and 4.0.10 on macOS arm64 with Rails 8.1.4.1, each on SQLite and PostgreSQL 17.12. All four runs passed 921 tests and 8,292 assertions each with zero failures, errors or skips. |
+| Installed consumers | Generated-auth quickstart, session/SQLite, and Devise/Pundit/PostgreSQL on both Propshaft and Sprockets passed. Separate worker processes exercised reload, transaction rollback, outbox reconciliation and collection recovery. |
+| Direct upgrade with queued work | Started the tagged host fixtures with the published 0.5.0 gem verified by SHA-256. On each host, queued a reviewed collection, took a snapshot, installed the candidate, reran the installer and resumed the collection. Redelivery preserved a single set of changes. Restoring the original gem and database allowed the original queued collection to finish with the same retry check. Migration counts were 13 → 21 → 13 for SQLite and 19 → 27 → 19 for PostgreSQL. [Upgrade smoke script](script/packaged_upgrade_smoke.rb) |
+| Operator workflows | Two fresh Chromium demo tours with an offline provider covered desktop tools, the mobile modal and keyboard dismissal, edit conflicts, saved reports, a second approver, 125 imported rows, undo, MCP revocation and tenant separation. Integration tests covered stopping an import between chunks and preserving finished rows. Background CSV export tests used a host callback fixture and covered replay, delivery retry, identity changes, revoked grants, row limits and expiry. |
+| Assistant | All 100 deterministic scenarios passed through the RubyLLM tool loop. Thirty-three also passed replay against stored OpenRouter replies. The remaining 67 use scripted requests to test the tool arguments, scoped result and answer. This run made no paid provider calls. |
+| Assets, dependencies and docs | RuboCop passed on 440 files. The frontend asset check passed. npm and both Ruby lockfile advisory checks reported no known vulnerabilities (Ruby advisory database `f77eb446`). The generated CycloneDX 1.6 inventory passed its JSON schema and included the package digest. The site built v0.5.0 at the root and the candidate at `/next/`. The guide checker passed 54 pages with two expected channel warnings. The rendered crawl resolved 3,236 same-site links and images. |
+
+### List and export timings
+
+The packaged session/SQLite fixture held one customer and one draft order per row of synthetic data, with the fixture's indexes and a benchmark-only export grant. Each workload ran twice to warm up and 20 times for measurement. The table shows p95 wall time within the Ruby process. The export matched one order. These measurements exclude HTTP rendering, browser time, concurrent users and live provider latency. [Benchmark runner](script/support/list_benchmark.rb)
+
+| Customers and orders per table | Customer list, 25 rows | Orders filtered by one customer | Export matching order |
+| --- | ---: | ---: | ---: |
+| 1,000 | 1.15 ms | 0.22 ms | 0.50 ms |
+| 100,000 | 0.10 ms | 0.45 ms | 0.60 ms |
+| 1,000,000 | 0.10 ms | 0.23 ms | 0.78 ms |
+
+Previously, building the default draft scope loaded all matching orders before applying the tenant and filter. At one million orders, the filtered list took 818.51 ms p95 and allocated 6,000,511 Ruby objects. After the fix it issued two SQL statements and allocated 449 objects. The export went from 761.30 ms and 6,001,295 allocations to three statements and 1,232 allocations. A regression test asserts that constructing the scoped relation issues no customer SELECT.
+
+The remaining release evidence includes migration trials on three representative hosts, an independent installation, screen-reader use by a person, native OpenAI and Anthropic evaluations with repeated runs, and the maintainer's review of Gates A–E. [Development plan](docs/development-plan.md) · [Release runbook](RELEASING.md)
+
+## 2026-12-03 — historical 0.9 preparation
+
+Local development package `0.9.0.dev`, Rails 8.1.4.1, on the working tree based on `f12f533`. Two builds with the same source timestamp produced SHA-256 `35ed08fc2d60581a90bd036a0e931001c8022e34db49f7f6473099d886785c5b`. The candidate check found all 278 packaged files tracked and the RubyGems publishing gate closed. The eventual signed release commit and final gem need their own checks and digest.
+
+| Check | Executed result |
+| --- | --- |
+| Engine matrix | Ruby 3.3.14 and 4.0.10, each with SQLite and PostgreSQL 17.12. Each combination passed 845 tests and 7,946 assertions, with zero failures, errors or skips. |
+| Packaged consumers | Fresh generated-auth quickstart and session/SQLite passed. The Devise/Pundit/PostgreSQL host passed with Propshaft and Sprockets. Synthetic outbox and collection recovery passed after termination and retry. |
+| Upgrade and restore | Started both fixture hosts on the [published 0.5.0 gem](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0), verified against RubyGems SHA-256 `196ba3719b7671c2dccc51d424c719aeb727f7aba4db0ff57074a11d52e1d3dd`. The upgrade added eight migrations. Running the installer a second time added none. SQLite went from 13 migrations to 21 and back to 13 after restoring the snapshot and previous gem. The Devise host with Chat and Surfaces went from 19 to 27 and back to 19 after restoring its PostgreSQL dump to a fresh database. The tenant, domain record and synthetic audit entry were readable at each step. Both upgrades used quiescent fixture hosts. |
+| Demo | Two freshly seeded Chromium tours used the offline provider. The first covered editing, conflict handling, history, reviewed bulk changes, MCP and revocation. The second covered shared reports, a saved chat chart, separate recipe approval, a 125-row CSV import, undo and tenant isolation. |
+| Tooling and dependencies | RuboCop checked 435 files with zero offenses. Locked frontend installation and asset reproducibility passed. npm reported zero vulnerabilities. Bundler Audit reported none against both lockfiles using advisory database `f77eb446` from December 1. |
+| Documentation | Built v0.5.0 at the site root and the candidate at `/next/`. Checked both installation paths, API references, Markdown and LLM indexes. The guide checker found zero errors across 54 pages and two expected warnings about the unreleased version differing from the tag. The rendered development-guide crawl resolved all 3,234 local links and images it visited. |
+
+Independent migration trials, a human screen-reader pass, direct OpenAI and Anthropic API checks and repeated live runs remain open. The gate review for 1.0 also requires an upgrade with queued work. The local package and offline tours cover development behavior. The latest [remote CI run on main](https://github.com/yorzi/rails_ai_admin/actions/runs/46559804256) passed on `fb20a89`. This candidate includes additional local changes. Remote CI, tag verification and publishing require a separately reviewed release commit.
+
 ## 2026-11-26 — 0.9.0 development candidate
 
 On Ruby 4.0.10 and Rails 8.1.4.1, the full engine suite exercised SQLite and PostgreSQL 17. The offline Chromium demo saved a live chat chart to Overview, routed a fixed collection to a second reviewer, tracked 125 imported rows through Tasks and checked tenant and drawer context isolation. Recipe tests covered both New York DST transitions, event replay, owner revocation, fixed selection approval and isolated RubyLLM usage. The provider used for the demo and new recipe budget tests was scripted.
@@ -291,10 +346,7 @@ the broader security matrix and later Beta/1.0 gates remain open.
 | Real providers | One full flow per model family through OpenRouter on 2026-11-03 is recorded above. Native OpenAI/Anthropic APIs and live failure recovery remain unverified; no paid call was made during the 2026-11-06 hardening pass |
 | Assistant evaluation set | `test/assistant_eval/questions.yml`: 20 fixed questions (counts with and without a scope, filters and ranges, sort, contains and non-ASCII search, a reference label, a two-step count, another tenant's record, an ungranted field, a proposal, a refused delete and two prompt injections), graded for tool calls, result values, answer text, proposals, unchanged business data and no foreign or ungranted values. 2026-11-10: the offline replay passes 21 / 21 through RubyLLM's real tool loop; reverting the RAA-007 fix fails 4 questions. **Live run pending:** run it against at least one real model before each release (instructions in `test/contract/assistant_eval_test.rb`) and record the model, date and score here. No paid call was made on 2026-11-10 |
 
-Current runtime bounds: Ruby >= 3.3 (development pins `.ruby-version` 4.0.9); Rails >= 8.1.4.1 and < 8.2; json >= 2.13; json_schemer ~> 2.5; base64 ~> 0.3; turbo-rails ~> 2.0; stimulus-rails ~> 1.3. Optional, from the host's Gemfile and
-checked at boot only when the feature is on: rails_tool_views ~> 1.0.2 (`config.surfaces`) and RubyLLM >= 2.2.0 and
-< 3 (`config.assistant`). These bounds are candidate dependency constraints, not proof every resolvable combination works.
-The lockfile records actual resolution, including Linux/source platform metadata.
+Current runtime bounds are Ruby >= 3.3 (the development version is 4.0.10), Rails at the supported patch levels in the matrix above, after_commit_everywhere ~> 1.6, json >= 2.13 and < 4, json_schemer ~> 2.5, base64 ~> 0.3, bigdecimal, fugit ~> 1.14, turbo-rails ~> 2.0 and stimulus-rails ~> 1.3. Hosts enabling Surfaces supply rails_tool_views ~> 1.0.2. Hosts enabling Chat supply RubyLLM >= 2.2.0 and < 3. The lockfile records the tested resolution and platform metadata.
 
 Published rails_tool_views 1.0.2 package SHA-256:
 `3d169601f62005fff6e510b604e377585edc308b31c92a4df6cc21b3a0789d50`.

@@ -22,6 +22,9 @@ module RailsAiAdmin
         if @input_fields.each_value.any? { |field| %i[password file files].include?(field.scalar_type) }
           raise ConfigurationError, "Operation inputs cannot be passwords or files"
         end
+        if @input_fields.each_value.any? { |field| field.options[:membership_policy] }
+          raise ConfigurationError, "membership_policy belongs on a resource association"
+        end
         @input_fields.values
       end
 

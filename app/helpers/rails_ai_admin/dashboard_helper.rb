@@ -53,6 +53,13 @@ module RailsAiAdmin
         preserveAspectRatio: "none", focusable: "false", aria: { hidden: true })
     end
 
+    def admin_dashboard_count(resource_key, count)
+      text = t(count.capped ? "rails_ai_admin.dashboard.count_capped" : "rails_ai_admin.dashboard.count",
+        count: count.count, number: number_with_delimiter(count.count))
+      scope = RailsAiAdmin.registry.fetch(resource_key).scopes.find { |tab| tab.name.to_s == count.scope } if count.scope
+      scope&.body ? t("rails_ai_admin.dashboard.scoped_count", count_text: text, scope_label: scope.label) : text
+    end
+
     def admin_number(value, capped)
       capped ? t("rails_ai_admin.dashboard.more_than", number: number_with_delimiter(value)) : number_with_delimiter(value)
     end

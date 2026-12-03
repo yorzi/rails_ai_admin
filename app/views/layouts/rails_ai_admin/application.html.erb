@@ -18,7 +18,11 @@
 <% drawer_enabled = assistant_available? && controller_path != "rails_ai_admin/assistant" %>
 <body class="raa" data-raa-messages="<%= t("rails_ai_admin.script").to_json %>"<% if drawer_enabled %> data-controller="raa-drawer"<% end %>>
   <a class="raa-skip" href="#raa-main"><%= t("rails_ai_admin.layout.skip") %></a>
-  <header class="raa-header"><%= link_to RailsAiAdmin.configuration.title, root_path %>
+  <header class="raa-header">
+    <div class="raa-brand">
+      <%= link_to RailsAiAdmin.configuration.title, root_path %>
+      <% if RailsAiAdmin.configuration.environment_label %><span class="raa-environment"><%= RailsAiAdmin.configuration.environment_label %></span><% end %>
+    </div>
     <% if @context && searchable_resources.any? %>
       <%= form_with url: global_search_path, method: :get, local: true, class: "raa-global-search", html: { role: "search", aria: { label: t("rails_ai_admin.search.label") } } do |form| %>
         <%= form.label :q, t("rails_ai_admin.search.label"), class: "raa-visually-hidden", for: "raa-global-search" %>
@@ -26,8 +30,7 @@
       <% end %>
     <% end %>
     <div class="raa-header-meta">
-      <% if drawer_enabled %><button type="button" class="raa-secondary raa-drawer-toggle" hidden aria-expanded="false" aria-controls="raa-assistant-drawer" data-raa-drawer-target="toggle" data-action="raa-drawer#toggle"><%= t("rails_ai_admin.layout.assistant") %></button><% end %>
-      <% if RailsAiAdmin.configuration.environment_label %><span class="raa-environment"><%= RailsAiAdmin.configuration.environment_label %></span><% end %>
+      <% if drawer_enabled %><button type="button" class="raa-secondary raa-drawer-toggle" hidden aria-expanded="false" aria-controls="raa-assistant-drawer" data-raa-drawer-target="toggle" data-action="raa-drawer#toggle"><%= t("rails_ai_admin.layout.drawer") %></button><% end %>
       <%= render "rails_ai_admin/shared/session" %>
     </div>
   </header>

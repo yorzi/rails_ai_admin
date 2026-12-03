@@ -1,4 +1,4 @@
-class AddCustomerToOrders < ActiveRecord::Migration[8.1]
+class AddCustomerToOrders < ActiveRecord::Migration[7.0]
   def change
     add_reference :orders, :customer, foreign_key: true, null: true
   end

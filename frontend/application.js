@@ -339,7 +339,7 @@ class PollController extends Controller {
 // Without JavaScript the buttons stay enabled and an empty submit returns to
 // the list with a notice.
 class SelectionController extends Controller {
-  static targets = ["submit", "count", "all"];
+  static targets = ["submit", "count", "all", "actions"];
   static values = { counts: Object };
   connect() {
     this.all = document.querySelector("[data-raa-select-all]");
@@ -355,6 +355,7 @@ class SelectionController extends Controller {
       // "All N matching" acts on every match, whatever is ticked on this page.
       const all = this.hasAllTarget && this.allTarget.checked;
       const checked = all ? Number(this.allTarget.dataset.count) : ticked;
+      if (this.hasActionsTarget) this.actionsTarget.hidden = checked === 0;
       this.submitTargets.forEach((button) => { button.disabled = checked === 0; });
       if (this.hasCountTarget) {
         const text = all ? this.countsValue.all : (checked === 0 ? this.countsValue.none : (checked === 1 ? this.countsValue.one : this.countsValue.other));
@@ -474,9 +475,14 @@ class DrawerController extends Controller {
     this.toggleTarget.hidden = false;
     this.loaded = false;
     this.onKeydown = (event) => {
-      if (event.key === "Escape" && !this.panelTarget.hidden) this.close();
+      if (event.key === "Escape" && !this.panelTarget.hidden && !this.panelTarget.matches(":modal")) this.close();
     };
     document.addEventListener("keydown", this.onKeydown);
+    this.sheet = window.matchMedia("(max-width: 64rem)");
+    this.resizePanel = () => {
+      if (!this.panelTarget.hidden) this.presentPanel();
+    };
+    this.sheet.addEventListener("change", this.resizePanel);
     this.ownerDigest = this.panelTarget.dataset.ownerDigest || "";
     const rawSaved = this.readState();
     const sameOwner = this.ownerDigest && rawSaved.owner === this.ownerDigest;
@@ -505,6 +511,20 @@ class DrawerController extends Controller {
 
   disconnect() {
     document.removeEventListener("keydown", this.onKeydown);
+    this.sheet?.removeEventListener("change", this.resizePanel);
+  }
+
+  presentPanel() {
+    const panel = this.panelTarget;
+    if (!(panel instanceof HTMLDialogElement)) return;
+    if (panel.open) panel.close();
+    if (this.sheet.matches) panel.showModal();
+    else panel.setAttribute("open", "");
+  }
+
+  cancel(event) {
+    event.preventDefault();
+    this.close();
   }
 
   toggle() {
@@ -514,6 +534,7 @@ class DrawerController extends Controller {
 
   open(focus = true) {
     this.panelTarget.hidden = false;
+    this.presentPanel();
     this.element.setAttribute("data-raa-drawer-open", "");
     this.toggleTarget.setAttribute("aria-expanded", "true");
     this.loadFrame();
@@ -527,6 +548,7 @@ class DrawerController extends Controller {
 
   close() {
     this.focusPending = false;
+    this.panelTarget.close?.();
     this.panelTarget.hidden = true;
     this.element.removeAttribute("data-raa-drawer-open");
     this.toggleTarget.setAttribute("aria-expanded", "false");

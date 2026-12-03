@@ -19,6 +19,10 @@ module RailsAiAdmin
         @access = Authorization::Access.new(context, resource)
       end
 
+      def from_list(state)
+        call(search: state["q"], sort: state["sort"], direction: state.fetch("direction", "asc"), scope: state["scope"], filters: state["filter"])
+      end
+
       def call(search: nil, sort: nil, direction: "asc", scope: nil, filters: nil)
         @access.authorize_export!
         relation = Queries::List.new(@context, @resource).relation(search: search, sort: sort, direction: direction, scope: scope, filters: filters)

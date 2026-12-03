@@ -686,8 +686,9 @@ module RailsAiAdmin
         fields = replay && definition.custom? ? definition.handler_class.input : definition.fields(access, record)
         result = InputSchema.new(fields, partial: definition.key == "update" && !definition.custom?).coerce(input, time_zone: access.context.time_zone, replay: replay)
         reject!(replay ? "IDEMPOTENCY_CONFLICT" : "VALIDATION_FAILED", errors: replay ? {} : result.errors) unless result.valid?
-        check_references!(access, record, fields, result.values) unless replay
-        retain_hidden_references(access, record, fields, result.values)
+        values = retain_hidden_references(access, record, fields, result.values)
+        check_references!(access, record, fields, values) unless replay
+        values
       end
 
       def assign_create!(access, record, values)
@@ -717,7 +718,7 @@ module RailsAiAdmin
           end
           resolver.prime(field, stored)
           hidden = stored.reject { |id| resolver.admissible?(field, id) }
-          merged[field.name.to_s] = (values.fetch(field.name.to_s) | hidden).sort.freeze
+          merged[field.name.to_s] = (Array(values.fetch(field.name.to_s)) | hidden).sort.freeze
         end
         merged.freeze
       end
@@ -726,21 +727,26 @@ module RailsAiAdmin
       # the target resource. Keeping the stored key is not a new attachment, so
       # an edit never forces clearing a reference the actor cannot see.
       def check_references!(access, record, fields, values)
-        references = fields.select { |field| Field::REFERENCE_TYPES.include?(field.scalar_type) && !values[field.name.to_s].nil? }
-        return if references.empty?
         resolver = Fields::Association.new(access.context, access.resource)
-        errors = references.each_with_object({}) do |field, result|
-          value = values.fetch(field.name.to_s)
-          if field.scalar_type == :references
-            # Only newly added targets need to be visible now.
-            added = value - stored_references(record, field)
-            resolver.prime(field, added)
-            result[field.name.to_s] = [ Field.error_message(:unavailable_choice, Fields::Association::UNAVAILABLE) ] unless added.all? { |id| resolver.admissible?(field, id) }
-            next
+        errors = {}
+        fields.each do |field|
+          next unless Field::REFERENCE_TYPES.include?(field.scalar_type) && values.key?(field.name.to_s)
+          submitted = Array(values.fetch(field.name.to_s))
+          stored = if field.scalar_type == :references
+            stored_references(record, field)
+          elsif record&.persisted? && record.has_attribute?(field.column)
+            Array(record.read_attribute(field.column)).map(&:to_s)
+          else
+            []
           end
-          stored = record&.persisted? && record.has_attribute?(field.column) ? record.read_attribute(field.column) : nil
-          next if !stored.nil? && stored.to_s == value
-          result[field.name.to_s] = [ Field.error_message(:unavailable_choice, Fields::Association::UNAVAILABLE) ] unless resolver.admissible?(field, value)
+          added = submitted - stored
+          resolver.prime(field, added)
+          allowed = added.all? { |id| resolver.admissible?(field, id) }
+          if allowed && field.options[:membership_policy] == :explicit
+            allowed = added.all? { |id| access.association_change_allowed?(record, field, :attach, id) } &&
+              (stored - submitted).all? { |id| access.association_change_allowed?(record, field, :detach, id) }
+          end
+          errors[field.name.to_s] = [ Field.error_message(:unavailable_choice, Fields::Association::UNAVAILABLE) ] unless allowed
         end
         reject!("VALIDATION_FAILED", errors: errors) if errors.any?
       end
@@ -784,7 +790,7 @@ module RailsAiAdmin
           # purged only after it commits, so a rollback loses no file.
           blobs = removed.map(&:blob)
           removed.each(&:delete)
-          ActiveRecord.after_all_transactions_commit { blobs.each { |blob| blob.purge_later unless blob.attachments.exists? } } if blobs.any?
+          RailsAiAdmin.after_commit { blobs.each { |blob| blob.purge_later unless blob.attachments.exists? } } if blobs.any?
           attached.attach(*change["add"]) if change["add"].any?
           field.name.to_s if removed.any? || change["add"].any?
         end
@@ -979,6 +985,7 @@ module RailsAiAdmin
           writable = access.fields(:write, record, operation: :update)
           coercion = InputSchema.new(writable, partial: true).coerce(snapshot, time_zone: context.time_zone)
           reject!("VALIDATION_FAILED", errors: coercion.errors) unless coercion.valid?
+          check_references!(access, record, writable, coercion.values)
           record.assign_attributes(column_attributes(resource, unchanged_precision(resource, record, coercion.values)))
           names = field_names_by_column(resource)
           changed = record.changes.keys.map { |col| names.fetch(col, col) } & coercion.values.keys

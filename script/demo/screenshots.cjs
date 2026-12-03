@@ -43,6 +43,7 @@ async function tour(page) {
   console.log("Overview, global search and list tools");
   await signIn("Admin");
   await main.getByText("Orders waiting for review", { exact: true }).waitFor();
+  await main.locator(".raa-cards").getByText("23 records · Drafts", { exact: true }).waitFor();
   await shot("overview");
   await page.locator("#raa-global-search").fill("upgrading");
   await page.locator("#raa-global-search").press("Enter");
@@ -50,6 +51,22 @@ async function tour(page) {
   await visit("/staff/articles");
   await main.getByRole("link", { name: "Article 1: Getting started", exact: true }).waitFor();
   await shot("list");
+  // The first record should be in reach on a phone, and the assistant sheet
+  // should own keyboard focus until the operator closes it.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const firstRow = rows().first();
+  assert((await firstRow.boundingBox()).y < 844);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+  assert.equal(await button("Delete selected").isVisible(), false);
+  const toggle = button("Open assistant");
+  await toggle.click();
+  const drawer = page.getByRole("dialog");
+  await drawer.locator("textarea").waitFor();
+  assert(await drawer.evaluate(element => element.matches(":modal")));
+  await page.keyboard.press("Escape");
+  assert(await toggle.evaluate(element => element === document.activeElement));
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   await main.locator("summary").getByText("Filters", { exact: true }).click();
   await field("Contact contains").fill("editor1");
   await button("Apply filters").click();
@@ -58,6 +75,7 @@ async function tour(page) {
   await field("Name for the current view").fill("Editor contacts");
   await button("Save view").click();
   await link("Editor contacts").waitFor();
+  await main.getByText("List tools", { exact: true }).click();
   const download = page.waitForEvent("download");
   await button("Export CSV").click();
   const csv = await readFile(await (await download).path(), "utf8");
