@@ -1,5 +1,9 @@
 # Compatibility
 
+## 2026-12-03 — 1.0 candidate submitted for CI
+
+The candidate is `1.0.0.dev` at [`38a4de1`](https://github.com/yorzi/rails_ai_admin/commit/38a4de1bae4f1daf5a22248226c9f2cb832f0fb6). Two local builds with `SOURCE_DATE_EPOCH` set to the commit timestamp produced SHA-256 `0eb1fd77325ed580184988196e73f96021be7fde481b75c1ac3eed8ab4c3118a`. The CycloneDX inventory records the same package digest. The [Rails and packaged-host CI run](https://github.com/yorzi/rails_ai_admin/actions/runs/47090421070) and [dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47090421263) apply to this commit. The [outstanding 1.0 acceptance checks](docs/site/_reference/development-status.md#what-still-blocks-100) require separate evidence.
+
 ## 2026-12-03 — Rails 7 compatibility for 1.0
 
 The minimum supported Rails major is 7. On Ruby 3.3 or newer, use Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within the indicated minor. The gemspec gives Bundler the outer resolution bounds and the engine checks the series and patch level at boot. The previously excluded Rails 8.0 series remains outside the matrix. For a Rails 7 host, pin JSON to `>= 2.13, < 3` in the Gemfile. Rails 7 calls JSON with options removed in JSON 3. Upstream maintenance dates are available in the [Rails maintenance policy](https://rubyonrails.org/maintenance).

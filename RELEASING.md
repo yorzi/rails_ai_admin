@@ -1,6 +1,6 @@
 # Releasing
 
-The latest published gem is [0.5.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0). The next release target is 1.0.0. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [remaining acceptance checks](ROADMAP.md). Development packages use a blocked push host.
+The latest published gem is [0.5.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0). The next release target is 1.0.0. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [outstanding acceptance checks](docs/site/_reference/development-status.md#what-still-blocks-100). Development packages use a blocked push host.
 
 ## Candidate checks
 
