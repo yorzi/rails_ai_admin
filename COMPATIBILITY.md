@@ -1,5 +1,11 @@
 # Compatibility
 
+## 2026-12-05 — 1.0.0.pre.1 host trial
+
+The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.1) at `a53bf8e` publishes SHA-256 `8c7ea5e7328a49ce7592e45efe72b5c721f87b7edb4ea9cc76275bb67f53014f`. The signed-tag build and the download from RubyGems matched. The release includes a CycloneDX inventory and checksum. The release bundle uses Rack 3.2.9. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/47518759939) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47518759918)
+
+Both packaged hosts rehearsed the upgrade from the published 0.5.0 gem, resumed an approved collection and restored the pre-upgrade snapshot with the old package. Host trials can use the [preview installation](https://rails-ai-admin.wangyaodi.com/next/getting-started/) and [upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/). The [1.0.0 acceptance checks](https://rails-ai-admin.wangyaodi.com/next/development-status/#what-still-blocks-100) remain open.
+
 ## 2026-12-03 — 1.0 candidate submitted for CI
 
 The candidate is `1.0.0.dev` at [`38a4de1`](https://github.com/yorzi/rails_ai_admin/commit/38a4de1bae4f1daf5a22248226c9f2cb832f0fb6). Two local builds with `SOURCE_DATE_EPOCH` set to the commit timestamp produced SHA-256 `0eb1fd77325ed580184988196e73f96021be7fde481b75c1ac3eed8ab4c3118a`. The CycloneDX inventory records the same package digest. The [Rails and packaged-host CI run](https://github.com/yorzi/rails_ai_admin/actions/runs/47090421070) and [dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47090421263) apply to this commit. The [outstanding 1.0 acceptance checks](docs/site/_reference/development-status.md#what-still-blocks-100) require separate evidence.
