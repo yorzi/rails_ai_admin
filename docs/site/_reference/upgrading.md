@@ -16,7 +16,7 @@ description: Apply development-line migrations, update host template overrides a
 Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
 
 1. Rehearse on a copy of your 0.5.0 host. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
-2. Pin `gem "rails_ai_admin", "1.0.0.pre.1"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved version in `Gemfile.lock` before running migrations.
+2. Pin `gem "rails_ai_admin", "1.0.0.pre.1"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
 3. Run the commands below. The installer copies eight migrations since 0.5.0. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
 
 ```sh
