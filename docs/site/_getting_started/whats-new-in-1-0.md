@@ -7,7 +7,7 @@ description: See how an operator can investigate a record, save a live report an
 
 # {{ page.title }}
 
-The planned 1.0.0 release combines the internal 0.6 through 0.9 milestones in a direct upgrade from 0.5.0. {% if site.docs_unreleased %}This guide describes the development candidate. The latest published gem is 0.5.0.{% endif %}
+The planned 1.0.0 release combines the internal 0.6 through 0.9 milestones in a direct upgrade from 0.5.0. For host trials, pin `gem "rails_ai_admin", "1.0.0.pre.1"`. The default RubyGems release is 0.5.0.
 
 After reading this guide, you will know:
 

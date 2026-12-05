@@ -1,6 +1,6 @@
 # Roadmap
 
-The published Public Preview is 0.5.0. The next public release target is **1.0.0**, prepared as `1.0.0.dev`. Hosts upgrade directly from 0.5.0, including the internal 0.6–0.9 milestones. [Upgrade instructions](docs/site/_reference/upgrading.md) · [Tested configurations](COMPATIBILITY.md)
+The 1.0 host trial uses [1.0.0.pre.1](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.1). The default RubyGems release remains 0.5.0. The next stable target is **1.0.0**. Hosts upgrade directly from 0.5.0, including the internal 0.6–0.9 milestones. [Upgrade instructions](docs/site/_reference/upgrading.md) · [Tested configurations](COMPATIBILITY.md)
 
 Conventional host support starts at Rails 7.0.10 in the 1.0 candidate. The tested lines, database adapters and optional integration boundaries are listed in [Compatibility](COMPATIBILITY.md).
 

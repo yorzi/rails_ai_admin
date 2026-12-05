@@ -21,8 +21,14 @@ After reading this guide, you will know:
 
 ## Install the Gem
 
+To try the 1.0 preview in an existing app, add the exact version to the host Gemfile and run `bundle install`. For Rails 7, also add the JSON pin below.
+
+```ruby
+gem "rails_ai_admin", "1.0.0.pre.1"
+```
+
 {% if site.docs_unreleased %}
-Build the package from this checkout:
+To test changes made after the preview, build the package from this checkout:
 
 ```sh
 bundle install

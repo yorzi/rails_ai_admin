@@ -16,10 +16,10 @@ Gem::Specification.new do |spec|
   spec.require_paths = [ "lib" ]
   spec.metadata["rubygems_mfa_required"] = "true"
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/v#{spec.version}/CHANGELOG.md"
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
-  spec.metadata["documentation_uri"] = "https://rails-ai-admin.wangyaodi.com/"
-  spec.metadata["allowed_push_host"] = "https://unreleased.invalid"
+  spec.metadata["documentation_uri"] = "https://rails-ai-admin.wangyaodi.com/next/getting-started/"
+  spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
   spec.add_dependency "base64", "~> 0.3"
   spec.add_dependency "bigdecimal"
