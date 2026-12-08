@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0.pre.2 (2026-12-08)
 
 - Resources can declare `require_import_review` to send every native CSV import through draft confirmation. Upload form overrides advance to revision 4.
+- The doctor explains which integrations depend on the standard mount helper when the host uses a custom helper name.
+- Upgrading from `1.0.0.pre.1` requires no new database migrations. Pin `gem "rails_ai_admin", "1.0.0.pre.2"` and run `bundle update rails_ai_admin --conservative`.
 
 ## 1.0.0.pre.1 (2026-12-05)
 

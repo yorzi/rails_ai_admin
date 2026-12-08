@@ -8,7 +8,7 @@ questions about records and prepare changes for review.
 [Quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/) ·
 [RubyGems](https://rubygems.org/gems/rails_ai_admin)
 
-**Try the 1.0 preview in your own app.** Pin `gem "rails_ai_admin", "1.0.0.pre.1"` and run `bundle install`. The screenshots and demo below show the preview. [Preview on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.1) · [Installation](https://rails-ai-admin.wangyaodi.com/next/getting-started/). [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
+**Try the 1.0 preview in your own app.** Pin `gem "rails_ai_admin", "1.0.0.pre.2"` and run `bundle install`. The screenshots and demo below show the preview. [Preview on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.2) · [Installation](https://rails-ai-admin.wangyaodi.com/next/getting-started/). [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
 
 ![The development article list with search, filters and list tools](docs/site/assets/images/screenshots/list.png)
 

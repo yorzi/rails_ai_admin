@@ -33,7 +33,7 @@ features:
 ## Install Rails AI Admin
 
 {% if site.docs_unreleased %}
-Try the published preview with `gem "rails_ai_admin", "1.0.0.pre.1"` in your host Gemfile. To build the development checkout instead:
+Try the published preview with `gem "rails_ai_admin", "1.0.0.pre.2"` in your host Gemfile. To build the development checkout instead:
 
 ```sh
 bundle install

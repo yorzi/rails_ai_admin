@@ -8,7 +8,7 @@ description: Published versions, candidate capabilities and remaining validation
 
 # {{ page.title }}
 
-{% if site.docs_unreleased %}The latest 1.0 preview is 1.0.0.pre.1. The default RubyGems release is 0.5.0. The development documentation covers {{ site.version }}, including the 0.6 through 0.9 milestones. {% endif %}Use [Release History]({% link _reference/release-history.md %}) for published versions and [What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}) for the workflows introduced since 0.5.
+{% if site.docs_unreleased %}The latest 1.0 preview is 1.0.0.pre.2. The default RubyGems release is 0.5.0. The development documentation covers {{ site.version }}, including the 0.6 through 0.9 milestones. {% endif %}Use [Release History]({% link _reference/release-history.md %}) for published versions and [What's New in 1.0]({% link _getting_started/whats-new-in-1-0.md %}) for the workflows introduced since 0.5.
 
 The 1.0 line includes a contextual assistant, saved reports, staged CSV review, background collections, a Tasks inbox, opt-in verification and undo, and recipes with separate approval for proposed writes. New background workflows require host migrations, current identity resolution and explicit grants. [Upgrade guide]({% link _reference/upgrading.md %}).
 

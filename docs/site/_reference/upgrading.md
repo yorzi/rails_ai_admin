@@ -11,7 +11,9 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-## After 1.0.0.pre.1
+## Upgrade from 1.0.0.pre.1 to 1.0.0.pre.2
+
+Pin `gem "rails_ai_admin", "1.0.0.pre.2"` in the host Gemfile and run `bundle update rails_ai_admin --conservative`. This upgrade adds no database migrations.
 
 Update any `resource_import` upload form override to revision 4. When `@resource.import_review_required?` is true, offer **Check file** and, when draft storage is available, **Review CSV import**. The server routes a direct import submission for these resources to review. [CSV import guide]({% link _core_features/csv-export.md %}#require-confirmation-for-a-resource).
 
@@ -20,7 +22,7 @@ Update any `resource_import` upload form override to revision 4. When `@resource
 Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
 
 1. Rehearse on a copy of your 0.5.0 host. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
-2. Pin `gem "rails_ai_admin", "1.0.0.pre.1"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
+2. Pin `gem "rails_ai_admin", "1.0.0.pre.2"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
 3. Run the commands below. The installer copies eight migrations since 0.5.0. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
 
 ```sh
@@ -29,7 +31,7 @@ bin/rails db:migrate
 bin/rails rails_ai_admin:doctor
 ```
 
-4. Compare copied templates with the installed catalog. Review the resource index (contract 11), dashboard (5), import (3) and layout (7). The upload form uses `@review.limit`. Review source changes even when the contract number matches. Smoke-test the host's original record list, a record edit and its history. [Template review procedure]({% link _advanced/template-overrides.md %}).
+4. Compare copied templates with the installed catalog. Review the resource index (contract 11), dashboard (5), import (4) and layout (7). The upload form uses `@review.limit`. Review source changes even when the contract number matches. Smoke-test the host's original record list, a record edit and its history. [Template review procedure]({% link _advanced/template-overrides.md %}).
 5. Enable only the workflows your operators use. Larger imports need `resolve_job` and an Active Job worker. To offer background CSV exports, configure the [private delivery callback]({% link _core_features/csv-export.md %}#deliver-a-csv-in-the-background). Reports need `share_reports?` to share across a tenant. Recipe owners and principals need assistant access and `run_recipe?`. Reviewers need the operation and approval grants. Test with an operator and a second reviewer, including a denied action. Schedule the applicable `rails_ai_admin:imports:scan`, `rails_ai_admin:recipes:scan` and `rails_ai_admin:collections:scan` tasks and retain the prune schedule. [Recipes]({% link _advanced/recipes.md %}).
 6. If verification fails during the maintenance window, stop the new workers and restore the matching database snapshot, application revision and lockfile together. Verify a known record and receipt before reopening writes. After writes resume, account for records, jobs and external effects created after the snapshot before restoring it.
 
