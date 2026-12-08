@@ -12,6 +12,14 @@ checks the target application's actual loaded RouteSet, including `draw` files,
 or require literal-only mount syntax. It must run in the application whose root
 matches the destination.
 
+For a single static mount at `/admin` with `as: :admin`, `bin/rails rails_ai_admin:doctor` reports:
+
+```text
+[review] mount: Single static mount uses helper "admin". Keep the path and use as: :rails_ai_admin for request log filtering, CustomController#admin_routes and the generated access test.
+```
+
+Engine pages can navigate and submit forms at the configured path. The request log filter locates that path through `rails_ai_admin_path`, the generated access test calls the same helper, and `CustomController#admin_routes` uses the `rails_ai_admin` route proxy. Change the mount declaration to `mount RailsAiAdmin::Engine => "/admin", as: :rails_ai_admin` and update host references to the old helper.
+
 Other aliases or helper-name prefixes, dynamic parameters, verb restrictions and
 multiple admin mounts are rejected before writing. A non-admin route occupying
 `rails_ai_admin` when no admin mount exists is also rejected. Request-local
