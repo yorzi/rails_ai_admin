@@ -1,7 +1,7 @@
 <p><%= link_to @resource.label, resources_path(resource: @resource.key) %></p>
 <% admin_title t("rails_ai_admin.imports.title", label: @resource.label), @resource.label %>
 <h1><%= t("rails_ai_admin.imports.title", label: @resource.label) %></h1>
-<p><%= t("rails_ai_admin.imports.intro") %></p>
+<p><%= @resource.import_review_required? ? t("rails_ai_admin.imports.review_required") : t("rails_ai_admin.imports.intro") %></p>
 <p><%= t("rails_ai_admin.imports.columns", fields: @import.fields.map(&:label).join(", ")) %>
   <%= link_to t("rails_ai_admin.imports.template"), resource_import_template_path(resource: @resource.key) %></p>
 <% if @problem %><p class="raa-notice raa-danger" role="alert"><%= @problem %></p><% end %>
@@ -29,11 +29,14 @@
   </div>
   <div class="raa-actions">
     <%= button_tag t("rails_ai_admin.imports.check"), name: "mode", value: "check", type: "submit", class: "raa-secondary" %>
-    <% if RailsAiAdmin::ImportDraft.table_exists? %>
+    <% drafts_available = RailsAiAdmin::ImportDraft.table_exists? %>
+    <% if drafts_available %>
       <%= button_tag t("rails_ai_admin.imports.review"), name: "mode", value: "review", type: "submit" %>
       <p class="raa-field-help"><%= t("rails_ai_admin.imports.review_help", limit: @review.limit) %></p>
+    <% elsif @resource.import_review_required? %>
+      <p class="raa-field-help"><%= t("rails_ai_admin.imports.review_unavailable") %></p>
     <% end %>
-    <% if !RailsAiAdmin::ImportDraft.table_exists? || @report&.checked && @report.rows.size > RailsAiAdmin::Presentation::ImportReview::SYNC_LIMIT %>
+    <% if !@resource.import_review_required? && (!drafts_available || @report&.checked && @report.rows.size > RailsAiAdmin::Presentation::ImportReview::SYNC_LIMIT) %>
       <%= button_tag t("rails_ai_admin.imports.import"), name: "mode", value: "import", type: "submit" %>
     <% end %>
   </div>

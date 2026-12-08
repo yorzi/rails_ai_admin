@@ -516,6 +516,8 @@ ordinary HTML preview/303 confirmation contract and extension trust boundary.
 
 ## Reviewed CSV imports
 
+Declare `require_import_review` on a resource to route native CSV writes through draft confirmation. The default allows direct imports. A resource requiring review can still check files when draft storage is unavailable.
+
 The native review applies the same UTF-8, byte and column bounds as the direct importer. The row limit is `config.import_limit` when the host has import-row storage and a context adapter implementing `resolve_job`, and at most 100 otherwise. Drafts bind the actor, tenant, security version, resource and create operation definition. Operators can map create-writable fields, exclude rows and check a mapped equality-filterable field for duplicates in their scope.
 
 Confirmation rechecks permissions and the preview digest. Up to 100 selected creates commit together with their receipts. Larger selections become durable work. Workers process up to 25 rows per chunk and commit each successful create with its row progress. Reconfirming an admitted digest cannot enqueue a second import. Unconfirmed drafts expire after 30 minutes and admitted background batches after 24 hours. Operators can download failed rows and retry them under their current grants. The owner can stop the remaining queued rows under the same draft lock used by workers. Completed creates retain their receipts. A stopped batch is terminal.

@@ -6,6 +6,7 @@ module RailsAiAdmin
     class << self
       def inherited(child)
         super
+        child.instance_variable_set(:@import_review_required, import_review_required?)
         child.instance_variable_set(:@fields, {})
         child.instance_variable_set(:@scopes, {})
         child.instance_variable_set(:@index, Presentation::IndexSettings.new)
@@ -70,6 +71,13 @@ module RailsAiAdmin
       rescue ArgumentError
         raise ConfigurationError, "Unknown navigation option", cause: nil
       end
+
+      # Route native CSV uploads through a draft that an operator must confirm.
+      def require_import_review
+        @import_review_required = true
+      end
+
+      def import_review_required? = @import_review_required == true
 
       def readonly(value = true)
         @readonly = value

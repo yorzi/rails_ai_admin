@@ -11,6 +11,10 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
+## After 1.0.0.pre.1
+
+Update any `resource_import` upload form override to revision 4. When `@resource.import_review_required?` is true, offer **Check file** and, when draft storage is available, **Review CSV import**. The server routes a direct import submission for these resources to review. [CSV import guide]({% link _core_features/csv-export.md %}#require-confirmation-for-a-resource).
+
 ## Upgrade from 0.5.0 to the 1.0.0 development line
 
 Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
