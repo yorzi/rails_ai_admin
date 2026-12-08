@@ -1,6 +1,6 @@
 # Security policy
 
-0.5.0 is the current Public Preview. Review the limitations in CHANGELOG.md and deploy
+0.5.0 is the default RubyGems release. The 1.0.0.pre.1 prerelease is available for host trials. Review the limitations in CHANGELOG.md and deploy
 behind your host application's authentication and network controls. Verify
 tenant scopes and action and field grants before granting access.
 

@@ -12,6 +12,14 @@ checks the target application's actual loaded RouteSet, including `draw` files,
 or require literal-only mount syntax. It must run in the application whose root
 matches the destination.
 
+For a single static mount at `/admin` with `as: :admin`, `bin/rails rails_ai_admin:doctor` reports:
+
+```text
+[review] mount: Single static mount uses helper "admin". Keep the path and use as: :rails_ai_admin for request log filtering, CustomController#admin_routes and the generated access test.
+```
+
+Engine pages can navigate and submit forms at the configured path. The request log filter locates that path through `rails_ai_admin_path`, the generated access test calls the same helper, and `CustomController#admin_routes` uses the `rails_ai_admin` route proxy. Change the mount declaration to `mount RailsAiAdmin::Engine => "/admin", as: :rails_ai_admin` and update host references to the old helper.
+
 Other aliases or helper-name prefixes, dynamic parameters, verb restrictions and
 multiple admin mounts are rejected before writing. A non-admin route occupying
 `rails_ai_admin` when no admin mount exists is also rejected. Request-local
@@ -507,6 +515,8 @@ See ADR 0015 and the custom-controller guide for the packaged Order example,
 ordinary HTML preview/303 confirmation contract and extension trust boundary.
 
 ## Reviewed CSV imports
+
+Declare `require_import_review` on a resource to route native CSV writes through draft confirmation. The default allows direct imports. A resource requiring review can still check files when draft storage is unavailable.
 
 The native review applies the same UTF-8, byte and column bounds as the direct importer. The row limit is `config.import_limit` when the host has import-row storage and a context adapter implementing `resolve_job`, and at most 100 otherwise. Drafts bind the actor, tenant, security version, resource and create operation definition. Operators can map create-writable fields, exclude rows and check a mapped equality-filterable field for duplicates in their scope.
 

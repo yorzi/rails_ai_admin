@@ -8,7 +8,7 @@ questions about records and prepare changes for review.
 [Quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/) ·
 [RubyGems](https://rubygems.org/gems/rails_ai_admin)
 
-The screenshots and local demo below show the 1.0 development candidate. The install command uses the published 0.5.0 gem. [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
+**Try the 1.0 preview in your own app.** Pin `gem "rails_ai_admin", "1.0.0.pre.1"` and run `bundle install`. The screenshots and demo below show the preview. [Preview on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.1) · [Installation](https://rails-ai-admin.wangyaodi.com/next/getting-started/). [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
 
 ![The development article list with search, filters and list tools](docs/site/assets/images/screenshots/list.png)
 
@@ -46,7 +46,7 @@ Add the gem to your Gemfile and run `bundle install`:
 gem "rails_ai_admin", "~> 0.5.0"
 ```
 
-The published 0.5.0 gem requires Ruby 3.3+ and Rails 8.1.4.1+ within 8.1. For Rails 7, install the 1.0 development checkout using the [candidate installation guide](docs/site/_getting_started/getting-started.md). It supports Rails 7.0.10+, 7.1.6+ and 7.2.4+ within their respective series. Pin JSON to `>= 2.13, < 3` on Rails 7. Use existing host authentication or Devise. The [quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/)
+The published 0.5.0 gem requires Ruby 3.3+ and Rails 8.1.4.1+ within 8.1. For Rails 7, pin the 1.0 preview as shown above and follow the [preview installation guide](https://rails-ai-admin.wangyaodi.com/next/getting-started/). It supports Rails 7.0.10+, 7.1.6+ and 7.2.4+ within their respective series. Pin JSON to `>= 2.13, < 3` on Rails 7. Use existing host authentication or Devise. The [quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/)
 walks through connecting sign-in and policies, then registering your first
 resource. Conventional admin pages work without a model provider or API key.
 If you already use the engine, follow the [upgrade guide](https://rails-ai-admin.wangyaodi.com/upgrading/) to copy and run the new migration.

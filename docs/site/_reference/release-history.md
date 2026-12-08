@@ -12,11 +12,12 @@ description: Find release notes and installation instructions for each documenta
 {: .fs-6 .fw-300 }
 
 {% if site.docs_unreleased %}
-The [1.0 candidate]({% link _getting_started/whats-new-in-1-0.md %}) includes the 0.6 through 0.9 internal milestones. See [Getting Started]({% link _getting_started/getting-started.md %}) for source installation. The table lists published releases.
+The [1.0 candidate]({% link _getting_started/whats-new-in-1-0.md %}) includes the 0.6 through 0.9 internal milestones. See [Getting Started]({% link _getting_started/getting-started.md %}) for preview and source installation. The table lists published releases.
 {% endif %}
 
 | Version | Notes |
 | --- | --- |
+| [1.0.0.pre.1](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.1) (2026-12-05) | First 1.0 host trial. [Preview features]({% link _getting_started/whats-new-in-1-0.md %}) · [Upgrade from 0.5.0]({% link _reference/upgrading.md %}). |
 | 0.5.0 (Public Preview, 2026-11-22) | [What's New in 0.5]({% link _reference/whats-new-in-0-5.md %}). Operator notes, fallback models, prompt caching, calendar-period totals and host evaluations. [Apply the 0.5 index migration and check template overrides]({% link _reference/upgrading.md %}#upgrade-to-050). |
 | 0.4.1 (Public Preview, 2026-11-18) | [Release notes](https://github.com/yorzi/rails_ai_admin/releases/tag/v0.4.1). Single-use bulk reviews, distinct list counts, stricter CSV imports and cleanup for rejected uploads. [0.4.1 upgrade guide](https://github.com/yorzi/rails_ai_admin/blob/v0.4.1/docs/site/_reference/upgrading.md). |
 | 0.4.0 (Public Preview, 2026-11-15) | [What's New in 0.4]({% link _reference/whats-new-in-0-4.md %}): assistant totals, one reviewed change for many records, spending limits, conversation retention and tests recorded with real models. |

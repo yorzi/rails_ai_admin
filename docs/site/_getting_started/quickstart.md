@@ -39,10 +39,10 @@ Unknown authentication systems receive a closed context to implement yourself.
 ## Install and Generate
 
 {% if site.docs_unreleased %}
-Use this development checkout in the host Gemfile:
+For the published preview, pin this version in the host Gemfile:
 
 ```ruby
-gem "rails_ai_admin", path: "../rails_ai_admin"
+gem "rails_ai_admin", "1.0.0.pre.1"
 ```
 {% else %}
 ```ruby

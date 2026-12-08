@@ -54,6 +54,7 @@ module RailsAiAdmin
       end
 
       def call(text, write:)
+        raise Invalid, I18n.t("rails_ai_admin.imports.review_required") if write && @resource.import_review_required?
         header, rows = read(text)
         mapping = map_columns(header)
         raise Invalid, I18n.t("rails_ai_admin.imports.no_columns") if mapping.empty?

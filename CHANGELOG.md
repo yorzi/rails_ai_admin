@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-The next planned release is 1.0.0. The 0.6 through 0.9 milestones are included in the direct upgrade from 0.5.0. Hosts upgrading from 0.5.0 copy eight engine migrations with `bin/rails generate rails_ai_admin:install --skip` and run `bin/rails db:migrate`. Check overrides of the layout (contract 7), resource list (11), dashboard (5) and import upload form (3). See the [upgrade guide](https://rails-ai-admin.wangyaodi.com/next/upgrading/).
+- Resources can declare `require_import_review` to send every native CSV import through draft confirmation. Upload form overrides advance to revision 4.
+
+## 1.0.0.pre.1 (2026-12-05)
+
+This is the first installable preview of 1.0. Pin `gem "rails_ai_admin", "1.0.0.pre.1"` to try it in a host app. The 0.6 through 0.9 milestones are included in the direct upgrade from 0.5.0. Hosts upgrading from 0.5.0 copy eight engine migrations with `bin/rails generate rails_ai_admin:install --skip` and run `bin/rails db:migrate`. Check overrides of the layout (contract 7), resource list (11), dashboard (5) and import upload form (3). See the [upgrade guide](https://rails-ai-admin.wangyaodi.com/next/upgrading/).
 
 - **Rails 7 host support.** The 1.0 line supports Rails 7.0.10+, 7.1.6+ and 7.2.4+ within each minor, alongside Rails 8.1.4.1+. Ruby 3.3+ is required. On Rails 7 pin JSON to 2.x (at least 2.13). Chat with review Surfaces requires Rails 7.2 or later on a supported line.
 - **Background CSV exports.** Hosts can enable private delivery through their context adapter. The worker rechecks identity, list scope and export permissions, and records the outcome under a stable delivery ID.
