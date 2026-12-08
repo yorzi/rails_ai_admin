@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "support/database"
+require "support/application"
 require "support/collections"
 require "rails_ai_admin/schema_suggestions"
 require "rails_ai_admin/test_kit"
@@ -520,9 +520,15 @@ class DeveloperToolsTest < Minitest::Test
       routes = ActionDispatch::Routing::RouteSet.new
       routes.draw { mount RailsAiAdmin::Engine => "/admin", as: :rails_ai_admin }
       app = Struct.new(:root, :routes, :autoloaders).new(Rails.application.root, routes, Rails.application.autoloaders)
-      mount_check = RailsAiAdmin::Doctor.new(configuration: RailsAiAdmin::Configuration.new, registry: RailsAiAdmin::Registry.new([]), application: app)
-        .checks.find { |entry| entry.name == "mount" }
-      assert_equal :ok, mount_check.status
+      doctor = RailsAiAdmin::Doctor.new(configuration: RailsAiAdmin::Configuration.new, registry: RailsAiAdmin::Registry.new([]), application: app)
+      assert_equal :ok, doctor.checks.find { |entry| entry.name == "mount" }.status
+
+      routes.draw { mount RailsAiAdmin::Engine => "/admin", as: :admin }
+      check = doctor.checks.find { |entry| entry.name == "mount" }
+      assert_equal :review, check.status
+      assert_includes check.message, 'Single static mount uses helper "admin"'
+      assert_includes check.message, "as: :rails_ai_admin"
+      assert_includes check.message, "request log filtering"
     end
   end
 end

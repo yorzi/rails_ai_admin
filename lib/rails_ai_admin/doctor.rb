@@ -332,6 +332,8 @@ module RailsAiAdmin
         Check.new("mount", :ok, "RailsAiAdmin::Engine is mounted once under the standard rails_ai_admin helper.")
       elsif mounts.empty?
         Check.new("mount", :closed, "RailsAiAdmin::Engine is not mounted.")
+      elsif mounts.one? && mounts.first.is_a?(String) && mounts.first.present?
+        Check.new("mount", :review, "Single static mount uses helper #{mounts.first.inspect}. Keep the path and use as: :rails_ai_admin for request log filtering, CustomController#admin_routes and the generated access test.")
       else
         Check.new("mount", :review, "Unexpected engine mount configuration (#{mounts.join(', ')}); use one mount with as: :rails_ai_admin and no dynamic path parameters.")
       end
