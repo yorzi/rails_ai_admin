@@ -82,7 +82,7 @@ module RailsAiAdmin
         @problem = t("rails_ai_admin.imports.too_large")
         return render(:new, status: 422)
       end
-      if params[:mode] == "review"
+      if params[:mode] == "review" || (params[:mode] == "import" && @resource.import_review_required?)
         raise ConfigurationError, "Install the import-drafts migration" unless ImportDraft.table_exists?
         draft = @review.create(file.read, file.original_filename)
         return redirect_to resource_import_draft_path(resource: @resource.key, id: draft.id), status: :see_other

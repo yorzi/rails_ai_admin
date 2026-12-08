@@ -57,7 +57,7 @@ module RailsAiAdmin
         elsif key == "resource_index"
           11 # save the current list as a report
         elsif key == "resource_import"
-          3 # current review limit including resumable batches
+          4 # respect the resource review requirement
         elsif key == "resource_show"
           3
         elsif %w[resource_new resource_edit resource_form].include?(key)

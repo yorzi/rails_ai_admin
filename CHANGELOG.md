@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Resources can declare `require_import_review` to send every native CSV import through draft confirmation. Upload form overrides advance to revision 4.
+
 ## 1.0.0.pre.1 (2026-12-05)
 
 This is the first installable preview of 1.0. Pin `gem "rails_ai_admin", "1.0.0.pre.1"` to try it in a host app. The 0.6 through 0.9 milestones are included in the direct upgrade from 0.5.0. Hosts upgrading from 0.5.0 copy eight engine migrations with `bin/rails generate rails_ai_admin:install --skip` and run `bin/rails db:migrate`. Check overrides of the layout (contract 7), resource list (11), dashboard (5) and import upload form (3). See the [upgrade guide](https://rails-ai-admin.wangyaodi.com/next/upgrading/).

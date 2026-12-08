@@ -37,6 +37,7 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
   end
 
   class CheckedArticles < RailsAiAdmin::Resource
+    require_import_review
     model "ImportDraftsTest::SaveOnlyCheck"
     key :articles
     title :title
@@ -54,9 +55,9 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
 
   def with_imports(&block) = with_essential_resources(resources: [ Articles.name ], policy: Policy.name, &block)
 
-  def upload(text)
+  def upload(text, mode: "review")
     file = Rack::Test::UploadedFile.new(StringIO.new(text), "text/csv", original_filename: "orders.csv")
-    post "/backoffice/articles/imports", params: { mode: "review", file: file }
+    post "/backoffice/articles/imports", params: { mode: mode, file: file }
   end
 
   def digest = css_select("input[name=review_digest]").first["value"]
@@ -86,6 +87,54 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
       assert_equal [ [ "First", 1 ], [ "海外", 7 ] ], Article.where(account_id: 1).order(:id).pluck(:title, :views)
       assert_equal 1, RailsAiAdmin::AuditEvent.where(status: "succeeded").count
       assert_nil RailsAiAdmin::ImportDraft.find(URI(path).path.split("/").last).payload_blob
+    end
+  end
+
+  def test_required_review_routes_direct_uploads_to_a_draft_after_a_large_check
+    with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
+      text = "Title\n" + (1..101).map { |i| "Batch #{i}\n" }.join
+      upload(text, mode: "check")
+      assert_response :success
+      assert_select "button[value=review]"
+      assert_select "button[value=import]", count: 0
+      assert_empty RailsAiAdmin::ImportDraft.all
+
+      upload(text, mode: "import")
+      assert_response :see_other
+      path = response.location
+      follow_redirect!
+      draft = RailsAiAdmin::ImportDraft.sole
+      assert_equal "draft", draft.status
+      assert_empty draft.rows
+      assert_equal [ "First" ], Article.pluck(:title)
+      assert_empty RailsAiAdmin::OperationRun.all
+
+      post "#{path}/confirm", params: { review_digest: digest }
+      assert_response :see_other
+      assert_equal 101, draft.rows.where(status: "queued").count
+    end
+  end
+
+  def test_required_review_disables_direct_writes_in_the_csv_importer
+    with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name) do
+      importer = RailsAiAdmin::Presentation::CsvImport.new(context, CheckedArticles)
+      assert_raises(RailsAiAdmin::Presentation::CsvImport::Invalid) { importer.call("Title\nNew article\n", write: true) }
+      assert_equal [ "First" ], Article.pluck(:title)
+      assert_empty RailsAiAdmin::OperationRun.all
+    end
+  end
+
+  def test_required_review_without_draft_storage_only_offers_a_check
+    with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name) do
+      RailsAiAdmin::ImportDraft.stub(:table_exists?, false) do
+        get "/backoffice/articles/imports/new"
+        assert_select "button[value=check]"
+        assert_select "button[value=import], button[value=review]", count: 0
+        upload("Title\nNew article\n", mode: "import")
+        assert_response :service_unavailable
+        assert_equal [ "First" ], Article.pluck(:title)
+        assert_empty RailsAiAdmin::OperationRun.all
+      end
     end
   end
 
