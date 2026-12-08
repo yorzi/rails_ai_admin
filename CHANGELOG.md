@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0.pre.2 (2026-12-08)
 
 - Resources can declare `require_import_review` to send every native CSV import through draft confirmation. Upload form overrides advance to revision 4.

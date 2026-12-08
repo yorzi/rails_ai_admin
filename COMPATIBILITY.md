@@ -1,5 +1,11 @@
 # Compatibility
 
+## 2026-12-08 — 1.0.0.pre.2 host trial
+
+The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.2) at `dafc2bc` has SHA-256 `db6503e1a82ea035af30dc5965152a25296741e6dbe59bd9f37bab748e3cf5a9`. The tagged build, Linux verification build and RubyGems download matched. The downloaded gem installed in a temporary directory and exercised `require_import_review`. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/47984529900) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47984529877) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/47984578799)
+
+Both packaged fixture hosts upgraded from the published 0.5.0 gem to this preview, resumed a queued collection and restored the previous snapshot with 0.5.0. The two offline Chromium tours passed, including a 125-row import. The packaged SQLite list benchmark checked 1,000, 100,000 and 1,000,000 synthetic rows. At one million rows, the customer list, filtered orders and matching-order export used one, two and three SQL statements respectively. Upgrading from 1.0.0.pre.1 adds no migrations. [Upgrade guide](https://rails-ai-admin.wangyaodi.com/next/upgrading/)
+
 ## 2026-12-05 — 1.0.0.pre.1 host trial
 
 The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.1) at `a53bf8e` publishes SHA-256 `8c7ea5e7328a49ce7592e45efe72b5c721f87b7edb4ea9cc76275bb67f53014f`. The signed-tag build and the download from RubyGems matched. The release includes a CycloneDX inventory and checksum. The release bundle uses Rack 3.2.9. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/47518759939) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47518759918)
