@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "support/assistant"
+require "rails_ai_admin/doctor"
 
 # E03 Phase 1 — Read-only interactive RailsToolViews surfaces (RecordCard,
 # RecordTable, MetricCard) with live re-authorization and graceful fallback.
@@ -16,12 +17,13 @@ class InteractiveCustomerAdmin < RailsAiAdmin::Resource
     boolean :active, filterable: true
   end
   scopes do
-    scope :active, -> { where(active: true) }, label: "Active"
+    scope :active, -> { where(active: true) }, label: "Active", default: true
   end
 end
 
 class InteractiveSurfacePolicy < AssistantPolicy
   class_attribute :hide_points, default: false
+  class_attribute :grant_filters, default: true
   class_attribute :deny_show_id, default: nil
 
   def assistant?(context:, resource:)
@@ -41,7 +43,7 @@ class InteractiveSurfacePolicy < AssistantPolicy
     when :read then hide_points ? %i[id name active] : %i[id name points active]
     when :search then [ :name ]
     when :sort then [ :name ]
-    when :filter then %i[points active]
+    when :filter then grant_filters ? %i[points active] : []
     else []
     end
   end
@@ -59,6 +61,7 @@ class InteractiveToolViewsTest < ActionDispatch::IntegrationTest
   def setup
     reset_database
     reset_assistant
+    InteractiveSurfacePolicy.grant_filters = true
     InteractiveSurfacePolicy.hide_points = false
     InteractiveSurfacePolicy.deny_show_id = nil
     post "/test/sign_in/1"
@@ -67,6 +70,7 @@ class InteractiveToolViewsTest < ActionDispatch::IntegrationTest
   def teardown
     RailsToolViews.reset_registry!
     AssistantPolicy.exposed = true
+    InteractiveSurfacePolicy.grant_filters = true
     InteractiveSurfacePolicy.hide_points = false
     InteractiveSurfacePolicy.deny_show_id = nil
   end
@@ -159,6 +163,53 @@ class InteractiveToolViewsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".raa-record-table", count: 0
       assert_select ".raa-chat-records a[href='/backoffice/interactive_customers/#{bob.id}']", text: "Bob"
+    end
+  end
+
+  def test_record_table_link_opens_the_same_filter_and_bypasses_the_native_default_tab
+    Customer.create!(account_id: 1, name: "Matched", points: 42, active: false)
+    @customer.update!(points: 2, active: true)
+    with_interactive do
+      chat = new_chat
+      ask_and_run(chat, "Customers with at least 40 points",
+        [ "search_records", { resource: "interactive_customers", filters: { points: { gte: 40 } } } ])
+      get "/backoffice/assistant/conversations/#{chat.ref}"
+      assert_response :success
+      link = css_select(".raa-record-table h3 a").first
+      assert link
+      get link["href"]
+      assert_response :success
+      assert_select "#raa-filter-points-gte[value='40']"
+      assert_equal [ "Matched" ], css_select("a.raa-row-title").map { |link| link.text.strip }
+
+      InteractiveSurfacePolicy.grant_filters = false
+      get "/backoffice/assistant/conversations/#{chat.ref}"
+      assert_response :success
+      assert_select ".raa-record-table h3 a", count: 0
+    end
+  end
+
+  def test_record_table_with_an_or_query_keeps_the_results_without_linking_to_a_broader_list
+    with_interactive do
+      chat = new_chat
+      ask_and_run(chat, "Customers who meet either condition",
+        [ "search_records", { resource: "interactive_customers", any: [ { active: { eq: true } }, { points: { gte: 1 } } ] } ])
+      get "/backoffice/assistant/conversations/#{chat.ref}"
+      assert_response :success
+      assert_select ".raa-record-table td.raa-cell-title a", text: "Alice"
+      assert_select ".raa-record-table h3 a", count: 0
+    end
+  end
+
+  def test_older_record_tables_without_a_query_definition_still_open_and_show_their_records
+    with_interactive do
+      surface = RailsAiAdmin::Integrations::ToolViews.present_record_table(
+        context: context, resource: InteractiveCustomerAdmin, chat: new_chat, call_id: "older_search",
+        ids: [ @customer.id ], scope: nil, query: nil, sort: nil, direction: nil, omitted: 0)
+      get "/backoffice/assistant/surfaces/#{surface.id}"
+      assert_response :success
+      assert_select ".raa-record-table td.raa-cell-title a", text: "Alice"
+      assert_select ".raa-record-table h3 a", count: 0
     end
   end
 

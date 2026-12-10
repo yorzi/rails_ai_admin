@@ -470,6 +470,8 @@ record's scope and show grant again; a list adds its search text, list tab,
 granted filters and sort. It is visible in the transcript, it is data for the
 model, and it grants nothing: the model still reads the record with its tools.
 
+The context for a list includes the tab and sort actually applied, including host defaults. Select the resource name above an assistant result table to open the matching native list and edit its filters. For queries that use OR groups or related-record conditions, use the individual record links or save the result as a report. The resource name also appears as plain text when current grants or an older card’s saved settings cannot reproduce the query.
+
 On a list, tick records and choose **Ask assistant** to ask about a fixed
 selection. The context line then names the selected record ids (up to 20, and
 how many more).

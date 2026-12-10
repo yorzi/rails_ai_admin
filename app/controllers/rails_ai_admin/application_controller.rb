@@ -259,7 +259,10 @@ module RailsAiAdmin
         elsif @record&.persisted?
           Assistant::PageContext.issue(context: @context, resource: @resource, record: @record)
         elsif is_a?(ResourcesController) && action_name == "index"
-          Assistant::PageContext.issue(context: @context, resource: @resource, list_state: navigation_state)
+          # The page can use a granted default tab and order that its URL omits.
+          state = navigation_state.merge("scope" => @page.scope || Queries::NamedScope::NONE,
+            "sort" => @page.sort, "direction" => @page.direction)
+          Assistant::PageContext.issue(context: @context, resource: @resource, list_state: state)
         end
       end
     end

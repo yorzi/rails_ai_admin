@@ -30,7 +30,9 @@ module RailsAiAdmin
         new(access, raw)
       end
 
-      def initialize(access, raw = nil, strict: false)
+      # Snapshots preserve an explicit scope and sort even when the current
+      # native defaults happen to match. Ordinary navigation uses shorter URLs.
+      def initialize(access, raw = nil, strict: false, preserve_defaults: false)
         @discarded = false
         values = parse(raw)
         raise AccessDenied, "INVALID_QUERY" if strict && @discarded
@@ -59,12 +61,12 @@ module RailsAiAdmin
           @discarded = true
         end
         settings = access.resource.index
-        if values["sort"] && values["sort"] == settings.default_sort&.to_s && values.fetch("direction", "asc") == settings.default_direction
+        if !preserve_defaults && values["sort"] && values["sort"] == settings.default_sort&.to_s && values.fetch("direction", "asc") == settings.default_direction
           # The granted default order is implicit, like the default scope.
           values.delete("sort")
           values.delete("direction")
         end
-        normalize_scope!(access, values, strict)
+        normalize_scope!(access, values, strict, preserve_defaults)
         normalize_filter!(access, values, strict)
         values.delete("page") if @discarded
         values.delete("direction") unless values["sort"]
@@ -93,12 +95,12 @@ module RailsAiAdmin
 
       # Undeclared scopes are invalid only for strict index requests. A revoked
       # grant is discarded; the currently granted default is implicit.
-      def normalize_scope!(access, values, strict)
+      def normalize_scope!(access, values, strict, preserve_defaults)
         name = values["scope"]
         return unless name
         # "No list tab" only means something while a default tab would apply.
         if name == Queries::NamedScope::NONE
-          values.delete("scope") unless access.named_scopes.any?(&:default?)
+          values.delete("scope") unless preserve_defaults || access.named_scopes.any?(&:default?)
           return
         end
         if strict && access.resource.scopes.none? { |definition| definition.name.to_s == name }
@@ -108,7 +110,7 @@ module RailsAiAdmin
         if granted.none? { |definition| definition.name.to_s == name }
           values.delete("scope")
           @discarded = true
-        elsif granted.find(&:default?)&.name&.to_s == name
+        elsif !preserve_defaults && granted.find(&:default?)&.name&.to_s == name
           values.delete("scope")
         end
       end

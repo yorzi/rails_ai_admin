@@ -92,7 +92,7 @@ module RailsAiAdmin
           [ { "k" => "record", "id" => record.id.to_s }, label, :record ]
         else
           access.authorize!(:index)
-          state = Navigation::ListState.new(access, list_state).state.except("page")
+          state = Navigation::ListState.new(access, list_state, preserve_defaults: true).state.except("page")
           [ { "k" => "list", "l" => state }, list_chip_label(resource, state, access), :list ]
         end
       end
@@ -125,7 +125,7 @@ module RailsAiAdmin
 
       def resolve_list!(access, resource, raw_state)
         access.authorize!(:index)
-        state = Navigation::ListState.new(access, raw_state.is_a?(Hash) ? raw_state : {}).state.except("page")
+        state = Navigation::ListState.new(access, raw_state.is_a?(Hash) ? raw_state : {}, preserve_defaults: true).state.except("page")
         details = []
         details << "searching for \"#{state['q'].first(100)}\"" if state["q"].present?
         if state["scope"].present? && state["scope"] != Queries::NamedScope::NONE

@@ -14,6 +14,12 @@ class ContextualCustomerAdmin < RailsAiAdmin::Resource
     integer :points, filterable: true
     boolean :active, filterable: true
   end
+  scopes do
+    scope :active, -> { where(active: true) }, label: "Active", default: true
+  end
+  index do
+    default_sort :name, :desc
+  end
 end
 
 class ContextualAssistantPolicy < AssistantPolicy
@@ -22,6 +28,8 @@ class ContextualAssistantPolicy < AssistantPolicy
   def assistant?(context:, resource:)
     !denied && exposed && resource.key == :contextual_customers
   end
+
+  def named_scopes(context:, resource:) = denied ? [] : %i[active]
 
   def select_records?(context:, resource:) = !denied && resource.key == :contextual_customers
 
@@ -83,6 +91,7 @@ class ContextualAssistantTest < ActionDispatch::IntegrationTest
       assert list_token.present?
       assert_includes drawer["data-page-context-label"], "Contextual customers"
       assert_includes drawer["data-page-context-label"], "Alice"
+      assert_includes drawer["data-page-context-label"], "Active"
 
       post "/backoffice/assistant/conversations", params: { drawer: "1", page_context: list_token, content: "Summarize these" }
       assert_response :see_other
@@ -90,7 +99,7 @@ class ContextualAssistantTest < ActionDispatch::IntegrationTest
       chat_ref = response.location[/chat_ref=([0-9a-f-]{36})/, 1]
       chat = RailsAiAdmin::Assistant::Chat.find_by!(ref: chat_ref)
       turn = chat.turns.first
-      assert_includes turn.content, "Context: I am looking at the Contextual customers list (the contextual_customers resource), searching for \"Alice\", filtered by points gte 5."
+      assert_includes turn.content, "Context: I am looking at the Contextual customers list (the contextual_customers resource), searching for \"Alice\", on the Active tab (scope active), filtered by points gte 5, sorted by name desc."
       assert_includes turn.content, "Summarize these"
 
       # Revoking the filter grant drops the ungranted filter when the list token resolves.
@@ -117,6 +126,17 @@ class ContextualAssistantTest < ActionDispatch::IntegrationTest
       follow_up = chat.turns.reorder(:sequence).last
       assert_includes follow_up.content, "Context: I am looking at Contextual customer #{@customer.id} (\"Alice\") in the contextual_customers resource."
       assert_includes follow_up.content, "Who updated this?"
+    end
+  end
+
+  def test_explicit_all_records_omits_the_default_tab_from_the_question
+    with_contextual_assistant do
+      get "/backoffice/contextual_customers", params: { scope: "_none" }
+      assert_response :success
+      token = css_select("#raa-assistant-drawer").first["data-page-context-token"]
+      snapshot = RailsAiAdmin::Assistant::PageContext.resolve!(context: context, token: token)
+      refute_includes snapshot.summary, "scope active"
+      assert_includes snapshot.summary, "sorted by name desc"
     end
   end
 

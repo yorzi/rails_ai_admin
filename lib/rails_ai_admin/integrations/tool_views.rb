@@ -139,7 +139,7 @@ module RailsAiAdmin
       }.freeze
       Review = ::Data.define(:run, :resource, :definition, :access, :record)
       RecordCardData = ::Data.define(:resource, :record, :label, :fields)
-      RecordTableData = ::Data.define(:resource, :columns, :rows, :omitted, :scope, :query, :sort, :direction)
+      RecordTableData = ::Data.define(:resource, :columns, :rows, :omitted, :scope, :query, :sort, :direction, :list_params)
       MetricCardData = ::Data.define(:resource, :aggregate, :value_text, :groups, :scope, :query, :filters_summary, :time_zone, :computed_at)
       TaskProgressData = ::Data.define(:task, :effective_status, :succeeded_count, :failed_count, :total_count, :can_cancel)
       ExecutionReceiptData = ::Data.define(:run, :resource, :operation_label, :record_label, :changed_fields, :verification_status, :verification_checks, :work_statuses, :audit_event_id, :task_id, :can_undo)
@@ -794,7 +794,8 @@ module RailsAiAdmin
           end
           omitted = props["omitted"].to_i + (ids.size - rows.size)
           RecordTableData.new(resource: resource, columns: columns, rows: rows, omitted: omitted,
-            scope: props["scope"], query: props["query"], sort: props["sort"], direction: props["direction"])
+            scope: props["scope"], query: props["query"], sort: props["sort"], direction: props["direction"],
+            list_params: record_table_list_params(access, props["report_definition"]))
         rescue AccessDenied, ConfigurationError, KeyError
           nil
         end
@@ -1033,6 +1034,29 @@ module RailsAiAdmin
             ::RailsToolViews.present(key, props: props, scope: scope_for(context), context: reference,
               correlation: { adapter: ASSISTANT_ADAPTER, call_id: call_id, context: reference })
           end
+        end
+
+        # Older cards and advanced searches can describe results a native list
+        # cannot reproduce. Keep their rows available without a broader link.
+        def record_table_list_params(access, json)
+          definition = parse_optional_json(json)
+          return unless definition.is_a?(Hash) && definition["kind"] == "list"
+          return unless (definition.keys - %w[kind search scope sort direction filters]).empty? && definition["scope"].present?
+          # Native search may include reference titles the assistant cannot see.
+          if definition["search"].present?
+            return unless access.fields(:search) == access.fields(:search, assistant: true)
+          end
+          if definition["sort"]
+            return unless access.fields(:sort, assistant: true).any? { |field| field.name.to_s == definition["sort"] }
+          elsif access.resource.index.default_sort
+            return if access.fields(:sort).any? { |field| field.name == access.resource.index.default_sort }
+          end
+          raw = { "q" => definition["search"], "scope" => definition["scope"], "sort" => definition["sort"],
+            "direction" => definition["direction"], "filter" => definition["filters"] }.compact
+          list = Navigation::ListState.new(access, raw, strict: true, preserve_defaults: true)
+          list.state unless list.discarded? || list.state["filter"] != definition["filters"]
+        rescue JSON::ParserError, AccessDenied
+          nil
         end
 
         def parse_optional_json(text)
