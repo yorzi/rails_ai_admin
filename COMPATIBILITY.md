@@ -1,5 +1,13 @@
 # Compatibility
 
+## 2026-12-10 — 1.0.0.pre.3 host trial
+
+The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.3) at `cc4ba71` has SHA-256 `caf4d1bf68de3fc3bb3af68fb7d78dcd29476ec8b030043cdebe5f54c93e45d1`. The local tagged build, Linux verification build and RubyGems download matched. The downloaded gem installed in a temporary directory and rejected a resource registered as `tasks`. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48448778465) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/48448778414) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/48449509308) · [RubyGems publication](https://github.com/yorzi/rails_ai_admin/actions/runs/48449583464)
+
+The packaged PostgreSQL host ran the published pre.2 package and the pre.3 release build against the same database. A token issued by pre.2 retained its proposal tools after migration. A new default pre.3 token could count records and had no proposal tool. Rolling the application code back to pre.2 kept the older token usable and rejected the new read-only token with HTTP 401. Rolling the migration down revoked the read-only token, which remained unusable after upgrading again. [MCP upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-mcp-connections-after-100pre2)
+
+Both packaged fixture hosts upgraded from the published 0.5.0 gem, resumed an approved collection and restored the old package and database snapshot. Repeated delivery applied the business change once. Two offline Chromium tours passed, including two-person approval and a 125-row import. The SQLite benchmark at 1,000, 100,000 and 1,000,000 synthetic rows used at most one SQL statement for the customer list, two for filtered orders and three for the matching-order export.
+
 ## 2026-12-08 — 1.0.0.pre.2 host trial
 
 The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.2) at `dafc2bc` has SHA-256 `db6503e1a82ea035af30dc5965152a25296741e6dbe59bd9f37bab748e3cf5a9`. The tagged build, Linux verification build and RubyGems download matched. The downloaded gem installed in a temporary directory and exercised `require_import_review`. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/47984529900) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/47984529877) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/47984578799)

@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0.pre.3 (2026-12-10)
 
 - **Breaking:** the engine reserves the `tasks` resource key for the task inbox. A resource registered with `key :tasks` now raises `ConfigurationError` at boot; previously `/tasks` and `/tasks/:id` opened the inbox instead of that resource. Rename the key, for example to `key :project_tasks`, and keep the model and table. The resource generator refuses a named `Task` and skips it during automatic discovery. [Upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-from-100pre2-to-100pre3)
