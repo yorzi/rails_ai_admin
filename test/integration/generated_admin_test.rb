@@ -117,6 +117,44 @@ class GeneratedAdminTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_tasks_belongs_to_the_inbox_and_a_host_can_register_a_different_resource_key
+    routes = RailsAiAdmin::Engine.routes
+    assert_equal "rails_ai_admin/tasks", routes.recognize_path("/tasks")[:controller]
+    assert_equal "rails_ai_admin/tasks", routes.recognize_path("/tasks/42")[:controller]
+
+    TestResource.stub(:key, :tasks) do
+      error = assert_raises(RailsAiAdmin::ConfigurationError) { RailsAiAdmin::Registry.new(%w[TestResource]) }
+      assert_includes error.message, "reserved resource key tasks"
+    end
+
+    TestResource.stub(:key, :project_tasks) do
+      with_essential_resources(resources: %w[TestResource], policy: "RailsAiAdmin::Authorization::FullAccessAdapter") do
+        get "/backoffice/project_tasks"
+        assert_response :success
+        assert_select "a.raa-row-title", text: "Alice"
+      end
+    end
+  end
+
+  def test_generator_refuses_task_and_skips_it_during_discovery
+    with_initializer do |directory|
+      models = File.join(directory, "app/models")
+      FileUtils.mkdir_p(models)
+      path = File.join(models, "task.rb")
+      File.write(path, "class Task < ActiveRecord::Base; self.table_name = 'articles'; end")
+      load path
+      begin
+        error = assert_raises(Rails::Generators::Error) { generate(directory, %w[Tag Task]) }
+        assert_includes error.message, "Reserved resource key tasks"
+        generate(directory, [], [ "--all" ])
+        assert_empty Dir[File.join(directory, "app/rails_ai_admin/**/*.rb")]
+        assert_equal INITIALIZER, read(directory, "config/initializers/rails_ai_admin.rb")
+      ensure
+        Object.send(:remove_const, :Task)
+      end
+    end
+  end
+
   def test_colliding_generated_keys_fail_before_writing
     with_initializer do |directory|
       assert_raises(Rails::Generators::Error) { generate(directory, %w[Billing::Invoice BillingInvoice]) }

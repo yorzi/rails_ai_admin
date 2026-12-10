@@ -11,6 +11,12 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
+## Unreleased changes after 1.0.0.pre.2
+
+The engine reserves `tasks` for the task inbox and its detail pages. If your host registers `key :tasks`, change the declaration to a distinct key such as `key :project_tasks` before upgrading. Keep `model "Task"` and the existing database table. For a new host with a `Task` model, declare its resource by hand with the alternative key and add the class name to `config.resources`. The resource generator skips `Task` during automatic discovery.
+
+Update resource references in host policies, associations, recipes, links and integrations. Saved views, reports, fixed selections and pending operation reviews retain the old key. Finish or cancel outstanding work before the switch, then recreate the saved views, reports and selections you still use and prepare any new reviews under the new key. Historical audit events and receipts retain their original resource key.
+
 ## Upgrade from 1.0.0.pre.1 to 1.0.0.pre.2
 
 Pin `gem "rails_ai_admin", "1.0.0.pre.2"` in the host Gemfile and run `bundle update rails_ai_admin --conservative`. This upgrade adds no database migrations.
