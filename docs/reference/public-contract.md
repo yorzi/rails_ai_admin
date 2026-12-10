@@ -526,6 +526,6 @@ When an operator requests mapping suggestions, the configured assistant receives
 
 ## Saved reports and recipes
 
-A saved report retains its query definition. Rendering reruns the query with the viewer's current tenant, time zone and resource and field grants. Pinning controls where it appears. Sharing requires `share_reports?(context:, resource:)`. [Dashboard guide](../site/_core_features/dashboard.md).
+A saved report retains its query definition. Rendering reruns the query with the viewer's current tenant, time zone and resource and field grants. Pinning controls where it appears. Sharing requires `share_reports?(context:, resource:)`. Pundit calls `share_reports?` on the mapped resource policy. [Dashboard guide](../site/_core_features/dashboard.md).
 
-Trusted host code uses `RailsAiAdmin::Recipes.configure!` to bind a versioned definition to an owner and execution principal. Both need assistant access and `run_recipe?`. Scheduled and event-driven checks re-resolve identity at execution. A proposed operation requires `approval: :separate_actor` and a separate reviewer. [Recipe configuration, triggers, recovery and limits](../site/_advanced/recipes.md).
+Trusted host code uses `RailsAiAdmin::Recipes.configure!` to bind a versioned definition to an owner and execution principal. Both need assistant access and `run_recipe?`. Pundit calls `run_recipe?(slug)` with the recipe’s string slug on the mapped resource policy. Scheduled and event-driven checks re-resolve identity at execution. A proposed operation requires `approval: :separate_actor` and a separate reviewer. [Recipe configuration, triggers, recovery and limits](../site/_advanced/recipes.md).

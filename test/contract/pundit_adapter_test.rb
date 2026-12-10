@@ -18,6 +18,9 @@ class ScopedAdminCustomerPolicy
   def writable_fields = context.actor.id == 1 ? [ :name ] : []
   def searchable_fields = [ :name ]
   def sortable_fields = []
+  def assistant? = true
+  def share_reports? = context.actor.id == 1 && record == Customer
+  def run_recipe?(slug) = context.actor.id == 1 && record == Customer && slug == "customer_check"
 
   class Scope
     def initialize(context, relation)
@@ -43,6 +46,8 @@ class ScopeLessPolicy
   def index? = true
 end
 class ScopeLessAdmin < PunditCustomerAdmin
+  model "Customer"
+  key :scope_less_customers
   policy "ScopeLessPolicy"
 end
 class InheritedScopePolicy < ScopedAdminCustomerPolicy
@@ -115,6 +120,46 @@ class PunditAdapterTest < Minitest::Test
     end
   end
 
+  def test_report_sharing_uses_the_current_resource_policy
+    with_pundit_resources do
+      options = { resource: PunditCustomerAdmin, name: "Customer count", ast: { "kind" => "metric" }, shared: true, pinned: false }
+      report = RailsAiAdmin::Presentation::SavedQueries.save!(context: context, **options)
+      assert report.reload.shared?
+      assert_raises(RailsAiAdmin::AccessDenied) do
+        RailsAiAdmin::Presentation::SavedQueries.save!(context: context(actor: 2), **options)
+      end
+    end
+  end
+
+  def test_recipe_checks_the_slug_for_both_owner_and_principal
+    with_pundit_resources do
+      options = { owner: context, principal: context, slug: "customer_check", resource: :pundit_customers,
+        name: "Check customers", instructions: "Review customer count", plan: { template: "order_monitor" } }
+      recipe = RailsAiAdmin::Recipes.configure!(**options)
+      assert recipe.persisted?
+      assert_raises(RailsAiAdmin::AccessDenied) { RailsAiAdmin::Recipes.configure!(**options, slug: "other_check") }
+      assert_raises(RailsAiAdmin::AccessDenied) { RailsAiAdmin::Recipes.configure!(**options, principal: context(actor: 2)) }
+      assert_equal context.actor_ref, recipe.reload.principal_ref
+    end
+  end
+
+  def test_optional_workflow_grants_require_explicit_public_true_predicates
+    [ TestResource, ScopeLessAdmin ].each do |resource|
+      refute @adapter.share_reports?(context: context, resource: resource)
+      refute @adapter.run_recipe?(context: context, resource: resource, slug: "customer_check")
+    end
+    policy = ScopedAdminCustomerPolicy.new(context, Customer)
+    ScopedAdminCustomerPolicy.stub(:new, policy) do
+      policy.define_singleton_method(:share_reports?) { "allowed" }
+      policy.define_singleton_method(:run_recipe?) { |_slug| raise Pundit::NotAuthorizedError }
+      refute @adapter.share_reports?(context: context, resource: PunditCustomerAdmin)
+      refute @adapter.run_recipe?(context: context, resource: PunditCustomerAdmin, slug: "customer_check")
+      policy.singleton_class.send(:private, :share_reports?, :run_recipe?)
+      refute @adapter.share_reports?(context: context, resource: PunditCustomerAdmin)
+      refute @adapter.run_recipe?(context: context, resource: PunditCustomerAdmin, slug: "customer_check")
+    end
+  end
+
   def test_mapping_diagnostics_do_not_grant_access
     assert @adapter.configured?(PunditCustomerAdmin)
     assert @adapter.configured?(InheritedScopeAdmin)
@@ -154,5 +199,14 @@ class PunditAdapterTest < Minitest::Test
     refute @adapter.allowed?(context: context, action: :index, resource: truthy_resource)
   ensure
     Object.send(:remove_const, policy_name) if policy_name && Object.const_defined?(policy_name, false)
+  end
+
+  private
+
+  def with_pundit_resources(&block)
+    config = RailsAiAdmin::Configuration.new
+    config.authorization_adapter = "RailsAiAdmin::Authorization::PunditAdapter"
+    registry = RailsAiAdmin::Registry.new([ "PunditCustomerAdmin" ])
+    RailsAiAdmin.stub(:configuration, config) { RailsAiAdmin.stub(:registry, registry, &block) }
   end
 end

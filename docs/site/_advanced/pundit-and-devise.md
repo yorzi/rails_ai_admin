@@ -146,6 +146,15 @@ class ClosedTicketAdmin < RailsAiAdmin::Resource
 end
 ```
 
+To let an operator share a saved report or run a recipe, add the corresponding public predicate to the resource policy. Both receive the model class as the policy record. The recipe slug is a string.
+
+```ruby
+def share_reports? = context.actor.role == "admin"
+def run_recipe?(slug) = context.actor.role == "operator" && slug == "overdue_tickets"
+```
+
+Sharing still evaluates the report for each viewer. Both the recipe owner and its execution principal need `index?`, `assistant?` and `run_recipe?(slug)` for the resource.
+
 Normal Pundit denials return no action permission. Unexpected policy evaluation
 errors become a generic `ConfigurationError` without returning the original
 exception text or cause. This is a failed configuration/decision, never a

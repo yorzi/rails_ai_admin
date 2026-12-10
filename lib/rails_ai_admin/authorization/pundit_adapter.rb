@@ -165,14 +165,15 @@ module RailsAiAdmin
       end
 
       def run_quality_rule?(context:, resource:, rule:)
-        policy = policy_class(resource)&.new(context, resource.model_class)
-        return false unless policy && policy.respond_to?(:run_quality_rule?)
-        return false if Object.ancestors.include?(policy.method(:run_quality_rule?).owner)
-        policy.run_quality_rule?(rule) == true
-      rescue Pundit::NotAuthorizedError
-        false
-      rescue StandardError => error
-        policy_error!(resource, error)
+        resource_grant?(context, resource, :run_quality_rule?, rule)
+      end
+
+      def run_recipe?(context:, resource:, slug:)
+        resource_grant?(context, resource, :run_recipe?, slug)
+      end
+
+      def share_reports?(context:, resource:)
+        resource_grant?(context, resource, :share_reports?)
       end
 
       def export_records?(context:, resource:)
@@ -232,6 +233,17 @@ module RailsAiAdmin
       end
 
       private
+
+      def resource_grant?(context, resource, predicate, *args)
+        policy = policy_class(resource)&.new(context, resource.model_class)
+        return false unless policy && policy.respond_to?(predicate)
+        return false if Object.ancestors.include?(policy.method(predicate).owner)
+        policy.public_send(predicate, *args) == true
+      rescue Pundit::NotAuthorizedError
+        false
+      rescue StandardError => error
+        policy_error!(resource, error)
+      end
 
       def policy_class(resource)
         name = resource.policy
