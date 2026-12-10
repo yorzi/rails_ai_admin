@@ -17,7 +17,7 @@ Both packaged fixture hosts have exercised the 0.5.0 upgrade and snapshot restor
 
 ## After 1.0
 
-- **Scoped MCP connections.** Try a read-only connection for one resource and a connection that can propose changes. Show the effective permissions, recheck them against the operator's current grants and test revocation and migration of existing tokens.
+- **Per-resource MCP connections.** Each connection is already either read-only or allowed to propose reviewed changes, and existing tokens migrate with proposal access. Next, limit a connection to chosen resources. That limit must also cover relation filters, reference titles and quality rules. Show each connection's effective permissions and recheck them against the operator's current grants.
 - **Compare assistant evaluations.** Run two configurations on the same host questions and inspect failed tool choices, arguments, receipts and cost. Use recurring operator needs to decide whether a dashboard is warranted.
 - **Host-driven extensions.** Use migration trials to decide whether to add atomic parent-and-child edits or polymorphic references. Use actual review workflows to prioritize conditional approval routing, additional policy adapters and locales.
 

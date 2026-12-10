@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- **Breaking:** the engine reserves the `tasks` resource key for the task inbox. A resource registered with `key :tasks` now raises `ConfigurationError` at boot; previously `/tasks` and `/tasks/:id` opened the inbox instead of that resource. Rename the key, for example to `key :project_tasks`, and keep the model and table. The resource generator refuses a named `Task` and skips it during automatic discovery. [Upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/#unreleased-changes-after-100pre2)
 - New MCP tokens default to read-only access. Operators can opt into reviewed proposals per connection. Existing tokens keep their proposal capability after the assistant migration. [Upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-mcp-connections-after-100pre2)
+- The Pundit adapter forwards `share_reports?` and `run_recipe?(slug)` to the mapped resource policy. Before, Pundit hosts could not share a report or configure a recipe even when the policy allowed it. A missing, private or non-`true` predicate still denies. [Pundit guide](https://rails-ai-admin.wangyaodi.com/next/pundit-and-devise/)
+- The sidebar lists Overview and the host's resource groups first. Assistant, Tasks, Collection jobs, Audit log and MCP access move to an **Admin tools** group below them and appear only when the operator has access. Hosts that override the layout keep their own order.
+- When the assistant is opened from a list page, its context includes the tab and sort the page actually applies, including host defaults. The resource name above an assistant result table links to the native list only when that list can reproduce the same search, tab, sort and filters under current grants. Queries with OR groups or related-record conditions, and tables saved without a query definition, show the name as plain text and keep their record links.
 
 ## 1.0.0.pre.2 (2026-12-08)
 
