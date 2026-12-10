@@ -607,6 +607,7 @@ en:
       tasks: Tasks
       collection_jobs: Collection jobs
       audit_log: Audit log
+      admin_tools: Admin tools
       resources_nav: Admin resources
       drawer: Open assistant
       menu: Menu

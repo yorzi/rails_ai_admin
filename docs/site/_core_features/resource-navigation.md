@@ -156,9 +156,7 @@ described in [Dashboard and Search]({% link _core_features/dashboard.md %}).
 
 The default layout renders `rails_ai_admin/shared/_navigation.html.erb` with the
 `groups` local. Its catalog key is `resource_navigation`, contract revision 1.
-The layout is revision 3 and Overview/dashboard revision 2. Overrides should use
-resource_navigation and the provided snapshots, preserve group headings and
-current-link accessibility attributes, and use only named resource paths.
+The default sidebar opens with Overview and the host’s resource groups. Admin tools appear below them when the operator has access. Layout overrides should use `resource_navigation` and the provided snapshots, preserve group headings and current-link accessibility attributes, and use named resource paths.
 `navigation_icon(name)` renders the fixed glyphs; keep labels escaped normally.
 
 The legacy `visible_resources` helper remains compatible: it returns **all**

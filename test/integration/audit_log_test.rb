@@ -32,6 +32,8 @@ class AuditLogIntegrationTest < ActionDispatch::IntegrationTest
     with_essential_resources do
       get "/backoffice/"
       assert_select "nav a[href='/backoffice/audit']", text: "Audit log"
+      links = css_select("#raa-menu a").map { |link| link["href"] }
+      assert_operator links.index("/backoffice/articles"), :<, links.index("/backoffice/audit")
       get "/backoffice/audit"
       assert_response :success
       rows = css_select("table.raa-history tbody tr")
