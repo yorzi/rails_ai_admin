@@ -206,6 +206,7 @@ async function tour(page) {
   console.log("MCP read, proposal and revocation; no token is captured");
   await link("MCP access").click();
   await field("Name").fill("Screenshot tour");
+  await field("Token access").selectOption("propose");
   await button("Create token").click();
   const token = await main.locator("code.raa-token").textContent();
   const tool = (name, args) => page.request.post(`${origin}/staff/mcp`, {

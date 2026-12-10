@@ -31,17 +31,17 @@ RailsAiAdmin.configure do |config|
 end
 ```
 
-Run `bin/rails generate rails_ai_admin:assistant` and `bin/rails db:migrate` to
-add the `add_streaming_and_access_tokens_to_rails_ai_admin_assistant` migration.
+Run `bin/rails generate rails_ai_admin:assistant --skip` and `bin/rails db:migrate` to install the assistant and token tables. Hosts upgrading from 1.0.0.pre.2 also need the new access-mode column before serving MCP requests.
 The endpoint is `POST <admin>/mcp`, for example
 `https://example.com/admin/mcp`. Serve it over HTTPS only.
 
 ## Issue a Token
 
-People who may use admin Chat see **MCP access** in the menu. There they name a
-token ("Claude Code on my laptop"), choose 30 or 90 days, and copy it. The token
-is shown once; the admin stores only its SHA-256 digest. A person keeps at most
-ten active tokens and can revoke any of them.
+People who may use admin Chat can open **MCP access**, name a connection, choose a 30- or 90-day lifetime and copy the token once. The admin stores its SHA-256 digest. Each person can keep up to ten active tokens.
+
+On the development line after 1.0.0.pre.2, new connections default to **Read only**. Choose **Read and propose changes** to let a client prepare reviews under your current grants. `tools/list` shows the tools available to that connection. A read-only connection can run authorized data quality checks when configured. The token list shows each connection's access. To change it, issue a replacement and revoke the old token.
+
+Both modes can read all resources that the owner's current assistant policy exposes. The host policy controls resource, row and field visibility.
 
 A token belongs to its owner, tenant and the owner's `security_version`. On
 every request the endpoint asks your context adapter's `resolve_job` for that
@@ -78,7 +78,7 @@ server-sent event stream; `GET` and `DELETE` return 405.
 
 ## Tools
 
-Agents get the same tools as admin Chat, bound to the token owner:
+Depending on token access, agents get the following tools bound to the token owner:
 `list_resources`, `describe_resource`, `search_records`, `count_records`,
 `aggregate_records`, `get_record`, `record_history`, with `config.surfaces`
 `propose_change` and `propose_operation`, and `propose_bulk_change` when a

@@ -81,6 +81,7 @@ Dir.mktmpdir("raa-upgrade-") do |app|
   abort "Unexpected fixture pin" unless original.include?('gem "rails_ai_admin", "0.5.0"')
   File.write(pin, original.sub('gem "rails_ai_admin", "0.5.0"', %(gem "rails_ai_admin", "#{version}")))
   run.call("bundle", "install", "--local")
+  rails.call("generate", "rails_ai_admin:assistant", "--skip") if postgres
   2.times { migrate.call }
   rails.call("rails_ai_admin:doctor")
   probe.call("resume", version)

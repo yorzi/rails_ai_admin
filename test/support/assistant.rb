@@ -8,6 +8,7 @@ require_relative "../../app/jobs/rails_ai_admin/assistant_turn_job"
 require_relative "../../db/assistant_migrate/20261103000001_create_rails_ai_admin_assistant"
 require_relative "../../db/assistant_migrate/20261112000001_upgrade_rails_ai_admin_assistant_to_ruby_llm_2_2"
 require_relative "../../db/assistant_migrate/20261114000001_add_streaming_and_access_tokens_to_rails_ai_admin_assistant"
+require_relative "../../db/assistant_migrate/20261210000001_add_access_mode_to_rails_ai_admin_tokens"
 
 class AssistantPolicy < OperationContractPolicy
   class_attribute :exposed, default: true
@@ -136,6 +137,9 @@ module AssistantHelpers
     CreateRailsAiAdminAssistant.new.migrate(:up) unless ActiveRecord::Base.connection.table_exists?(:rails_ai_admin_assistant_turns)
     UpgradeRailsAiAdminAssistantToRubyLlm22.new.migrate(:up)
     AddStreamingAndAccessTokensToRailsAiAdminAssistant.new.migrate(:up)
+    unless ActiveRecord::Base.connection.column_exists?(:rails_ai_admin_access_tokens, :access_mode)
+      AddAccessModeToRailsAiAdminTokens.new.migrate(:up)
+    end
     return if ActiveRecord::Base.connection.table_exists?(:product_messages)
     ActiveRecord::Schema.define do
       create_table :product_chats do |t|

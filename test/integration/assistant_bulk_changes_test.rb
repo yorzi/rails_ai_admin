@@ -381,7 +381,7 @@ class AssistantBulkChangesIntegrationTest < ActionDispatch::IntegrationTest
 
   def test_mcp_returns_a_review_url_instead_of_the_token
     with_bulk do
-      token = RailsAiAdmin::Mcp::AccessToken.issue!(context, name: "Agent", lifetime: "30").last
+      token = RailsAiAdmin::Mcp::AccessToken.issue!(context, name: "Agent", lifetime: "30", access: "propose").last
       post "/backoffice/mcp", params: { jsonrpc: "2.0", id: 1, method: "tools/call",
         params: { name: "propose_bulk_change", arguments: { resource: "changeable_customers", values: { points: 3 }, ids: [ @bob.id.to_s ] } } }.to_json,
         headers: { "Content-Type" => "application/json", "Authorization" => "Bearer #{token}" }
@@ -392,6 +392,18 @@ class AssistantBulkChangesIntegrationTest < ActionDispatch::IntegrationTest
       get result["review_url"]
       assert_response :success
       assert_equal 4, @bob.reload.points
+    end
+  end
+
+  def test_read_only_mcp_connections_cannot_prepare_bulk_selections
+    with_bulk do
+      token = RailsAiAdmin::Mcp::AccessToken.issue!(context, name: "Report reader", lifetime: "30").last
+      request_body = { jsonrpc: "2.0", id: 1, method: "tools/call",
+        params: { name: "propose_bulk_change", arguments: { resource: "changeable_customers", values: { points: 3 }, ids: [ @bob.id.to_s ] } } }
+      assert_no_difference "RailsAiAdmin::Selection.count" do
+        post "/backoffice/mcp", params: request_body.to_json, headers: { "Content-Type" => "application/json", "Authorization" => "Bearer #{token}" }
+      end
+      assert_equal(-32602, JSON.parse(response.body).dig("error", "code"))
     end
   end
 

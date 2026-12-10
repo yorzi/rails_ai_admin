@@ -22,10 +22,11 @@ class McpIntegrationTest < ActionDispatch::IntegrationTest
     RailsToolViews.reset_registry!
   end
 
-  def issue_token
+  def issue_token(access: nil)
     get "/backoffice/mcp/tokens"
     assert_response :success
-    post "/backoffice/mcp/tokens", params: { name: "Claude Code", lifetime: "30" }
+    form = css_select("form[action='/backoffice/mcp/tokens/issue']").sole
+    post form["action"], params: { name: "Claude Code", lifetime: "30", access: access }.compact
     assert_response :created
     css_select("code.raa-token").first.text
   end
@@ -45,7 +46,7 @@ class McpIntegrationTest < ActionDispatch::IntegrationTest
     with_assistant(resources: RESOURCES) do
       get "/backoffice/"
       assert_select "nav a[href='/backoffice/mcp/tokens']", text: "MCP access"
-      token = issue_token
+      token = issue_token(access: "propose")
       assert_match RailsAiAdmin::Mcp::TOKEN, token
       assert_select "pre", text: /claude mcp add --transport http rails-admin http:\/\/www.example.com\/backoffice\/mcp/
       record = RailsAiAdmin::Mcp::AccessToken.sole
@@ -64,6 +65,7 @@ class McpIntegrationTest < ActionDispatch::IntegrationTest
       tools = rpc(token, "tools/list").dig("result", "tools")
       assert_equal %w[list_resources describe_resource search_records count_records aggregate_records get_record record_history propose_operation propose_change], tools.map { |tool| tool["name"] }
       assert tools.all? { |tool| tool["inputSchema"]["type"] == "object" }
+      assert_equal false, tools.find { |tool| tool["name"] == "propose_change" }.dig("annotations", "readOnlyHint")
 
       result, data = call_tool(token, "search_records", { resource: "changeable_customers" })
       refute result["isError"]
@@ -78,9 +80,65 @@ class McpIntegrationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def test_a_proposal_is_confirmed_by_the_person_at_its_review_url
+  def test_a_new_connection_is_read_only_by_default
     with_assistant(resources: RESOURCES) do
       token = issue_token
+      assert_select "option[value='read'][selected]"
+      assert_select "tbody td", text: "Read only"
+      tools = rpc(token, "tools/list").dig("result", "tools")
+      assert_equal %w[list_resources describe_resource search_records count_records aggregate_records get_record record_history], tools.pluck("name")
+      assert tools.all? { |tool| tool.dig("annotations", "readOnlyHint") == true }
+      refute_match(/propos/i, tools.find { |tool| tool["name"] == "describe_resource" }.fetch("description"))
+      refute_includes rpc(token, "initialize").dig("result", "instructions"), "propose_change"
+      _, description = call_tool(token, "describe_resource", { resource: "changeable_customers" })
+      assert_equal "changeable_customers", description["key"]
+      refute description.key?("operations")
+      refute description.key?("changes")
+      assert_equal(-32602, rpc(token, "tools/call", { name: "propose_change", arguments: {} }).dig("error", "code"))
+      assert_equal 0, RailsAiAdmin::OperationRun.count
+    end
+  end
+
+  def test_invalid_access_does_not_create_a_token
+    with_assistant(resources: RESOURCES) do
+      post "/backoffice/mcp/tokens", params: { name: "Client", lifetime: "30", access: "unknown" }
+      assert_response :unprocessable_content
+      assert_empty RailsAiAdmin::Mcp::AccessToken.all
+    end
+  end
+
+  def test_rolling_back_and_reapplying_the_migration_preserves_legacy_tokens_and_retires_read_only_tokens
+    with_assistant(resources: RESOURCES) do
+      legacy = "raa_mcp_#{SecureRandom.urlsafe_base64(32)}"
+      owner = context
+      RailsAiAdmin::Mcp::AccessToken.insert_all!([ { id: SecureRandom.uuid, token_digest: RailsAiAdmin::Mcp::AccessToken.digest(legacy),
+        actor_ref: owner.actor_ref, tenant_ref: owner.tenant_ref, security_version: owner.security_version,
+        name: "Existing client", expires_at: 1.day.from_now } ])
+      tools = rpc(legacy, "tools/list").dig("result", "tools")
+      assert_includes tools.pluck("name"), "propose_change"
+      get "/backoffice/mcp/tokens"
+      assert_select "tbody td", text: "Read and propose changes"
+
+      reader = issue_token
+      # The previous server accepts exactly 43 URL-safe characters after its prefix.
+      refute_match(/\Araa_mcp_[A-Za-z0-9_-]{43}\z/, reader)
+      migration = AddAccessModeToRailsAiAdminTokens.new
+      begin
+        migration.migrate(:down)
+      ensure
+        migration.migrate(:up) unless ActiveRecord::Base.connection.column_exists?(:rails_ai_admin_access_tokens, :access_mode)
+        RailsAiAdmin::Mcp::AccessToken.reset_column_information
+      end
+      assert_equal [ "Existing client" ], RailsAiAdmin::Mcp::AccessToken.active.pluck(:name)
+      rpc(reader, "tools/list")
+      assert_response :unauthorized
+      assert_includes rpc(legacy, "tools/list").dig("result", "tools").pluck("name"), "propose_change"
+    end
+  end
+
+  def test_a_proposal_is_confirmed_by_the_person_at_its_review_url
+    with_assistant(resources: RESOURCES) do
+      token = issue_token(access: "propose")
       _, data = call_tool(token, "propose_change", { resource: "changeable_customers", action: "update", id: @customer.id.to_s, values: { name: "Alicia" } })
       assert_equal "awaiting_human_confirmation", data["status"]
       assert_match %r{\Ahttp://www.example.com/backoffice/assistant/surfaces/[0-9a-f-]{36}\z}, data["review_url"]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New MCP tokens default to read-only access. Operators can opt into reviewed proposals per connection. Existing tokens keep their proposal capability after the assistant migration. [Upgrade instructions](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-mcp-connections-after-100pre2)
+
 ## 1.0.0.pre.2 (2026-12-08)
 
 - Resources can declare `require_import_review` to send every native CSV import through draft confirmation. Upload form overrides advance to revision 4.

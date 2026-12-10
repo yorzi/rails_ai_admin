@@ -11,7 +11,7 @@ module RailsAiAdmin
     end
 
     def create
-      @record, @token = Mcp::AccessToken.issue!(@context, name: params[:name], lifetime: params[:lifetime])
+      @record, @token = Mcp::AccessToken.issue!(@context, name: params[:name], lifetime: params[:lifetime], access: params.fetch(:access, "read"))
       load_tokens
       render :index, status: :created
     rescue AccessDenied => error

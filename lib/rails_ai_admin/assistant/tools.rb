@@ -22,8 +22,8 @@ module RailsAiAdmin
       def record! = @count += 1
     end
 
-    Session = ::Data.define(:context, :chat, :fence, :conversation, :tally) do
-      def initialize(context:, chat:, fence:, conversation: nil, tally: ProposalTally.new) = super
+    Session = ::Data.define(:context, :chat, :fence, :conversation, :tally, :proposals) do
+      def initialize(context:, chat:, fence:, conversation: nil, tally: ProposalTally.new, proposals: true) = super
       # Registered resources this actor may currently expose to the model.
       def resources
         RailsAiAdmin.registry.resources.select { |resource| exposed?(resource) }
@@ -311,6 +311,7 @@ module RailsAiAdmin
               "filters" => spec.fields.map { |field| { "field" => field.name.to_s, "operators" => field.filter_operators.map(&:to_s) } } }
           end
         end
+        return result unless @session.proposals
         if RailsAiAdmin.configuration.surfaces
           result["operations"] = operations(resource, access)
           result["changes"] = changes(resource, access)
@@ -828,7 +829,8 @@ module RailsAiAdmin
     TOOLS = [ ListResources, DescribeResource, SearchRecords, CountRecords, AggregateRecords, GetRecord, RecordHistory ].freeze
 
     def self.tools_for(session)
-      classes = TOOLS + proposal_tools
+      classes = TOOLS.dup
+      classes.concat(proposal_tools) if session.proposals
       classes << PreviewCsvImport if PreviewCsvImport.available?(session)
       unless RailsAiAdmin.configuration.quality_rules.empty?
         if session.resources.any? { |resource| RailsAiAdmin.quality_registry.for_access(session.access(resource)).any? }

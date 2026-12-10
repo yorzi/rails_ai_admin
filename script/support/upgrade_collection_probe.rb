@@ -31,11 +31,26 @@ if queue
   raise proposal.code unless proposal.respond_to?(:intent)
   result = runner.admit(context: context, intent_ref: proposal.intent.id, input: input, human_confirmed: true)
   raise result.code unless result.accepted?
-  path.write(JSON.generate({ job: result.job_ref, migrations: migrations, record: record.id, tenant: tenant.id }))
+  fixture = { job: result.job_ref, migrations: migrations, record: record.id, tenant: tenant.id }
+  if ActiveRecord::Base.connection.table_exists?(:rails_ai_admin_access_tokens)
+    require "rails_ai_admin/mcp"
+    token, = RailsAiAdmin::Mcp::AccessToken.issue!(context, name: "Upgrade fixture", lifetime: "30")
+    fixture[:token_id] = token.id
+  end
+  path.write(JSON.generate(fixture))
 else
   initial = JSON.parse(path.read)
+  extra = expected == "0.5.0" ? 0 : 8
+  if initial["token_id"]
+    require "rails_ai_admin/mcp"
+    token = RailsAiAdmin::Mcp::AccessToken.active.find(initial.fetch("token_id"))
+    if expected != "0.5.0"
+      extra += 1 # The assistant-enabled host also installs the token access-mode migration.
+      raise "Existing token lost its proposal access" unless token.access_mode == "propose"
+    end
+  end
   raise "Fixture or migration count changed" unless initial["record"] == record.id && initial["tenant"] == tenant.id &&
-    migrations == initial.fetch("migrations") + (expected == "0.5.0" ? 0 : 8)
+    migrations == initial.fetch("migrations") + extra
   job = RailsAiAdmin::OperationRun.find(initial.fetch("job"))
   raise "Pending job missing" unless job.status == "queued"
   dispatcher = RailsAiAdmin::Collections::Dispatcher.new

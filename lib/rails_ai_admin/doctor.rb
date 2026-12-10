@@ -72,6 +72,9 @@ module RailsAiAdmin
       return Check.new("mcp", :closed, "The MCP endpoint is off.") unless @configuration.respond_to?(:mcp) && @configuration.mcp
       require "rails_ai_admin/mcp"
       return Check.new("mcp", :error, "Run rails_ai_admin:assistant and db:migrate; the access token table is missing.") unless Mcp::AccessToken.table_exists?
+      unless Mcp::AccessToken.column_names.include?("access_mode")
+        return Check.new("mcp", :error, "Run rails_ai_admin:assistant and db:migrate to install token access modes.")
+      end
       active = Mcp::AccessToken.active.count
       Check.new("mcp", :review, "MCP clients use personal access tokens (#{active} active). Each request resolves the owner through resolve_job " \
         "and applies the assistant? grant and the owner's current grants; proposals wait for confirmation in the admin. Serve it over HTTPS only.")

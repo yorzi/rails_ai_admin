@@ -76,7 +76,7 @@ After confirming the title change, open the article's **History** to see which f
 * **Custom actions:** Open a draft **Order** to use its **Review order** action. In **Customers**, select two customers, choose **Award points to selected customers**, then review and queue it. Refresh the job page to see each customer's outcome. This is a [queued collection operation]({% link _core_features/collection-operations.md %}), not the synchronous assistant bulk review. The demo runs these jobs in the web process; it is not a production queue setup.
 * **Concurrent edits:** Open the same article's edit form in two tabs. Change a value and save in the first tab, then try to save a different value from the second. The second save stops rather than overwriting the first.
 * **Permissions:** Sign out and choose **Viewer**. It sees Tenant A records but has no edit, audit or assistant controls. Sign in as **Other tenant** to see Tenant B's customer and order instead of Tenant A's data. Both comparisons use the same app and policy.
-* **MCP:** As Admin, open **MCP access**, issue a demo token and connect to `http://127.0.0.1:3917/staff/mcp` as described in the [MCP Server guide]({% link _advanced/mcp-server.md %}). Start with `list_resources` or `count_records` on `articles`. A write proposal returns a browser review URL, not a completed write. Revoke the token when done.
+* **MCP:** As Admin, open **MCP access** and issue a demo token. Try `count_records` on `articles` with the default read-only access. To try a proposal, choose **Read and propose changes** when issuing the token and open the review URL in the admin. Revoke the token when done. [Client connection instructions]({% link _advanced/mcp-server.md %})
 
 ## Use a Real Model (Optional)
 

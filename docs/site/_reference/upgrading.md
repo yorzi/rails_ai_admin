@@ -37,6 +37,12 @@ bin/rails rails_ai_admin:doctor
 
 Review writable `references` backed by a direct `has_many` with `dependent: :destroy`, `:destroy_async` or `:delete_all`. Replace that editor with the child's `belongs_to` field before upgrading. Add `membership_policy: :explicit` to require separate attach and detach grants on sensitive relationships. Other reference fields preserve their earlier grants. [Association guide]({% link _core_features/associations.md %}#grant-attaching-and-detaching-separately).
 
+## Upgrade MCP connections after 1.0.0.pre.2
+
+Hosts using MCP on the development line must run `bin/rails generate rails_ai_admin:assistant --skip` and `bin/rails db:migrate` before deploying the new application code. Existing tokens retain **Read and propose changes** and continue to check the owner's current grants. New tokens default to **Read only**. To narrow an existing connection, issue a read-only token, replace the client's credential and revoke the original. An earlier application version rejects read-only tokens during a rollback. [MCP server]({% link _advanced/mcp-server.md %})
+
+During a rolling deploy, retry issuing a token after all instances have updated if the new form reaches an old instance. A code rollback can leave the additional column in place. Rolling back the database migration revokes read-only tokens before removing their mode. Issue replacements after reapplying the migration.
+
 ## Moving a screen from another Rails admin
 
 Mount the engine alongside the existing admin in a staging host. Start with a read-only resource and two accounts from different tenants. Record which rows and fields each can see in the existing screen. Compare the same cases in Rails AI Admin, including direct record URLs, searches and exports. Keep the previous screen available during the trial.

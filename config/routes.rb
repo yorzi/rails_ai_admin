@@ -32,6 +32,8 @@ RailsAiAdmin::Engine.routes.draw do
     delete "mcp", to: "mcp#unsupported"
     get "mcp/tokens", to: "mcp_tokens#index", as: :mcp_tokens
     post "mcp/tokens", to: "mcp_tokens#create"
+    # An older app instance must never handle a form that requests read-only access.
+    post "mcp/tokens/issue", to: "mcp_tokens#create", as: :issue_mcp_token
     post "mcp/tokens/:id/revoke", to: "mcp_tokens#revoke", as: :revoke_mcp_token
   end
   get "search", to: "search#index", as: :global_search

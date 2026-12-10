@@ -287,6 +287,10 @@ en:
       endpoint: "Server URL:"
       name: Name
       name_placeholder: For example, “Claude Code on my laptop”
+      access: Token access
+      modes:
+        read: Read only
+        propose: Read and propose changes
       lifetime: Expires after
       days:
         one: 1 day
@@ -304,7 +308,7 @@ en:
       revoked: Token revoked.
       revoked_mark: Revoked
       expired: Expired
-      invalid: Give the token a name, choose an expiry, and keep at most 10 active tokens.
+      invalid: Give the token a name, choose its access and expiry, and keep at most 10 active tokens.
     history:
       link: History
       title: History of %{record}
