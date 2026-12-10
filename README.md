@@ -4,10 +4,10 @@ Rails AI Admin is a self-hosted Rails engine for managing records. Your team can
 
 ## Try the 1.0 preview in a Rails app
 
-Pin the published preview in your host Gemfile. RubyGems selects 0.5.0 by default when you omit the version. [1.0.0.pre.2 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.2) · [0.5 documentation](https://rails-ai-admin.wangyaodi.com/)
+Pin the published preview in your host Gemfile. RubyGems selects 0.5.0 by default when you omit the version. [1.0.0.pre.3 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.3) · [0.5 documentation](https://rails-ai-admin.wangyaodi.com/)
 
 ```ruby
-gem "rails_ai_admin", "1.0.0.pre.2"
+gem "rails_ai_admin", "1.0.0.pre.3"
 ```
 
 The preview requires Ruby 3.3+ and Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within those minor series. On Rails 7, add `gem "json", ">= 2.13", "< 3"` before installing. Optional assistant chat with review cards is supported on Rails 7.2 and 8.1. [Installation and database requirements](https://rails-ai-admin.wangyaodi.com/next/getting-started/)

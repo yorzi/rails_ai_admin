@@ -39,7 +39,7 @@ The endpoint is `POST <admin>/mcp`, for example
 
 People who may use admin Chat can open **MCP access**, name a connection, choose a 30- or 90-day lifetime and copy the token once. The admin stores its SHA-256 digest. Each person can keep up to ten active tokens.
 
-On the development line after 1.0.0.pre.2, new connections default to **Read only**. Choose **Read and propose changes** to let a client prepare reviews under your current grants. `tools/list` shows the tools available to that connection. A read-only connection can run authorized data quality checks when configured. The token list shows each connection's access. To change it, issue a replacement and revoke the old token.
+Starting in 1.0.0.pre.3, new connections default to **Read only**. Choose **Read and propose changes** to let a client prepare reviews under your current grants. `tools/list` shows the tools available to that connection. A read-only connection can run authorized data quality checks when configured. The token list shows each connection's access. To change it, issue a replacement and revoke the old token.
 
 Both modes can read all resources that the owner's current assistant policy exposes. The host policy controls resource, row and field visibility.
 

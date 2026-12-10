@@ -11,7 +11,9 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
-## Unreleased changes after 1.0.0.pre.2
+## Upgrade from 1.0.0.pre.2 to 1.0.0.pre.3
+
+Pin `gem "rails_ai_admin", "1.0.0.pre.3"` and run `bundle update rails_ai_admin --conservative`. The conventional admin has no new migrations. Hosts using MCP must apply the [token access-mode migration](#upgrade-mcp-connections-after-100pre2) before deploying the new code.
 
 The engine reserves `tasks` for the task inbox and its detail pages. If your host registers `key :tasks`, change the declaration to a distinct key such as `key :project_tasks` before upgrading. Keep `model "Task"` and the existing database table. For a new host with a `Task` model, declare its resource by hand with the alternative key and add the class name to `config.resources`. The resource generator skips `Task` during automatic discovery.
 
@@ -28,8 +30,8 @@ Update any `resource_import` upload form override to revision 4. When `@resource
 Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
 
 1. Rehearse on a copy of your 0.5.0 host. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
-2. Pin `gem "rails_ai_admin", "1.0.0.pre.2"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
-3. Run the commands below. The installer copies eight migrations since 0.5.0. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
+2. Pin `gem "rails_ai_admin", "1.0.0.pre.3"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
+3. Run the commands below. The installer copies eight core migrations since 0.5.0. MCP hosts must also copy the assistant migration with `bin/rails generate rails_ai_admin:assistant --skip` before running `db:migrate`. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
 
 ```sh
 bin/rails generate rails_ai_admin:install --skip
@@ -45,7 +47,7 @@ Review writable `references` backed by a direct `has_many` with `dependent: :des
 
 ## Upgrade MCP connections after 1.0.0.pre.2
 
-Hosts using MCP on the development line run `bin/rails generate rails_ai_admin:assistant --skip` after updating the gem and commit the copied access-mode migration with the gem update. Run `bin/rails db:migrate` before any instance of the new application serves MCP requests. The previous version keeps working against the migrated table, so the migration can run first during a deploy. Until the column exists, the new code answers MCP requests and token issuance with a server error, and `bin/rails rails_ai_admin:doctor` reports the missing migration. Existing tokens retain **Read and propose changes** and continue to check the owner's current grants. New tokens default to **Read only**. To narrow an existing connection, issue a read-only token, replace the client's credential and revoke the original. An earlier application version rejects read-only tokens during a rollback. [MCP server]({% link _advanced/mcp-server.md %})
+Hosts upgrading MCP to 1.0.0.pre.3 run `bin/rails generate rails_ai_admin:assistant --skip` after updating the gem and commit the copied access-mode migration with the gem update. Run `bin/rails db:migrate` before any instance of the new application serves MCP requests. The previous version keeps working against the migrated table, so the migration can run first during a deploy. Until the column exists, the new code answers MCP requests and token issuance with a server error, and `bin/rails rails_ai_admin:doctor` reports the missing migration. Existing tokens retain **Read and propose changes** and continue to check the owner's current grants. New tokens default to **Read only**. To narrow an existing connection, issue a read-only token, replace the client's credential and revoke the original. An earlier application version rejects read-only tokens during a rollback. [MCP server]({% link _advanced/mcp-server.md %})
 
 During a rolling deploy, retry issuing a token after all instances have updated if the new form reaches an old instance. A code rollback can leave the additional column in place. Rolling back the database migration revokes read-only tokens before removing their mode. Issue replacements after reapplying the migration.
 

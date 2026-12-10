@@ -42,7 +42,7 @@ Unknown authentication systems receive a closed context to implement yourself.
 For the published preview, pin this version in the host Gemfile:
 
 ```ruby
-gem "rails_ai_admin", "1.0.0.pre.2"
+gem "rails_ai_admin", "1.0.0.pre.3"
 ```
 {% else %}
 ```ruby
