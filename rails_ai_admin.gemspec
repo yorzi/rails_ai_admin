@@ -7,8 +7,8 @@ Gem::Specification.new do |spec|
   spec.version = RailsAiAdmin::VERSION
   spec.authors = [ "Andy Wang" ]
   spec.email = [ "wangyaodi@gmail.com" ]
-  spec.summary = "An explicit, authorized Rails admin engine"
-  spec.description = "A self-hosted Rails admin with typed resources and a shared, audited operation boundary."
+  spec.summary = "A Rails admin with optional AI proposals, human review and audited changes"
+  spec.description = "A self-hosted Rails admin with typed resources, host-defined permissions and an optional assistant that proposes record changes for human approval."
   spec.license = "MIT"
   spec.homepage = "https://github.com/yorzi/rails_ai_admin"
   spec.required_ruby_version = ">= 3.3"

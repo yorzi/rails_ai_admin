@@ -1,79 +1,50 @@
 # Rails AI Admin
 
-Rails AI Admin is a self-hosted admin engine for Rails. Give your team an admin
-for the models you choose, then add a RubyLLM-powered assistant that can answer
-questions about records and prepare changes for review.
+Rails AI Admin is a self-hosted Rails engine for managing records. Your team can search, edit and audit the models you expose. An optional assistant answers questions using the signed-in person's permissions and proposes changes for a person to review and confirm. The conventional admin works without a model or API key.
 
-**0.5.0 Public Preview** · [Documentation](https://rails-ai-admin.wangyaodi.com/) ·
-[Quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/) ·
-[RubyGems](https://rubygems.org/gems/rails_ai_admin)
+## Try the 1.0 preview in a Rails app
 
-**Try the 1.0 preview in your own app.** Pin `gem "rails_ai_admin", "1.0.0.pre.2"` and run `bundle install`. The screenshots and demo below show the preview. [Preview on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.2) · [Installation](https://rails-ai-admin.wangyaodi.com/next/getting-started/). [What's new in 1.0](docs/site/_getting_started/whats-new-in-1-0.md) · [Upgrade from 0.5.0](docs/site/_reference/upgrading.md) · [Roadmap](ROADMAP.md)
-
-![The development article list with search, filters and list tools](docs/site/assets/images/screenshots/list.png)
-
-| Edit records through typed forms | Review a change the assistant proposes |
-| --- | --- |
-| ![The edit form for an article](docs/site/assets/images/screenshots/form.png) | ![An assistant conversation with a change to confirm or dismiss](docs/site/assets/images/screenshots/assistant.png) |
-
-## What you can do in the published 0.5 preview
-
-- **Manage records.** Configure forms, associations, searchable and filterable
-  lists with saved views and bulk actions, soft delete with restore, dashboards,
-  and CSV import and export for explicitly registered resources.
-- **Keep access in your app.** Use the host's authentication, tenant scoping, and
-  policies to decide who can see records, fields, and actions. Track changes
-  with record history and an audit log.
-- **Ask questions and review changes in chat.** The optional assistant searches
-  records and calculates totals using the signed-in admin's permissions. When it
-  proposes a change, for one record or up to 100 at once, a review shows the
-  details before a person confirms it. Per-person token and cost limits and a
-  retention period keep it in check, and an optional MCP endpoint exposes the
-  same permission-checked tools. Its tests replay conversations recorded with
-  real OpenAI, Anthropic and Google models through OpenRouter.
-
-The **1.0 candidate** adds a contextual assistant, saved reports, separate-person approvals, recipes and resumable CSV imports. It can propose a fixed query-based change beyond 100 records, up to the host's configured limit. [1.0 candidate notes](docs/site/_getting_started/whats-new-in-1-0.md).
-
-## How it compares
-
-Choose Rails AI Admin when your application needs default-deny resource policies, an audit trail and human-reviewed changes from forms, chat and MCP. The conventional admin works without model credentials. For nested forms, compare ActiveAdmin. For AI chat and per-connection MCP grants, compare Avo. For generated Rails dashboards and views, compare Administrate. The [comparison guide](docs/site/_getting_started/comparison.md) links to each project's documentation.
-
-## Install in a Rails app
-
-Add the gem to your Gemfile and run `bundle install`:
+Pin the published preview in your host Gemfile. RubyGems selects 0.5.0 by default when you omit the version. [1.0.0.pre.2 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.2) · [0.5 documentation](https://rails-ai-admin.wangyaodi.com/)
 
 ```ruby
-gem "rails_ai_admin", "~> 0.5.0"
+gem "rails_ai_admin", "1.0.0.pre.2"
 ```
 
-The published 0.5.0 gem requires Ruby 3.3+ and Rails 8.1.4.1+ within 8.1. For Rails 7, pin the 1.0 preview as shown above and follow the [preview installation guide](https://rails-ai-admin.wangyaodi.com/next/getting-started/). It supports Rails 7.0.10+, 7.1.6+ and 7.2.4+ within their respective series. Pin JSON to `>= 2.13, < 3` on Rails 7. Use existing host authentication or Devise. The [quickstart](https://rails-ai-admin.wangyaodi.com/quickstart/)
-walks through connecting sign-in and policies, then registering your first
-resource. Conventional admin pages work without a model provider or API key.
-If you already use the engine, follow the [upgrade guide](https://rails-ai-admin.wangyaodi.com/upgrading/) to copy and run the new migration.
+The preview requires Ruby 3.3+ and Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within those minor series. On Rails 7, add `gem "json", ">= 2.13", "< 3"` before installing. Optional assistant chat with review cards is supported on Rails 7.2 and 8.1. [Installation and database requirements](https://rails-ai-admin.wangyaodi.com/next/getting-started/)
 
-For an app with Rails authentication or Devise already migrated:
+For a local trial, use a development database, a migrated model and an existing staff sign-in. The opt-in `--full-access` preset grants admitted staff access to all rows of the registered model. Replace `Customer` with the model you want to try.
 
 ```sh
+bundle install
 bin/rails generate rails_ai_admin:install --full-access
 bin/rails db:migrate
-bin/rails generate rails_ai_admin:resource --all
+bin/rails generate rails_ai_admin:resource Customer
 bin/rails rails_ai_admin:doctor
 ```
 
-Review the generated files before use. The opt-in full-access preset grants all
-rows and declared capabilities to people admitted by `AdminContext`; add tenant
-scoping for account-based apps. Omit `--full-access` to keep policy access closed.
-The assistant remains off until explicitly enabled.
+Review the generated fields in `app/rails_ai_admin/`, sign in as a staff account admitted by `AdminContext` and open `/admin`. The installer recognizes Rails authentication and Devise. For a tenant-scoped or role-based installation, omit `--full-access` and grant the appropriate rows, actions and fields in `AdminPolicyAdapter`. The default policy denies access until you grant it. [Quickstart](https://rails-ai-admin.wangyaodi.com/next/quickstart/) · [Upgrading from 0.5](https://rails-ai-admin.wangyaodi.com/next/upgrading/)
 
-## Try the local demo
+## Try a reviewed change locally
 
-From a clone of this repository:
+From a clone of this repository, run:
 
 ```sh
 bundle install
 bin/demo
 ```
 
-Open `http://127.0.0.1:3917/login` and choose **Sign in as Admin**. Explore the dashboard and Articles, then ask the offline **Assistant** `set articles 1 title to Hello`. Review and confirm the change, then find it in **Audit log**. No API key is needed. Follow the [demo walkthrough](https://rails-ai-admin.wangyaodi.com/next/demo/) to save a chat chart to Overview, review a recipe as a second operator, track a 125-row import, and try MCP.
+Open `http://127.0.0.1:3917/login` and choose **Sign in as Admin**. In **Assistant → New conversation**, type `set articles 1 title to Hello`. The scripted local provider returns a review card showing the old and new titles. Choose **Confirm and execute**, then open **Audit log** to find the actor, record and outcome. Press Ctrl-C to stop the demo. [Demo walkthrough](https://rails-ai-admin.wangyaodi.com/next/demo/)
 
-[MIT License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+![An article list with search and filters](docs/site/assets/images/screenshots/list.png)
+
+| Edit an article | Review an assistant proposal |
+| --- | --- |
+| ![Typed fields in the article edit form](docs/site/assets/images/screenshots/form.png) | ![An assistant conversation with a change to confirm or dismiss](docs/site/assets/images/screenshots/assistant.png) |
+
+## Workflows in the preview
+
+- **Investigate records.** Filter a list, ask a question from the current page and save the result as a report. Each viewer sees results under their own permissions.
+- **Review changes.** Inspect the proposed targets and inputs before confirming. An operation can require a second reviewer. Background imports and collection operations expose their progress and outcomes.
+- **Connect an assistant.** Enable RubyLLM for in-app chat or expose the permission-checked tools over MCP. The engine rechecks the operator's grants when applying a reviewed change.
+
+[Preview features](https://rails-ai-admin.wangyaodi.com/next/whats-new-in-1-0/) · [Comparison with other Rails admins](https://rails-ai-admin.wangyaodi.com/next/comparison/) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)

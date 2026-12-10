@@ -1,6 +1,6 @@
 # Architecture
 
-Status: foundation implementation; API may change before release.
+The 1.0 preview connects conventional Rails admin screens and an optional assistant to the same host policies and audited operation runner. The host defines what a person can see and change. A model can prepare a proposal, and a person approves its targets and inputs before execution. [Public contract](docs/reference/public-contract.md) · [Release status](ROADMAP.md)
 
 The isolated `RailsAiAdmin::Engine` owns admin routes and execution evidence.
 The host owns authentication, SQL policy scopes, domain models and services.
@@ -24,7 +24,7 @@ remain trusted Ruby; authority stays in the Context/Access/Runner boundary.
 All business writes use the operation runner. Domain records, intents, audit and
 outbox rows share one Active Record connection pool. Default CRUD and explicitly
 registered member Operations use that boundary, typed inputs, current grants,
-human intent evidence and `lock_version`. Intents bind stable model/table/primary-key
+human intent evidence and a record version (`lock_version`, or a supported `updated_at` timestamp). Intents bind stable model/table/primary-key
 identity; remapping those IDs invalidates old intents rather than redirecting them. Custom writes that change the target
 must advance its version. Host Ruby and callbacks are trusted code; declaration
 checks and ordinary AR guards do not create a plugin sandbox.
@@ -43,7 +43,7 @@ outcomes and incompatible queued work remain for reconciliation. Host-scheduled
 pending scans close the after-commit/queue-loss window. Delivery is distinct from
 the already committed business result. See ADR 0006 and the operation contract.
 
-Fixed Selections capture at most 100 distinct canonical IDs and lock versions.
+Fixed Selections store distinct canonical IDs and record versions. Interactive capture defaults to 100 targets. Background collections can use the host's `async_bulk_limit` (default 1,000, maximum 10,000).
 Immutable manifest rows retain owner/tenant/security epoch, stable model/table/key
 identity, digest and expiry; they retain neither a query to expand later nor labels.
 Current scope/show/field and independent selection authority apply on every view.
@@ -66,18 +66,6 @@ queues and expired leases. These entry points must own their transaction.
 Native collection review, explicit queueing and current-authority job views use
 these same boundaries; they do not provide a separate business executor.
 
-Global actions, custom CRUD replacement, 10,000-target materialization, a full
-job/reconciliation center, cross-pool atomicity and external calls in domain transactions remain
-unimplemented/unsupported; they remain requirements in the full plan.
+Cross-pool atomicity and external calls inside domain transactions are unsupported. Hosts use the transactional outbox for external effects. [Durable outbox](docs/site/_advanced/durable-outbox.md)
 
-RubyLLM and rails_tool_views are bounded runtime dependencies. Conventional boot
-must not load the experimental adapter, require AI tables or call a provider.
-An opt-in review Surface (ADR 0020) runs on the host-owned rails_tool_views
-runtime through admin endpoints with an explicit `raa:` Scope and a request-bound
-Context; it confirms the same native intent through the shared Runner inside the
-Surface lock. An on-demand RubyLLM tool (ADR 0023) lets an assistant propose an
-opted-in operation into that Surface under the current admin Context; it has no
-confirm path. Opt-in persisted admin Chat and its turn/continuation inbox
-(ADR 0022) use the same authority; streaming, budgets and wider acceptance
-remain future work.
-See docs/adr and docs/reference/public-contract.md.
+RubyLLM and rails_tool_views are optional host dependencies. Conventional boot requires neither AI tables nor provider credentials. An opted-in review Surface runs on the host-owned rails_tool_views runtime with an explicit `raa:` scope and a request-bound context. Human confirmation runs the reviewed intent through the shared Runner inside the Surface lock. In-app chat and MCP can prepare proposals using the operator’s current grants. Chat supports streamed replies and per-person usage budgets. [Assistant](docs/site/_advanced/admin-assistant.md) · [Architecture decisions](docs/adr)
