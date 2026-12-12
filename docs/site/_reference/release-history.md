@@ -12,7 +12,7 @@ description: Find release notes and installation instructions for each documenta
 {: .fs-6 .fw-300 }
 
 {% if site.docs_unreleased %}
-The [1.0 candidate]({% link _getting_started/whats-new-in-1-0.md %}) includes the 0.6 through 0.9 internal milestones. See [Getting Started]({% link _getting_started/getting-started.md %}) for preview and source installation. The table lists published releases.
+The [1.0 line]({% link _getting_started/whats-new-in-1-0.md %}) includes the 0.6 through 0.9 internal milestones. See [Getting Started]({% link _getting_started/getting-started.md %}) for package and source installation. The table lists published releases.
 {% endif %}
 
 | Version | Notes |

@@ -38,17 +38,9 @@ Unknown authentication systems receive a closed context to implement yourself.
 
 ## Install and Generate
 
-{% if site.docs_unreleased %}
-For the published preview, pin this version in the host Gemfile:
-
 ```ruby
-gem "rails_ai_admin", "1.0.0.pre.3"
+gem "rails_ai_admin", "{{ site.install_version }}"
 ```
-{% else %}
-```ruby
-gem "rails_ai_admin", "{{ site.version }}"
-```
-{% endif %}
 
 From an app with migrated models and sign-in, run:
 

@@ -32,8 +32,14 @@ features:
 
 ## Install Rails AI Admin
 
+Add the following line to your host Gemfile and run `bundle install`.
+
+```ruby
+gem "rails_ai_admin", "{{ site.install_version }}"
+```
+
 {% if site.docs_unreleased %}
-Try the published preview with `gem "rails_ai_admin", "1.0.0.pre.3"` in your host Gemfile. To build the development checkout instead:
+To build the development checkout instead:
 
 ```sh
 bundle install
@@ -42,14 +48,6 @@ bundle exec rake build
 ```
 
 The package is `pkg/rails_ai_admin-{{ site.version }}.gem`.
-{% else %}
-Add the Public Preview to the host app's Gemfile:
-
-```ruby
-gem "rails_ai_admin", "{{ site.version }}"
-```
-
-Run `bundle install` in your host app.
 {% endif %}
 
 The [ten-minute quickstart]({% link _getting_started/quickstart.md %}) takes an app with

@@ -199,3 +199,4 @@ jobs:
           bundle config set --local path ../../vendor/docs-bundle
           bundle install
       - run: docs/site/bin/build.sh
+      - run: ruby docs/site/bin/check_install_guides.rb

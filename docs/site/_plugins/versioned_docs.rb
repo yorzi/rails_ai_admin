@@ -25,6 +25,16 @@ Jekyll::Hooks.register :site, :post_read, priority: :high do |site|
     site.config['version'] = release unless release.empty? || site.config['docs_unreleased']
   end
 
+  # Tagged guides always install their own release. On /next/ prefer the
+  # newest published package, never the development version of the checkout.
+  install = site.config.fetch('version')
+  if site.config['docs_unreleased']
+    published = [versions['release'], site.config['preview_version']].compact.reject(&:empty?)
+    install = published.max_by { |version| Gem::Version.new(version) } || install
+  end
+  site.config['install_version'] = install
+  site.config['awaiting_1_0'] = Gem::Version.new(install) < Gem::Version.new('1.0.0')
+
   origin = site.config['url'].to_s.delete_suffix('/')
   base = site.config['baseurl'].to_s.delete_suffix('/')
   root = "#{origin}#{versions.fetch('base', base).to_s.delete_suffix('/')}"

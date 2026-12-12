@@ -112,4 +112,6 @@ code_language: ruby
 # `released: true` and the new version in the commit you tag for a release.
 released: false
 version: "1.0.0.pre.4.dev"
+# Latest published preview offered on /next/ until a newer stable tag exists.
+preview_version: "1.0.0.pre.3"
 examples: {}

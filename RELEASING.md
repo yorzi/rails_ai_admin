@@ -52,7 +52,7 @@ Nested child forms that save with the parent and polymorphic references remain P
 
 1. Synchronize the final version in `lib/rails_ai_admin/version.rb`, `Gemfile.lock`,
    both `spec_hosts/*/Gemfile` pins and `docs/site/_config.yml`. Set `released: true`,
-   date the versioned changelog section and update release history and upgrade notes. Update the published-version pointers in README, SECURITY, roadmap, demo and support material. Check both the stable site install command and the next-site source instructions.
+   date the versioned changelog section and update release history and upgrade notes. Update the published-version pointers in README, SECURITY, roadmap, demo and support material. Set `preview_version` to the latest published preview when reopening after a prerelease. On /next/ the newer of that preview and the stable tag wins. Verify both install paths with `ruby docs/site/bin/check_install_guides.rb`.
 2. Open `allowed_push_host` to `https://rubygems.org` only in the approved release
    commit. Build and run `release:check`, then push for CI. Merge only after the
    exact commit passes. No publishing is performed by the ordinary CI workflow.

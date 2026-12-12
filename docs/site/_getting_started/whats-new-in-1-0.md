@@ -7,7 +7,7 @@ description: See how an operator can investigate a record, save a live report an
 
 # {{ page.title }}
 
-The planned 1.0.0 release combines the internal 0.6 through 0.9 milestones in a direct upgrade from 0.5.0. For host trials, pin `gem "rails_ai_admin", "1.0.0.pre.3"`. The default RubyGems release is 0.5.0.
+The 1.0 line combines the internal 0.6 through 0.9 milestones in a direct upgrade from 0.5.0. Use `gem "rails_ai_admin", "{{ site.install_version }}"` in your host Gemfile. See [Getting Started]({% link _getting_started/getting-started.md %}) for installation requirements.
 
 After reading this guide, you will know:
 
@@ -33,4 +33,4 @@ The conventional engine runs on Rails 7.0, 7.1 and 7.2 at the supported patch le
 
 ## Try it or upgrade
 
-Use the [offline demo]({% link _getting_started/demo.md %}) to try both operator roles without a provider key. Existing hosts should follow the [0.5.0 upgrade steps]({% link _reference/upgrading.md %}), including eight core migrations, the additional token migration for MCP hosts, copied template review and worker setup. See [development status]({% link _reference/development-status.md %}) for the evidence still needed before 1.0.
+Use the [offline demo]({% link _getting_started/demo.md %}) to try both operator roles without a provider key. Existing hosts should follow the [0.5.0 upgrade steps]({% link _reference/upgrading.md %}), including eight core migrations, the additional token migration for MCP hosts, copied template review and worker setup. See [development status]({% link _reference/development-status.md %}) for tested workflows and limits.
