@@ -63,14 +63,9 @@ Nested child forms that save with the parent and polymorphic references remain P
    SHA and package SHA-256. Its default `publish: false` verifies the package only.
    Enable publishing only with owner approval; the workflow uses RubyGems Trusted
    Publishing and the protected `release` environment.
-5. Create the GitHub release with notes and the digest. Publishing the GitHub
-   release triggers **Publish documentation**.
-6. Reopen development with the next `.dev` version, `released: false`, an
-   `Unreleased` changelog and the blocked push host.
-7. Dispatch **Publish documentation** from `main` to refresh `/next/` after
-   reopening development. This also publishes the tagged stable guides when
-   the Pages environment allows only `main`. Verify the live install command,
-   `/next/` and both API references.
+5. Create the GitHub release with notes and the digest. Mark previews and release candidates as prereleases. Publishing a release leaves Pages unchanged.
+6. Reopen development with the next `.dev` version, `released: false`, an `Unreleased` changelog and the blocked push host. Wait for the new main commit to pass CI.
+7. Run `gh workflow run docs.yml --ref main` from the repository. The **Publish documentation** workflow accepts manual dispatch from `main` only. Keep the Pages environment restricted to that branch. Check the build and deployment for the intended commit with `gh run list --workflow docs.yml --branch main` and `gh run view RUN_ID`. Verify the root install command against the latest stable tag, the package and source instructions under `/next/`, both API references and the previous major archive when present. Prerelease tags must leave the stable site on the last three-part version.
 
 Never publish from a dirty checkout, an unreviewed tag or a package whose digest
 differs from the reviewed build. A green check is evidence, not owner approval.
