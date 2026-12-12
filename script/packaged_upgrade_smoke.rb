@@ -60,7 +60,14 @@ Dir.mktmpdir("raa-upgrade-") do |app|
     rails.call("db:migrate")
   end
 
+  snapshot_command = []
   if postgres
+    # CI keeps before.dump in the disposable service container so both tools
+    # match the server even when the runner ships a different client version.
+    if (container = ENV["RAA_UPGRADE_POSTGRES_CONTAINER"])
+      snapshot_command = [ "docker", "exec", "--user", "postgres", "--workdir", "/tmp",
+        "-e", "PGHOST", "-e", "PGPORT", "-e", "PGUSER", "-e", "PGDATABASE", "-e", "PGPASSWORD", container ]
+    end
     databases = %w[RAA_UPGRADE_DATABASE_URL RAA_RESTORE_DATABASE_URL].map { |name| DisposableDatabase.validate!(ENV.fetch(name)) }
     # Use libpq environment variables for the database tools so credentials never appear in argv.
     connections = databases.map do |url|
@@ -90,7 +97,7 @@ Dir.mktmpdir("raa-upgrade-") do |app|
   rails.call("rails_ai_admin:doctor")
   probe.call("queue", "0.5.0")
   if postgres
-    run.call("pg_dump", "-Fc", "-f", "before.dump")
+    run.call(*snapshot_command, "pg_dump", "-Fc", "-f", "before.dump")
   else
     run.call("sqlite3", "storage/host.sqlite3", ".backup before.sqlite3")
   end
@@ -108,7 +115,7 @@ Dir.mktmpdir("raa-upgrade-") do |app|
   if postgres
     env["RAA_HOST_B_DATABASE_URL"] = databases.last
     env.merge!(connections.last)
-    run.call("pg_restore", "--exit-on-error", "-d", env.fetch("PGDATABASE"), "before.dump")
+    run.call(*snapshot_command, "pg_restore", "--exit-on-error", "-d", env.fetch("PGDATABASE"), "before.dump")
   else
     run.call("sqlite3", "storage/host.sqlite3", ".restore before.sqlite3")
   end

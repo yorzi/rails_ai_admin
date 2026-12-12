@@ -52,11 +52,7 @@ jobs:
           export RAA_PREVIOUS_GEM="$RUNNER_TEMP/rails_ai_admin-0.5.0.gem"
           curl -fsSL --retry 3 https://rubygems.org/downloads/rails_ai_admin-0.5.0.gem -o "$RAA_PREVIOUS_GEM"
           if [[ "${{ matrix.database }}" == postgres ]]; then
-            if [[ ! -x /usr/lib/postgresql/17/bin/pg_dump ]]; then
-              sudo apt-get update -qq
-              sudo apt-get install -y postgresql-client-17
-            fi
-            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+            export RAA_UPGRADE_POSTGRES_CONTAINER="${{ job.services.postgres.id }}"
             createdb -h 127.0.0.1 -U postgres raa_upgrade_test
             createdb -h 127.0.0.1 -U postgres raa_restore_test
             export RAA_UPGRADE_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/raa_upgrade_test
