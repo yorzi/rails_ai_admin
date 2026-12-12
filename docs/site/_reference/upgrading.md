@@ -11,6 +11,43 @@ description: Apply development-line migrations, update host template overrides a
 {{ page.description }}
 {: .fs-6 .fw-300 }
 
+## Upgrade from 0.5.0 to the 1.0.0 development line
+
+Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
+
+### Before changing the Gemfile
+
+Rehearse these checks on a copy of the host. Check the registered resource keys, including keys inferred from model names. The inbox reserves `tasks`. A resource using `key :tasks` prevents the new engine from booting. While still on 0.5.0, finish or cancel pending work and switch to a distinct key such as `key :project_tasks`. Keep the Task model and table. Update policy, association and integration references, links and any saved configuration. Recreate saved views and selections under the new key. If the host has reports or recipes that refer to `tasks`, update those references too. Historical receipts and audit events keep their original key.
+
+Review writable `references` backed by a direct `has_many` with `dependent: :destroy`, `:destroy_async` or `:delete_all`. Replace that editor with the child's `belongs_to` field before upgrading. Add `membership_policy: :explicit` to require separate attach and detach grants on sensitive relationships. Other reference fields preserve their earlier grants. [Association guide]({% link _core_features/associations.md %}#grant-attaching-and-detaching-separately).
+
+### Install and migrate
+
+1. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
+2. Pin `gem "rails_ai_admin", "1.0.0.pre.3"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
+3. Run the commands below. The installer copies eight core migrations since 0.5.0. MCP hosts must also copy the assistant migration with `bin/rails generate rails_ai_admin:assistant --skip` before running `db:migrate`. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
+
+```sh
+bin/rails generate rails_ai_admin:install --skip
+bin/rails db:migrate
+bin/rails rails_ai_admin:doctor
+```
+
+4. Review the [six changed template contracts](#template-changes-since-050) below. Compare every override with the installed catalog, including source changes where the revision stayed the same. Use the [template review procedure]({% link _advanced/template-overrides.md %}). Smoke-test the original record list, a record edit and its history.
+5. Enable only the workflows your operators use. Larger imports need `resolve_job` and an Active Job worker. To offer background CSV exports, configure the [private delivery callback]({% link _core_features/csv-export.md %}#deliver-a-csv-in-the-background). Reports need `share_reports?` to share across a tenant. Recipe owners and principals need assistant access and `run_recipe?`. Reviewers need the operation and approval grants. Test with an operator and a second reviewer, including a denied action. Schedule the applicable `rails_ai_admin:imports:scan`, `rails_ai_admin:recipes:scan` and `rails_ai_admin:collections:scan` tasks and retain the prune schedule. [Recipes]({% link _advanced/recipes.md %}).
+6. If verification fails during the maintenance window, stop the new workers and restore the matching database snapshot, application revision and lockfile together. Verify a known record and receipt before reopening writes. After writes resume, account for records, jobs and external effects created after the snapshot before restoring it.
+
+### Template changes since 0.5.0
+
+| Override | 0.5.0 | 1.0 | Check in the host |
+| --- | ---: | ---: | --- |
+| `resource_index` | 9 | 11 | Open the quality checks and save a filtered list as a report when authorized. |
+| `dashboard` | 4 | 5 | Check that pinned reports use the viewer's current scope. |
+| `resource_import` | 1 | 4 | Use `@review.limit` and require confirmation when `@resource.import_review_required?` is true. |
+| `layout` | 5 | 7 | Check the assistant drawer and the Tasks inbox link for authorized users. |
+| `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
+| `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
+
 ## Upgrade from 1.0.0.pre.2 to 1.0.0.pre.3
 
 Pin `gem "rails_ai_admin", "1.0.0.pre.3"` and run `bundle update rails_ai_admin --conservative`. The conventional admin has no new migrations. Hosts using MCP must apply the [token access-mode migration](#upgrade-mcp-connections-after-100pre2) before deploying the new code.
@@ -24,26 +61,6 @@ Update resource references in host policies, associations, recipes, links and in
 Pin `gem "rails_ai_admin", "1.0.0.pre.2"` in the host Gemfile and run `bundle update rails_ai_admin --conservative`. This upgrade adds no database migrations.
 
 Update any `resource_import` upload form override to revision 4. When `@resource.import_review_required?` is true, offer **Check file** and, when draft storage is available, **Review CSV import**. The server routes a direct import submission for these resources to review. [CSV import guide]({% link _core_features/csv-export.md %}#require-confirmation-for-a-resource).
-
-## Upgrade from 0.5.0 to the 1.0.0 development line
-
-Rails 7 hosts installing the engine for the first time should start with the [Rails 7 installation requirements]({% link _getting_started/getting-started.md %}). Existing hosts can keep migrations they have already applied.
-
-1. Rehearse on a copy of your 0.5.0 host. Keep the previous application revision, lockfile, database snapshot and the keys needed to read encrypted rows. For a deployment, drain work and pause writes and recurring scans before taking the restore point.
-2. Pin `gem "rails_ai_admin", "1.0.0.pre.3"` in the host Gemfile and run `bundle update rails_ai_admin`. Check the resolved gem and Rack versions in `Gemfile.lock` before running migrations. For an existing Rack lock, use a patched release on the host’s supported line (2.2.26+, 3.1.24+ or 3.2.9+ within the respective minor). Run `bundle update rack --patch --conservative` if needed and audit the host bundle.
-3. Run the commands below. The installer copies eight core migrations since 0.5.0. MCP hosts must also copy the assistant migration with `bin/rails generate rails_ai_admin:assistant --skip` before running `db:migrate`. They cover approval and undo, larger fixed selections, Tasks, import drafts, saved queries, recipes and import rows. Repeating the installer preserves existing host files. The gem adds `fugit` for five-field cron schedules.
-
-```sh
-bin/rails generate rails_ai_admin:install --skip
-bin/rails db:migrate
-bin/rails rails_ai_admin:doctor
-```
-
-4. Compare copied templates with the installed catalog. Review the resource index (contract 11), dashboard (5), import (4) and layout (7). The upload form uses `@review.limit`. Review source changes even when the contract number matches. Smoke-test the host's original record list, a record edit and its history. [Template review procedure]({% link _advanced/template-overrides.md %}).
-5. Enable only the workflows your operators use. Larger imports need `resolve_job` and an Active Job worker. To offer background CSV exports, configure the [private delivery callback]({% link _core_features/csv-export.md %}#deliver-a-csv-in-the-background). Reports need `share_reports?` to share across a tenant. Recipe owners and principals need assistant access and `run_recipe?`. Reviewers need the operation and approval grants. Test with an operator and a second reviewer, including a denied action. Schedule the applicable `rails_ai_admin:imports:scan`, `rails_ai_admin:recipes:scan` and `rails_ai_admin:collections:scan` tasks and retain the prune schedule. [Recipes]({% link _advanced/recipes.md %}).
-6. If verification fails during the maintenance window, stop the new workers and restore the matching database snapshot, application revision and lockfile together. Verify a known record and receipt before reopening writes. After writes resume, account for records, jobs and external effects created after the snapshot before restoring it.
-
-Review writable `references` backed by a direct `has_many` with `dependent: :destroy`, `:destroy_async` or `:delete_all`. Replace that editor with the child's `belongs_to` field before upgrading. Add `membership_policy: :explicit` to require separate attach and detach grants on sensitive relationships. Other reference fields preserve their earlier grants. [Association guide]({% link _core_features/associations.md %}#grant-attaching-and-detaching-separately).
 
 ## Upgrade MCP connections after 1.0.0.pre.2
 
