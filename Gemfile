@@ -6,7 +6,7 @@ gem "minitest", ">= 5.27", "< 7"
 # Minitest 6 extracted minitest/mock (stub/Mock) into its own gem.
 gem "minitest-mock", "~> 5.27"
 gem "sqlite3", "~> 2.0"
-gem "pg", "~> 1.6"
+gem "pg", "~> 1.7"
 gem "propshaft", "~> 1.3"
 gem "sprockets-rails", "~> 3.5"
 gem "pundit", "~> 2.5"
