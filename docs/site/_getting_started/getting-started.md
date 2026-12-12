@@ -21,6 +21,10 @@ After reading this guide, you will know:
 
 ## Install the Gem
 
+{% if site.awaiting_1_0 %}
+This is an opt-in prerelease. RubyGems selects 0.5.0 by default. Existing hosts should start with the [upgrade guide]({% link _reference/upgrading.md %}).
+{% endif %}
+
 Add this version to your host Gemfile. For Rails 7, also add the JSON pin below before running `bundle install`.
 
 ```ruby

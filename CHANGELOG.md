@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.0.rc1 (2026-12-12)
+
+This first release candidate has the same runtime behavior, migration set and template revisions as `1.0.0.pre.3`. To upgrade from that preview, pin `gem "rails_ai_admin", "1.0.0.rc1"`, run `bundle update rails_ai_admin --conservative` and check the host with `bin/rails rails_ai_admin:doctor`. No new database migrations are required from pre.3.
+
+- The [direct upgrade guide](https://rails-ai-admin.wangyaodi.com/next/upgrading/) covers the reserved `tasks` key, writable associations, all six changed template contracts since 0.5.0 and the additional migration for MCP hosts.
+- SQLite and PostgreSQL CI now resume a queued collection after upgrading from 0.5.0 and after restoring the original snapshot.
+- The assistant suite compares full tool definitions on replay. We refreshed 43 of 50 OpenRouter recordings using synthetic data. [Results and limits](https://github.com/yorzi/rails_ai_admin/blob/v1.0.0.rc1/COMPATIBILITY.md)
+- The [installation guide](https://rails-ai-admin.wangyaodi.com/next/getting-started/) distinguishes the published package from the development checkout. RubyGems still selects 0.5.0 by default.
 
 ## 1.0.0.pre.3 (2026-12-10)
 

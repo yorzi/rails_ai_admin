@@ -1,6 +1,6 @@
 # Architecture
 
-The 1.0 preview connects conventional Rails admin screens and an optional assistant to the same host policies and audited operation runner. The host defines what a person can see and change. A model can prepare a proposal, and a person approves its targets and inputs before execution. [Public contract](docs/reference/public-contract.md) · [Release status](ROADMAP.md)
+Rails AI Admin connects conventional Rails admin screens and an optional assistant to the same host policies and audited operation runner. The host defines what a person can see and change. A model can prepare a proposal, and a person approves its targets and inputs before execution. [Public contract](docs/reference/public-contract.md) · [Release status](ROADMAP.md)
 
 The isolated `RailsAiAdmin::Engine` owns admin routes and execution evidence.
 The host owns authentication, SQL policy scopes, domain models and services.

@@ -1,6 +1,6 @@
 # Releasing
 
-The non-prerelease channel is [0.5.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0). The current opt-in preview is `1.0.0.pre.3`. Use a signed prerelease tag and mark the GitHub release as a prerelease. The stable documentation stays on the last three-part release tag. The remaining acceptance checks apply to the final 1.0.0. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [outstanding acceptance checks](docs/site/_reference/development-status.md#what-still-blocks-100). Development packages use a blocked push host.
+The non-prerelease channel is [0.5.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/0.5.0). The current opt-in release candidate is `1.0.0.rc1`. Use a signed prerelease tag and mark the GitHub release as a prerelease. The stable documentation stays on the last three-part release tag. The remaining acceptance checks apply to the final 1.0.0. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [outstanding acceptance checks](docs/site/_reference/development-status.md#what-still-blocks-100). Development packages use a blocked push host.
 
 ## Candidate checks
 

@@ -1,6 +1,6 @@
 # Support
 
-The 1.0 candidate supports Ruby 3.3+ with Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within the corresponding minor series. Earlier Rails majors are unsupported. The default RubyGems release, 0.5.0, targets Rails 8.1. See the [compatibility matrix](COMPATIBILITY.md) for database adapters and optional AI coverage. Rails 7 installations are outside the upstream Rails security maintenance window. [Rails maintenance policy](https://rubyonrails.org/maintenance)
+The [1.0.0.rc1 release candidate](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc1) supports Ruby 3.3+ with Rails 7.0.10+, 7.1.6+, 7.2.4+ or 8.1.4.1+ within the corresponding minor series. Earlier Rails majors are unsupported. The default RubyGems release, 0.5.0, targets Rails 8.1. See the [compatibility matrix](COMPATIBILITY.md) for database adapters and optional AI coverage. Rails 7 installations are outside the upstream Rails security maintenance window. [Rails maintenance policy](https://rubyonrails.org/maintenance)
 
 
 For development questions, include the exact Ruby, Rails, database and gem

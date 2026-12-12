@@ -1,8 +1,6 @@
 # Security policy
 
-0.5.0 is the default RubyGems release. The 1.0.0.pre.3 prerelease is available for host trials. Review the limitations in CHANGELOG.md and deploy
-behind your host application's authentication and network controls. Verify
-tenant scopes and action and field grants before granting access.
+0.5.0 is the default RubyGems release. The 1.0.0.rc1 release candidate is available for host trials. Review the limitations in CHANGELOG.md and deploy behind your host application's authentication and network controls. Verify tenant scopes and action and field grants before granting access.
 
 Report suspected vulnerabilities privately to wangyaodi@gmail.com. Include the
 affected version, minimal synthetic reproduction, impact and suggested fix.

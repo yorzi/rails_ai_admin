@@ -32,6 +32,10 @@ features:
 
 ## Install Rails AI Admin
 
+{% if site.install_version == "1.0.0.rc1" %}
+Try the first 1.0 release candidate. [Read the release notes]({% link _getting_started/whats-new-in-1-0.md %}) or [upgrade an existing host]({% link _reference/upgrading.md %}). The default RubyGems release remains 0.5.0.
+{% endif %}
+
 Add the following line to your host Gemfile and run `bundle install`.
 
 ```ruby

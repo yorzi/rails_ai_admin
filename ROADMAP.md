@@ -1,6 +1,6 @@
 # Roadmap
 
-The next stable target is **1.0.0**. Host teams can try the published **1.0.0.pre.3** preview or upgrade directly from 0.5.0. The intervening 0.6–0.9 milestones are included in that upgrade. [Preview installation](README.md) · [Upgrade guide](docs/site/_reference/upgrading.md) · [Release history](CHANGELOG.md)
+The next stable target is **1.0.0**. Host teams can try the first release candidate, **1.0.0.rc1**, or upgrade directly from 0.5.0. The intervening 0.6–0.9 milestones are included in that upgrade. [RC installation](README.md) · [Upgrade guide](docs/site/_reference/upgrading.md) · [Release history](CHANGELOG.md)
 
 ## Preparing the first stable release
 

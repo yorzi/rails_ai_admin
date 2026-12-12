@@ -48,6 +48,19 @@ bin/rails rails_ai_admin:doctor
 | `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
 | `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
 
+## Upgrade from 1.0.0.pre.3 to 1.0.0.rc1
+
+Pin `gem "rails_ai_admin", "1.0.0.rc1"` in the host Gemfile, then run the following commands.
+
+```sh
+bundle update rails_ai_admin --conservative
+bin/rails rails_ai_admin:doctor
+```
+
+Check that the lockfile resolves to 1.0.0.rc1. Hosts already on pre.3 keep their existing migrations, template overrides and MCP token access modes. No additional generator or migration is required for this step. Test an operator's list, an edit and its audit entry under the host's own permissions.
+
+If you skipped pre.3, first review the reserved `tasks` key below and the [MCP migration](#upgrade-mcp-connections-after-100pre2). Hosts on 0.5.0 can follow the direct upgrade at the top of this page.
+
 ## Upgrade from 1.0.0.pre.2 to 1.0.0.pre.3
 
 Pin `gem "rails_ai_admin", "1.0.0.pre.3"` and run `bundle update rails_ai_admin --conservative`. The conventional admin has no new migrations. Hosts using MCP must apply the [token access-mode migration](#upgrade-mcp-connections-after-100pre2) before deploying the new code.

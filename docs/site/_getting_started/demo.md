@@ -18,7 +18,7 @@ After reading this guide, you will know:
 
 ## Start the Demo
 
-From a checkout:
+The demo runs the code in your checkout. To reproduce the published package, use [v{{ site.install_version }}](https://github.com/yorzi/rails_ai_admin/tree/v{{ site.install_version }}).
 
 ```sh
 bundle install
