@@ -1,5 +1,19 @@
 # Compatibility
 
+## 2026-12-12 — OpenRouter tool definitions
+
+On Ruby 4.0.10, Rails 8.1.4.1 and RubyLLM 2.2.3, we refreshed the 43 OpenRouter recordings with outdated tool definitions. They cover 29 evaluation questions and 14 integration cases. The seven current recordings were kept. All 50 replayed offline against the complete tool definitions with prompt version 4. The 186 new requests cost US$0.04061668 according to the streamed usage reports. The recording run capped output at 2,048 tokens per request.
+
+| Model through OpenRouter | New requests | Reported cost (USD) |
+| --- | ---: | ---: |
+| `openai/gpt-6-luna` | 158 | 0.01111966 |
+| `anthropic/claude-haiku-5.5` | 16 | 0.00329472 |
+| `google/gemini-3.8-flash` | 12 | 0.02620230 |
+
+The original grader accepted 28 of the 29 fresh answers. For `record-history`, the tool returned an empty history for Alice Adams and the model replied “No audited admin changes are recorded for Alice Adams.” The grader now accepts that wording and also checks the record ID and empty change list. Offline regrading of the same answer brought the recorded set to 33 of 33, including four earlier answers. [Recording manifest](test/cassettes/openrouter/manifest.json)
+
+Offline checks with mocked endpoints verified that the live evaluation harness reaches the native OpenAI, Anthropic and Gemini request paths from a fresh model registry. Native model performance and repeated live evaluations remain unverified.
+
 ## 2026-12-10 — 1.0.0.pre.3 host trial
 
 The [signed preview](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.pre.3) at `cc4ba71` has SHA-256 `caf4d1bf68de3fc3bb3af68fb7d78dcd29476ec8b030043cdebe5f54c93e45d1`. The local tagged build, Linux verification build and RubyGems download matched. The downloaded gem installed in a temporary directory and rejected a resource registered as `tasks`. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48448778465) · [Dependency audit](https://github.com/yorzi/rails_ai_admin/actions/runs/48448778414) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/48449509308) · [RubyGems publication](https://github.com/yorzi/rails_ai_admin/actions/runs/48449583464)

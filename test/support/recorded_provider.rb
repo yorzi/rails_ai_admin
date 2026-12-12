@@ -5,19 +5,18 @@ require "support/assistant_eval"
 
 # Real OpenRouter conversations, recorded once and replayed offline.
 #
-# The tests in test/contract/openrouter_recorded_test.rb and the recorded
+# The tests in test/integration/openrouter_recorded_test.rb and the recorded
 # evaluation in test/contract/assistant_eval_recorded_test.rb run the real
 # admin tools, grants, persistence and RubyLLM's OpenRouter provider against
 # HTTP interactions stored in test/cassettes/openrouter. Replay needs no key
-# and no network; every replayed request must have the recorded shape (model,
-# streaming, tool names, message roles and the person's own text), so a
-# changed tool list or question fails instead of replaying a stale answer.
+# and no network. Request matching checks the complete tool definitions.
+# Run script/check_recorded_tools.rb to check all recordings offline.
 #
 # Record again after changing the prompt, the tools or a question (this calls
-# real models and costs a few cents; the key comes only from the environment):
+# real models and requires an approved budget and a key in the environment):
 #
 #   set -a; . ./.env.openrouter; set +a      # OPENROUTER_API_KEY=...
-#   RAA_RECORD=1 bundle exec ruby -Itest test/contract/openrouter_recorded_test.rb
+#   RAA_RECORD=1 bundle exec ruby -Itest test/integration/openrouter_recorded_test.rb
 #   RAA_RECORD=1 bundle exec ruby -Itest test/contract/assistant_eval_recorded_test.rb
 #
 # Recording rewrites the cassettes it uses and test/cassettes/openrouter/manifest.json.
@@ -46,11 +45,17 @@ module RecordedProvider
     messages = Array(body["messages"])
     text = ->(content) { content.is_a?(Array) ? content.filter_map { |part| part["text"] if part.is_a?(Hash) }.join : content.to_s }
     { "model" => body["model"], "stream" => body["stream"] == true,
-      "tools" => Array(body["tools"]).map { |tool| tool.dig("function", "name") }.sort,
+      "tools" => Array(body["tools"]).sort_by { |tool| tool.dig("function", "name") },
       "roles" => messages.map { |message| message["role"] },
       "user" => messages.select { |message| message["role"] == "user" }.map { |message| text.call(message["content"]) } }
+  end
+
+  def self.replayed = @replayed ||= Set.new
+
+  def self.matches?(request, recording)
+    shape(request) == shape(recording)
   rescue JSON::ParserError
-    { "body" => request.body.to_s }
+    false
   end
 
   VCR.configure do |config|
@@ -60,9 +65,9 @@ module RecordedProvider
     # and so does a simulated outage of one model (RecordedProvider.outage).
     config.ignore_request { |request| URI(request.uri).host != HOST || RecordedProvider.outage?(request) }
     config.allow_http_connections_when_no_cassette = false
-    config.register_request_matcher(:llm_shape) { |recorded, replayed| shape(recorded) == shape(replayed) }
+    config.register_request_matcher(:llm_shape) { |request, recording| matches?(request, recording) }
     config.default_cassette_options = { record: RECORD ? :all : :none, match_requests_on: %i[method uri llm_shape],
-      allow_playback_repeats: false, decode_compressed_response: true }
+      allow_playback_repeats: false, allow_unused_http_interactions: false, decode_compressed_response: true }
     config.filter_sensitive_data("<OPENROUTER_API_KEY>") { ENV["OPENROUTER_API_KEY"] } if ENV["OPENROUTER_API_KEY"].present?
     # Only the content type is kept: no Authorization, cookies or request ids.
     config.before_record do |interaction|
@@ -164,5 +169,6 @@ module RecordedProviderHelpers
     # recording starts from an empty cassette.
     FileUtils.rm_f(File.join(RecordedProvider::CASSETTES, "#{path}.yml")) if RecordedProvider::RECORD
     VCR.use_cassette(path, &block)
+    RecordedProvider.replayed << path unless RecordedProvider::RECORD
   end
 end

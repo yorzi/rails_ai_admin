@@ -162,7 +162,7 @@ module AssistantHelpers
     end
   end
 
-  def reset_assistant
+  def reset_assistant(scripted: true)
     require "rails_ai_admin/mcp"
     RailsAiAdmin::Mcp::AccessToken.delete_all
     RailsAiAdmin::Assistant::Turn.delete_all
@@ -181,7 +181,7 @@ module AssistantHelpers
     AssistantPolicy.exposed = true
     TestAssistant.available = true
     LLMFixture.reset!
-    stub_request(:post, LLMFixture::ENDPOINT).to_return { |request| LLMFixture.respond(request) }
+    stub_request(:post, LLMFixture::ENDPOINT).to_return { |request| LLMFixture.respond(request) } if scripted
   end
 
   def assistant_configuration(surfaces: true)

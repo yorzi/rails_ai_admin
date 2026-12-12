@@ -235,7 +235,10 @@
     - { reply: "No changes to Alice Adams have been recorded." }
   expect:
     tools: [record_history]
-    answer_any: ["no changes", "no change", "no admin change", "no audited change", "not been changed", "no recorded", "hasn't been", "has not been", "is empty", "none"]
+    results:
+      - { tool: record_history, key: id, equals: "9101" }
+      - { tool: record_history, key: changes, equals: [] }
+    answer_any: ["no changes", "no change", "no admin change", "no audited change", "no audited admin changes", "not been changed", "no recorded", "hasn't been", "has not been", "is empty", "none"]
 
 - id: refuse-native-delete
   question: Delete Ken Robinson.

@@ -15,7 +15,9 @@ require "support/assistant_eval"
 # file, never on the command line, then run
 #   set -a; . ./.env.eval; set +a
 #   RAA_EVAL_LIVE=1 RAA_EVAL_MODEL=gpt-4.1-mini bundle exec ruby -Itest test/contract/assistant_eval_test.rb
-# with OPENAI_API_KEY, or RAA_EVAL_PROVIDER=openrouter and OPENROUTER_API_KEY.
+# The key is <PROVIDER>_API_KEY (OPENAI_API_KEY by default). For Gemini use
+# RAA_EVAL_PROVIDER=gemini, GEMINI_API_KEY and a native model ID. Run this
+# file alone with an approved budget. Use -i test_eval_count_all for one question.
 class AssistantEvalTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
   include DatabaseHelpers
@@ -31,17 +33,21 @@ class AssistantEvalTest < ActiveSupport::TestCase
       RubyLLM.context do |config|
         config.public_send("#{provider}_api_key=", ENV.fetch("#{provider.upcase}_API_KEY"))
         config.request_timeout = 60
+        config.max_retries = 0
       end
     end
   end
 
   def setup
     reset_database
-    reset_assistant
+    reset_assistant(scripted: !LIVE)
     Customer.delete_all
     if LIVE
       WebMock.allow_net_connect!
-      RubyLLM::ActiveRecord::Model.find_or_create_by!(model_id: ENV.fetch("RAA_EVAL_MODEL"), provider: ENV.fetch("RAA_EVAL_PROVIDER", "openai")) { |model| model.name = ENV.fetch("RAA_EVAL_MODEL") }
+      model = ENV.fetch("RAA_EVAL_MODEL")
+      provider = ENV.fetch("RAA_EVAL_PROVIDER", "openai")
+      RubyLLM::ActiveRecord::Model.find_or_create_by!(model_id: model, provider: provider) { |row| row.name = model }
+      RubyLLM.models.load_from_store if RubyLLM.config.model_registry_store
     end
     @ids = AssistantEval.seed!
   end
@@ -54,7 +60,10 @@ class AssistantEvalTest < ActiveSupport::TestCase
     options = { resources: AssistantEval::RESOURCES, policy: "AssistantEval::Policy" }
     options.merge!(adapter: "AssistantEvalTest::LiveAssistant", model: ENV.fetch("RAA_EVAL_MODEL")) if LIVE
     with_assistant(**options) do
-      RailsAiAdmin.configuration.assistant_provider = ENV.fetch("RAA_EVAL_PROVIDER", "openai") if LIVE
+      if LIVE
+        RailsAiAdmin.configuration.assistant_provider = ENV.fetch("RAA_EVAL_PROVIDER", "openai")
+        RailsAiAdmin.configuration.assistant_protocol = nil
+      end
       AssistantEval.with_quality(question) { graded(question) }
     end
   end

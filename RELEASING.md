@@ -42,13 +42,11 @@ Also rehearse the documented upgrade on an independent host with representative 
 
 Check both the development and documentation lockfiles against a current Ruby advisory database, and run `npm audit --prefix frontend --audit-level=high`. Build the versioned guides and API references, including links from the candidate release notes to installation, upgrade and workflow guides.
 
-Before approval, review generated resource exposure, tenant policies and the
-upgrade guide. A human screen-reader pass, three representative migration trials, an independent installation, native OpenAI and Anthropic API checks and repeated live runs remain open. The recorded OpenRouter replays in
-`test/cassettes/openrouter` are evidence that the engine handles those model
-replies, not of how a model answers today; if the assistant's instructions or
-tools changed since the manifest's recording date, record them again first
-(`test/support/recorded_provider.rb`). Nested child forms that save with the
-parent and polymorphic references remain P1 candidates. The 1.0 development line includes explicit association grants, reviewed background collections and opt-in undo.
+Before approval, review generated resource exposure, tenant policies and the upgrade guide. A human screen-reader pass, three representative migration trials, an independent installation, native OpenAI and Anthropic API checks and repeated live runs remain open.
+
+Run `bundle exec ruby script/check_recorded_tools.rb` offline before treating the recorded suite as evidence for the current tool definitions. It checks every cassette and reports missing replays. Refresh affected recordings only with budget approval (see `test/support/recorded_provider.rb`). Replay cannot establish current native provider performance.
+
+Nested child forms that save with the parent and polymorphic references remain P1 candidates. The 1.0 development line includes explicit association grants, reviewed background collections and opt-in undo.
 
 ## After owner approval
 

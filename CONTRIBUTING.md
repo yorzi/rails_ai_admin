@@ -8,15 +8,9 @@ Use synthetic data. Never include credentials, production records, provider
 transcripts of real data or private files. Report vulnerabilities privately under
 SECURITY.md.
 
-The only provider recordings in the repository are the OpenRouter cassettes in
-`test/cassettes/openrouter`: synthetic test data, recorded through
-`test/support/recorded_provider.rb`, which keeps only the Content-Type header and
-filters the key. The suite replays them offline. Record them again only when you
-change the assistant's instructions, tools or an evaluation question (the suite
-says so), with `OPENROUTER_API_KEY` loaded from an env file, never typed on the
-command line; recording costs a few cents. After changing only the grader, use
-`RAA_REGRADE=1` instead, which calls no provider. Check the diff for anything but
-synthetic data before committing.
+The OpenRouter cassettes in `test/cassettes/openrouter` use synthetic data. Offline replay compares the complete tool definitions, including parameters and descriptions, and rejects unused interactions. Run `bundle exec ruby script/check_recorded_tools.rb` to verify that every cassette replays against the current tools.
+
+To refresh model responses after changing instructions, tools or a question, first obtain budget approval. Follow `test/support/recorded_provider.rb` with the provider key loaded from a protected environment file. Review the resulting diff for synthetic data only. After changing just the grader, use `RAA_REGRADE=1` for offline grading. Regrading cannot refresh a model response.
 
 Contributions are provided under the project's MIT license; no CLA is required.
 
