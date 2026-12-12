@@ -1,5 +1,15 @@
 # Compatibility
 
+## 2026-12-12 — 1.0.0.rc1 host trial
+
+The [signed release candidate](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc1) at `6b84fdf` has SHA-256 `365f8d2c7dac847a85f25fad7f83b17482c3167c945ba41c81448212cca6c457`. The local build, Linux verification build and [RubyGems download](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc1) matched. All 280 installed files matched the tag. The CycloneDX 1.6 inventory passed schema and digest checks. [Candidate CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48923411100) · [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48924238655) · [Tag audit](https://github.com/yorzi/rails_ai_admin/actions/runs/48924238678) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/48924992785) · [Publication](https://github.com/yorzi/rails_ai_admin/actions/runs/48925050865)
+
+Ruby 4.0.10 and Rails 8.1.4.1 passed 939 tests and 8,427 assertions on each of SQLite and PostgreSQL 17. Both packaged hosts upgraded from the published 0.5.0 gem and restored their snapshots. An approved collection resumed once under repeat delivery in both directions. The SQLite host went from 13 migrations to 21 and back to 13. The PostgreSQL host with MCP went from 19 to 28 and back to 19.
+
+A separate Rails host using synthetic data upgraded from pre.3 to RC1 and rolled back with its previous lockfile and database snapshot. Each stage passed nine tests with 177 assertions, including tenant isolation, revoked access and recovery of a 125-row import. A workspace edit and its audit event survived all three stages with 34 migrations throughout. This host used the conventional admin with the assistant disabled. The trial did not measure ongoing production use.
+
+Two offline Chromium tours covered the review flow, role changes, a separate approver, reporting, imports, undo and MCP. At one million synthetic rows, the SQLite benchmark used at most one query for the customer list, two for orders filtered by customer and three for the matching export. Independent installation, additional representative migrations, human screen-reader testing and repeated native provider evaluations remain open for the [stable release](ROADMAP.md).
+
 ## 2026-12-12 — OpenRouter tool definitions
 
 On Ruby 4.0.10, Rails 8.1.4.1 and RubyLLM 2.2.3, we refreshed the 43 OpenRouter recordings with outdated tool definitions. They cover 29 evaluation questions and 14 integration cases. The seven current recordings were kept. All 50 replayed offline against the complete tool definitions with prompt version 4. The 186 new requests cost US$0.04061668 according to the streamed usage reports. The recording run capped output at 2,048 tokens per request.

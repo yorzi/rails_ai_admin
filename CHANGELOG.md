@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0.rc1 (2026-12-12)
 
 This first release candidate has the same runtime behavior, migration set and template revisions as `1.0.0.pre.3`. To upgrade from that preview, pin `gem "rails_ai_admin", "1.0.0.rc1"`, run `bundle update rails_ai_admin --conservative` and check the host with `bin/rails rails_ai_admin:doctor`. No new database migrations are required from pre.3.

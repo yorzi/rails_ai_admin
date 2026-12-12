@@ -2,7 +2,7 @@
 
 module RailsAiAdmin
   RAILS_PATCH_FLOORS = { "7.0" => "7.0.10", "7.1" => "7.1.6", "7.2" => "7.2.4", "8.1" => "8.1.4.1" }.freeze
-  VERSION = "1.0.0.rc1"
+  VERSION = "1.0.0.rc2.dev"
 
   def self.rails_version_problem(version)
     series = version.segments.first(2).join(".")
