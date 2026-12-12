@@ -28,6 +28,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The upgrade rehearsal extracts the v0.5.0 host.
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: .ruby-version
@@ -43,6 +45,24 @@ jobs:
         run: bundle exec rake test
       - run: bundle exec rake build
       - run: bundle exec rake release:check_candidate
+      - name: Upgrade a queued collection from 0.5.0 and restore its snapshot
+        env:
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          export RAA_PREVIOUS_GEM="$RUNNER_TEMP/rails_ai_admin-0.5.0.gem"
+          curl -fsSL --retry 3 https://rubygems.org/downloads/rails_ai_admin-0.5.0.gem -o "$RAA_PREVIOUS_GEM"
+          if [[ "${{ matrix.database }}" == postgres ]]; then
+            if [[ ! -x /usr/lib/postgresql/17/bin/pg_dump ]]; then
+              sudo apt-get update -qq
+              sudo apt-get install -y postgresql-client-17
+            fi
+            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+            createdb -h 127.0.0.1 -U postgres raa_upgrade_test
+            createdb -h 127.0.0.1 -U postgres raa_restore_test
+            export RAA_UPGRADE_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/raa_upgrade_test
+            export RAA_RESTORE_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/raa_restore_test
+          fi
+          bundle exec ruby script/packaged_upgrade_smoke.rb
       - name: Packaged Rails authentication quickstart
         if: matrix.database == 'sqlite'
         run: bundle exec ruby script/packaged_quickstart_smoke.rb
