@@ -332,7 +332,7 @@ Token and cost budgets, automatic conversation retention and native-provider
 and live failure-recovery verification are open. Live provider evidence
 covers an earlier build via OpenRouter. English ships with the engine. A
 human screen-reader pass remains open. APIs, templates and storage may
-change across 0.x releases. See the [upgrade guide](docs/site/_reference/upgrading.md)
+change across 0.x releases. See the [upgrade guide](https://rails-ai-admin.wangyaodi.com/upgrading/)
 for existing development hosts.
 
 ### Changes

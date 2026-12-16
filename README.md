@@ -37,11 +37,11 @@ bin/demo
 
 Open `http://127.0.0.1:3917/login` and choose **Sign in as Admin**. In **Assistant → New conversation**, type `set articles 1 title to Hello`. The scripted local provider returns a review card showing the old and new titles. Choose **Confirm and execute**, then open **Audit log** to find the actor, record and outcome. Press Ctrl-C to stop the demo. [Demo walkthrough](https://rails-ai-admin.wangyaodi.com/next/demo/)
 
-![An article list with search and filters](docs/site/assets/images/screenshots/list.png)
+![An article list with search and filters](https://raw.githubusercontent.com/yorzi/rails_ai_admin/v1.0.0.rc1/docs/site/assets/images/screenshots/list.png)
 
 | Edit an article | Review an assistant proposal |
 | --- | --- |
-| ![Typed fields in the article edit form](docs/site/assets/images/screenshots/form.png) | ![An assistant conversation with a change to confirm or dismiss](docs/site/assets/images/screenshots/assistant.png) |
+| ![Typed fields in the article edit form](https://raw.githubusercontent.com/yorzi/rails_ai_admin/v1.0.0.rc1/docs/site/assets/images/screenshots/form.png) | ![An assistant conversation with a change to confirm or dismiss](https://raw.githubusercontent.com/yorzi/rails_ai_admin/v1.0.0.rc1/docs/site/assets/images/screenshots/assistant.png) |
 
 ## Workflows to test in RC1
 
@@ -49,4 +49,4 @@ Open `http://127.0.0.1:3917/login` and choose **Sign in as Admin**. In **Assista
 - **Review changes.** Inspect the proposed targets and inputs before confirming. An operation can require a second reviewer. Background imports and collection operations expose their progress and outcomes.
 - **Connect an assistant.** Enable RubyLLM for in-app chat or expose the permission-checked tools over MCP. The engine rechecks the operator's grants when applying a reviewed change.
 
-[What's new in 1.0](https://rails-ai-admin.wangyaodi.com/next/whats-new-in-1-0/) · [Comparison with other Rails admins](https://rails-ai-admin.wangyaodi.com/next/comparison/) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+[What's new in 1.0](https://rails-ai-admin.wangyaodi.com/next/whats-new-in-1-0/) · [Comparison with other Rails admins](https://rails-ai-admin.wangyaodi.com/next/comparison/) · [Roadmap](https://github.com/yorzi/rails_ai_admin/blob/main/ROADMAP.md) · [Contributing](https://github.com/yorzi/rails_ai_admin/blob/main/CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
