@@ -82,8 +82,8 @@ Each record keeps a history of the changes made in the admin: when, which fields
 
 ## Install it in your app
 
-{% if site.install_version == "1.0.0.rc1" %}
-This is the first 1.0 release candidate. RubyGems still installs 0.5.0 when you leave out the version.
+{% if site.install_version == "1.0.0.rc2" %}
+This is the second 1.0 release candidate. RubyGems still installs 0.5.0 when you leave out the version.
 {% endif %}
 
 Add the gem to your host Gemfile and run `bundle install`.

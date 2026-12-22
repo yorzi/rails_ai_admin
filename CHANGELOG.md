@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0.rc2 (2026-12-22)
 
-No new migrations, grants or template contract revisions since `1.0.0.rc1`. Copied templates keep working with their earlier look. [Upgrade notes](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-from-100rc1-to-100)
+The second release candidate makes the admin interface more consistent, fixes recipes and CSV import reporting, and supports rails_tool_views 1.1. There are no new migrations, grants or template contract revisions since `1.0.0.rc1`. Copied templates keep working with their earlier look.
+
+To upgrade, pin `gem "rails_ai_admin", "1.0.0.rc2"`, run `bundle update rails_ai_admin --conservative` and check the host with `bin/rails rails_ai_admin:doctor`. RubyGems still selects 0.5.0 by default. [Upgrade notes](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-from-100rc1-to-100rc2)
 
 ### Admin interface
 

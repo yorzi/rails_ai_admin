@@ -48,15 +48,14 @@ bin/rails rails_ai_admin:doctor
 | `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
 | `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
 
-## Upgrade from 1.0.0.rc1 to 1.0.0
+## Upgrade from 1.0.0.rc1 to 1.0.0.rc2
 
-{% if site.awaiting_1_0 %}1.0.0 is not published yet. These are the changes on the development line since the release candidate.{% else %}Pin `gem "rails_ai_admin", "1.0.0"` in the host Gemfile, then run the commands below.
+Pin `gem "rails_ai_admin", "1.0.0.rc2"` in the host Gemfile, then run the commands below.
 
 ```sh
 bundle update rails_ai_admin --conservative
 bin/rails rails_ai_admin:doctor
 ```
-{% endif %}
 
 There are no new migrations, grants or template contract revisions. Check these points:
 

@@ -13,13 +13,13 @@ Dir.mktmpdir("raa-docs-") do |tmp|
   system("rsync", "-a", "--exclude=_site", "--exclude=.bundle", "--exclude=.jekyll-cache",
     "--exclude=vendor", "#{docs}/", "#{source}/", exception: true)
   config = File.join(source, "_config.yml")
-  File.write(config, YAML.dump(YAML.safe_load_file(config).merge("preview_version" => "1.0.0.rc1")))
+  File.write(config, YAML.dump(YAML.safe_load_file(config).merge("preview_version" => "1.0.0.rc2")))
   versions = File.join(source, "_data/versions.yml")
   FileUtils.mkdir_p(File.dirname(versions))
 
   [
     [ "stable", "1.0.0", "1.0.0" ],
-    [ "next", "0.5.0", "1.0.0.rc1" ],
+    [ "next", "0.5.0", "1.0.0.rc2" ],
     [ "next", "1.0.0", "1.0.0" ]
   ].each do |channel, release, expected|
     base = channel == "next" ? "/next" : ""
@@ -40,7 +40,7 @@ Dir.mktmpdir("raa-docs-") do |tmp|
       abort "#{channel} #{page}: expected only #{expected}, found #{pins.inspect}" unless pins == [ expected ]
     end
     blockers = read.call("development-status").include?('id="what-still-blocks-100"')
-    abort "#{channel}: wrong acceptance status" unless blockers == (expected == "1.0.0.rc1")
+    abort "#{channel}: wrong acceptance status" unless blockers == (expected == "1.0.0.rc2")
     puts "#{channel} with stable #{release}: installation guides agree on #{expected}"
   end
 end

@@ -17,6 +17,7 @@ The [1.0 line]({% link _getting_started/whats-new-in-1-0.md %}) includes the 0.6
 
 | Version | Notes |
 | --- | --- |
+| [1.0.0.rc2](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc2) (2026-12-22) | Second release candidate. Consistent lists, reviews and menus, fixes for recipes and CSV import reporting, and support for rails_tool_views 1.1. [Upgrade from RC1]({% link _reference/upgrading.md %}#upgrade-from-100rc1-to-100rc2) · [Release notes](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc2) |
 | [1.0.0.rc1](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc1) (2026-12-12) | First release candidate. The engine behaves as in pre.3. Both supported databases now have automated 0.5.0 upgrade and restore checks. [Upgrade from pre.3]({% link _reference/upgrading.md %}#upgrade-from-100pre3-to-100rc1) · [Release notes](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc1) |
 | [1.0.0.pre.3](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.3) (2026-12-10) | Read-only MCP tokens, assistant list context, Pundit workflow grants and business resources first in navigation. Review the reserved `tasks` key and optional MCP migration. [Upgrade from the second preview]({% link _reference/upgrading.md %}#upgrade-from-100pre2-to-100pre3). |
 | [1.0.0.pre.2](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.pre.2) (2026-12-08) | Per-resource CSV import review and clearer custom mount diagnostics. [Upgrade from the first preview]({% link _reference/upgrading.md %}#upgrade-from-100pre1-to-100pre2). |
