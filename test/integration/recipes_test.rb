@@ -10,6 +10,7 @@ class RecipesTest < ActionDispatch::IntegrationTest
   include DatabaseHelpers
   include ContextHelpers
   include AssistantHelpers
+  include ActiveJob::TestHelper
 
   class Adjust < RailsAiAdmin::Operation
     approval_mode :separate_actor
@@ -248,6 +249,33 @@ class RecipesTest < ActionDispatch::IntegrationTest
       execute(third)
       assert_equal 2, RailsAiAdmin::OperationRun.count
       refute_equal first.task_id, third.reload.task_id
+    end
+  end
+
+  def test_one_broken_schedule_does_not_stop_the_other_recipes
+    with_recipes do
+      broken = install(slug: "broken", trigger: "schedule", cron: "30 1 * * *")
+      healthy = install(slug: "healthy", trigger: "schedule", cron: "30 1 * * *")
+      due = [ broken, healthy ].map(&:next_run_at).max
+      broken.update_columns(schedule_cron: "not a cron")
+      stale = healthy.runs.create!(recipe_version: healthy.version, tenant_ref: healthy.tenant_ref, principal_ref: healthy.principal_ref,
+        trigger_kind: "schedule", dedup_key: "stale", status: "running", definition: {}, started_at: due - 1.day)
+      RailsAiAdmin::Recipes.scan(now: due)
+      assert_equal 0, broken.runs.count
+      assert_equal "WORKER_INTERRUPTED", stale.reload.error_code
+      assert_operator healthy.reload.next_run_at, :>, due
+      assert_equal 1, healthy.runs.where.not(id: stale.id).count
+    end
+  end
+
+  def test_a_waiting_run_is_enqueued_when_the_running_one_finishes
+    with_recipes do
+      install(overlap: "queue_one")
+      first = fire("first")
+      second = fire("second")
+      assert_enqueued_with(job: RailsAiAdmin::Recipes::ExecutionJob, args: [ second.id ]) { execute(first) }
+      assert_equal "queued", second.reload.status
+      assert_no_enqueued_jobs(only: RailsAiAdmin::Recipes::ExecutionJob) { execute(second) }
     end
   end
 

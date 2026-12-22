@@ -61,9 +61,18 @@ module RailsAiAdmin
       rescue StandardError
         fail_running("failed", "RECIPE_FAILED") if claimed
         raise
+      ensure
+        enqueue_waiting if claimed
       end
 
       private
+
+      # A queue_one run that waited for this one starts without the next scan,
+      # which hosts with only manual or event recipes may not schedule.
+      def enqueue_waiting
+        waiting = @recipe.runs.where(status: "queued").order(:created_at, :id).pick(:id)
+        ExecutionJob.perform_later(waiting) if waiting
+      end
 
       def observe(context)
         ActiveRecord::Base.while_preventing_writes { Plan.observe(context, @recipe, @run.target_id) }

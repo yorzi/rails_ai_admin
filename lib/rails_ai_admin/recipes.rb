@@ -108,6 +108,10 @@ module RailsAiAdmin
           admit!(recipe, key: "#{recipe.version}/#{local.strftime('%Y-%m-%dT%H:%M')}")
           recipe.update_columns(next_run_at: recipe.next_occurrence(after: now))
         end
+      rescue StandardError => error
+        # One recipe that cannot be scheduled must not hold back the others,
+        # the interrupted-run sweep or the queued runs below.
+        Rails.error.report(error, handled: true, severity: :error, context: { recipe_id: recipe.id }, source: "rails_ai_admin")
       end
       RecipeRun.where(status: "running", started_at: ..(now - Execution::LEASE)).update_all(status: "failed",
         error_code: "WORKER_INTERRUPTED", completed_at: now, budget_slot: nil)
