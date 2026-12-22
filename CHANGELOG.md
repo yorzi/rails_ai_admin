@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0.rc2 (2026-12-22)
 
 The second release candidate makes the admin interface more consistent, fixes recipes and CSV import reporting, and supports rails_tool_views 1.1. There are no new migrations, grants or template contract revisions since `1.0.0.rc1`. Copied templates keep working with their earlier look.

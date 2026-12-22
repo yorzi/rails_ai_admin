@@ -1,5 +1,11 @@
 # Compatibility
 
+## 2026-12-22 — 1.0.0.rc2
+
+The [signed release candidate](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc2) at `9d7e839` has SHA-256 `e82273f255f8c495a344658dd4d4c72c2d61e64182689170f3b919c9cb65fa80`. The local build, the Linux verification build and the [RubyGems download](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc2) matched. [Candidate CI](https://github.com/yorzi/rails_ai_admin/actions/runs/50954392384) · [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/50955643486) · [Tag audit](https://github.com/yorzi/rails_ai_admin/actions/runs/50955643577) · [Publication](https://github.com/yorzi/rails_ai_admin/actions/runs/50956940196)
+
+CI covered Ruby 4.0.10 with Rails 8.1.4.1 and Ruby 3.3.14 on SQLite and PostgreSQL, the packaged hosts on Rails 7.0.10, 7.1.6, 7.2.4 and 8.1.4.1, and the upgrade from 0.5.0 with snapshot restore on both databases. The tests use WebMock 5.1.1. The local checks before the release commit are listed below. The list and export benchmark was not repeated for this candidate. Independent installation, representative host migrations, human screen-reader testing and repeated native provider evaluations remain open for the [stable release](ROADMAP.md).
+
 ## 2026-12-22 — development line after 1.0.0.rc1
 
 These checks ran locally on macOS arm64 against the working tree for `1.0.0.rc2.dev`, before a release commit. They do not replace CI or the package checks on the signed tag.

@@ -16,11 +16,11 @@ Gem::Specification.new do |spec|
   spec.require_paths = [ "lib" ]
   spec.metadata["rubygems_mfa_required"] = "true"
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/v#{spec.version}/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   docs_base = spec.version.prerelease? ? "next/" : ""
   spec.metadata["documentation_uri"] = "https://rails-ai-admin.wangyaodi.com/#{docs_base}getting-started/"
-  spec.metadata["allowed_push_host"] = "https://rubygems.org"
+  spec.metadata["allowed_push_host"] = "https://unreleased.invalid"
 
   spec.add_dependency "base64", "~> 0.3"
   spec.add_dependency "bigdecimal"
