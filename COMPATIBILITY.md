@@ -1,5 +1,19 @@
 # Compatibility
 
+## 2026-12-22 — development line after 1.0.0.rc1
+
+These checks ran locally on macOS arm64 against the working tree for `1.0.0.rc2.dev`, before a release commit. They do not replace CI or the package checks on the signed tag.
+
+| Environment | Result |
+| --- | --- |
+| Ruby 4.0.10, Rails 8.1.4.1, rails_tool_views 1.1.0 | Full suite on SQLite and PostgreSQL, 946 tests and 8,476 assertions each |
+| Ruby 3.3.14, Rails 7.2.4, rails_tool_views 1.0.2 | Full suite on SQLite and PostgreSQL, 946 tests and 7,926 assertions each. This covers the lower end of the accepted rails_tool_views range. |
+| Ruby 3.3.14, Rails 7.0.10 on SQLite and Rails 7.1.6 on SQLite and PostgreSQL | Packaged host, 19 tests and 343 assertions each |
+| Packaged Rails 8.1 hosts | Quickstart, session/SQLite, Devise/PostgreSQL with Propshaft and with Sprockets, worker recovery and collection recovery passed |
+| Upgrade from the published 0.5.0 gem | Both packaged hosts resumed an approved collection and restored the old package and snapshot |
+
+The offline demo passed both Chromium tours. An automated pass over 12 admin pages in light and dark mode found no text below WCAG AA contrast, no duplicate element IDs and no focused form field hidden behind the sticky save bar. It does not replace the open screen-reader check. All 50 OpenRouter recordings match the current tool definitions. `bundle-audit` and `npm audit` reported no known vulnerabilities in the development, documentation and frontend lockfiles.
+
 ## 2026-12-12 — 1.0.0.rc1 host trial
 
 The [signed release candidate](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc1) at `6b84fdf` has SHA-256 `365f8d2c7dac847a85f25fad7f83b17482c3167c945ba41c81448212cca6c457`. The local build, Linux verification build and [RubyGems download](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc1) matched. All 280 installed files matched the tag. The CycloneDX 1.6 inventory passed schema and digest checks. [Candidate CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48923411100) · [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/48924238655) · [Tag audit](https://github.com/yorzi/rails_ai_admin/actions/runs/48924238678) · [Package verification](https://github.com/yorzi/rails_ai_admin/actions/runs/48924992785) · [Publication](https://github.com/yorzi/rails_ai_admin/actions/runs/48925050865)

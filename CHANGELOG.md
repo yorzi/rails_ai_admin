@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+No new migrations, grants or template contract revisions since `1.0.0.rc1`. Copied templates keep working with their earlier look. [Upgrade notes](https://rails-ai-admin.wangyaodi.com/next/upgrading/#upgrade-from-100rc1-to-100)
+
+### Admin interface
+
+- Every menu entry has an icon, including the engine's own tools, and a resource without one shows the grid. The menu stays in view beside long pages. On phones the menu button sits in the header, and short pages no longer leave a gap below it.
+- Lists put the match count, reset link and saved views on one line. Number columns align at the end. Empty lists replace the table and offer **Reset list** when search, a tab or filters hide the records.
+- Every review page shows a proposed change the same way, with the new value marked. Tasks, jobs, conversations and MCP tokens show their status as a word with a color.
+- Long forms keep **Save** in reach. Search results, related records, jobs and conversations are listed in rows. Status pages link back to Overview. Controls are more compact with a mouse and keep their 44-pixel size for touch.
+
+### Fixed
+
+- One recipe with an unreadable schedule no longer stops the scan for the recipes after it. The error is reported through `Rails.error`.
+- With `overlap: "queue_one"`, the waiting run starts when the current run ends. Before, it waited for the next scan.
+- The import review page lists the reason for each of the first 50 failed rows. Before, it showed only their count.
+- Data quality results name each record by its label instead of only its ID.
+
+### Changed
+
+- `rails_tool_views` 1.1 is supported. The accepted range is `>= 1.0.2`, `< 1.2`.
+- **Update Trix in your host.** The rich text editor comes from the host's `action_text-trix`. Version 2.1.20 fixes stored XSS through pasted HTML (GHSA-9r93-g3mq-3hqw) and a sanitizer bypass (GHSA-gvfx-pgvh-w672). Run `bundle update action_text-trix crass --conservative`. The development lockfile uses 2.1.21, and crass 1.0.10 for GHSA-cpc4-vxpc-8mf7 and GHSA-r354-rvfx-wqvc.
+- The documentation site has a new home page and uses the admin's own colors and system fonts. It no longer loads fonts from Google.
+
 ## 1.0.0.rc1 (2026-12-12)
 
 This first release candidate has the same runtime behavior, migration set and template revisions as `1.0.0.pre.3`. To upgrade from that preview, pin `gem "rails_ai_admin", "1.0.0.rc1"`, run `bundle update rails_ai_admin --conservative` and check the host with `bin/rails rails_ai_admin:doctor`. No new database migrations are required from pre.3.
