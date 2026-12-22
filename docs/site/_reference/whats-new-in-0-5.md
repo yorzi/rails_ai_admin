@@ -157,7 +157,7 @@ scripted provider only; native OpenAI and Anthropic APIs are still unchecked.
 
 See [Development Status]({% link _reference/development-status.md %}) for the
 full list, and [What's New in 0.4]({% link _reference/whats-new-in-0-4.md %}) for
-the previous release and [What's New in 0.6]({% link _getting_started/whats-new-in-0-6.md %}) for the next.
+the previous release and [What's New in 0.6]({% link _reference/whats-new-in-0-6.md %}) for the next.
 
 ## Next Steps
 

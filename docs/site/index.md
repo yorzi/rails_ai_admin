@@ -1,65 +1,40 @@
 ---
 layout: home
 title: Rails AI Admin
-description: Build authorized admin pages with explicit resources and atomic operations.
+description: A self-hosted Rails admin engine with default-deny policies, reviewed changes and an audit trail.
 permalink: /
 hero:
   name: Rails AI Admin
-  text: A self-hosted admin for Rails
-  tagline: Manage records with default-deny policies and one audited write path. Enable AI when your team needs it.
+  text: The Rails admin that shows its work
+  tagline: Give staff search, forms and dashboards over the models you choose. Your policy decides what each person can see and do, and every change made in the admin is recorded.
+  align: left
+  # _plugins/versioned_docs.rb replaces this with the command for the build.
+  install: bundle add rails_ai_admin
+  social: false
   actions:
     - theme: brand
-      text: Get started
+      text: Start the quickstart
       link: /quickstart/
     - theme: alt
       text: Try the demo
       link: /demo/
-features:
-  - title: An admin for your Rails app
-    details: Manage records with forms, associations, search, dashboards, CSV import and export, and an audit trail.
-    link: /resources-and-fields/
-    link_text: Configure resources
-  - title: Your users and permissions
-    details: Connect your existing authentication and policies. Control which records, fields, and actions each administrator can access.
-    link: /configuration/
-    link_text: Connect your app
-  - title: AI with human approval
-    details: Ask questions about authorized records. Review proposed changes in chat before confirming them.
-    link: /admin-assistant/
-    link_text: Set up the assistant
-
 ---
 
-## Install Rails AI Admin
+<div class="raa-shot">
+<img class="light" src="{{ '/assets/images/screenshots/list.png' | relative_url }}" width="1280" height="900" alt="The article list with scope tabs, search, filters and sortable columns">
+<img class="dark" src="{{ '/assets/images/screenshots/list-dark.png' | relative_url }}" width="1280" height="900" alt="The article list with scope tabs, search, filters and sortable columns, in dark mode">
+</div>
 
-{% if site.install_version == "1.0.0.rc1" %}
-Try the first 1.0 release candidate. [Read the release notes]({% link _getting_started/whats-new-in-1-0.md %}) or [upgrade an existing host]({% link _reference/upgrading.md %}). The default RubyGems release remains 0.5.0.
-{% endif %}
+<section class="raa-step" markdown="1">
+<div markdown="1">
 
-Add the following line to your host Gemfile and run `bundle install`.
+## Declare what the admin may touch
 
-```ruby
-gem "rails_ai_admin", "{{ site.install_version }}"
-```
+A resource lists the fields, filters and actions you want. Your policy then grants them per person, and a new installation grants nothing. Saving detects a record that someone else changed in the meantime.
 
-{% if site.docs_unreleased %}
-To build the development checkout instead:
-
-```sh
-bundle install
-bundle exec rake test
-bundle exec rake build
-```
-
-The package is `pkg/rails_ai_admin-{{ site.version }}.gem`.
-{% endif %}
-
-The [ten-minute quickstart]({% link _getting_started/quickstart.md %}) takes an app with
-Rails 8 sign-in to a working Users admin; the
-[installation guide]({% link _getting_started/getting-started.md %}) connects other
-hosts. It remains closed until you supply authentication and policies.
-
-## A First Look
+[Resources and fields]({% link _core_features/resources-and-fields.md %})
+</div>
+<div markdown="1">
 
 ```ruby
 class CustomerAdmin < RailsAiAdmin::Resource
@@ -72,33 +47,64 @@ class CustomerAdmin < RailsAiAdmin::Resource
   end
 end
 ```
+</div>
+</section>
 
-The declaration narrows exposure; it grants no permission. The host owns the model,
-its tenant scope and every action/field decision. Writes detect concurrent edits
-through `lock_version` or `updated_at` and share the domain's connection pool.
+<section class="raa-step" markdown="1">
+<div markdown="1">
 
-## See It Running
+## Let the assistant propose, and a person confirm
 
-![A searchable list of articles with scope tabs, search, filters and list tools]({{ '/assets/images/screenshots/list.png' | relative_url }})
+The optional assistant reads with the signed-in person's permissions. It cannot save. A change it suggests appears as a review with the old and new values, and only a person's confirmation applies it. Sensitive operations can wait for a second person.
 
-Records are edited through typed forms. When the assistant proposes a change,
-a person reviews and confirms it in the conversation:
+[Set up the assistant]({% link _advanced/admin-assistant.md %}) or [require a second approver]({% link _core_features/approvals-and-undo.md %})
+</div>
+<div class="raa-shot raa-shot-main">
+<img class="light" src="{{ '/assets/images/screenshots/assistant.png' | relative_url }}" width="1280" height="900" loading="lazy" alt="A conversation in which the assistant proposes a new article title, with Confirm and Dismiss buttons">
+<img class="dark" src="{{ '/assets/images/screenshots/assistant-dark.png' | relative_url }}" width="1280" height="900" loading="lazy" alt="A conversation in which the assistant proposes a new article title, with Confirm and Dismiss buttons, in dark mode">
+</div>
+</section>
 
-![The edit form for an article]({{ '/assets/images/screenshots/form.png' | relative_url }})
+<section class="raa-step" markdown="1">
+<div markdown="1">
 
-![An assistant conversation with a change to confirm or dismiss]({{ '/assets/images/screenshots/assistant.png' | relative_url }})
+## See who changed what
 
-The pictures come from `bin/demo`, a single local admin with seeded data, an offline assistant and MCP access. Open `http://127.0.0.1:3917/login`, choose **Sign in as Admin**, and follow [Try the Demo]({% link _getting_started/demo.md %}).
+Each record keeps a history of the changes made in the admin: when, which fields, by whom, and whether the change came from a form or from a review in chat. The record, its receipt and its audit entry are saved in one transaction.
 
-## Choose Your Next Step
+[Record history and audit log]({% link _core_features/record-history.md %})
+</div>
+<div class="raa-shot raa-shot-main raa-shot-top">
+<img class="light" src="{{ '/assets/images/screenshots/history.png' | relative_url }}" width="1280" height="900" loading="lazy" alt="The history of one article with the time, change, fields and person for each entry">
+<img class="dark" src="{{ '/assets/images/screenshots/history-dark.png' | relative_url }}" width="1280" height="900" loading="lazy" alt="The history of one article with the time, change, fields and person for each entry, in dark mode">
+</div>
+</section>
 
-* [Configure resources and fields]({% link _core_features/resources-and-fields.md %}) to build forms and record lists.
-* [Set up the assistant]({% link _advanced/admin-assistant.md %}) to connect RubyLLM and your model provider.
-* [Add review cards]({% link _advanced/review-surfaces.md %}) to confirm changes inside chat with rails_tool_views.
-* [Connect an MCP client]({% link _advanced/mcp-server.md %}) to use the same permission-checked tools from an external agent.
-* [Verify your host integration]({% link _advanced/host-verification.md %}) before enabling access for your team.
-* [Compare Rails admin gems]({% link _getting_started/comparison.md %}) to see when Rails AI Admin fits and when another gem fits better.
+## Install it in your app
 
-## Version {{ site.version }}
+{% if site.install_version == "1.0.0.rc1" %}
+This is the first 1.0 release candidate. RubyGems still installs 0.5.0 when you leave out the version.
+{% endif %}
 
-{% if site.docs_unreleased %}This is the development candidate. {% endif %}Read [what’s new in 1.0]({% link _getting_started/whats-new-in-1-0.md %}), the [upgrade guide]({% link _reference/upgrading.md %}) and the [current limitations]({% link _reference/development-status.md %}).
+Add the gem to your host Gemfile and run `bundle install`.
+
+```ruby
+gem "rails_ai_admin", "{{ site.install_version }}"
+```
+
+The [ten-minute quickstart]({% link _getting_started/quickstart.md %}) takes an app with sign-in to a working admin. The [installation guide]({% link _getting_started/getting-started.md %}) lists the supported Ruby, Rails and database versions and connects other sign-in systems. The admin stays closed until you supply both sign-in and a policy.
+
+{% if site.docs_unreleased %}
+To build the development checkout instead, run `bundle install`, `bundle exec rake test` and `bundle exec rake build` in a clone. The package is `pkg/rails_ai_admin-{{ site.version }}.gem`.
+{% endif %}
+
+## Where to go next
+
+<ul class="raa-next">
+<li><a href="{% link _getting_started/demo.md %}">Try the demo</a> One command starts a seeded admin with an offline assistant. No API key.</li>
+<li><a href="{% link _getting_started/whats-new-in-1-0.md %}">What's new in 1.0</a> Tasks and approvals, saved reports, recipes and background imports.</li>
+<li><a href="{% link _reference/upgrading.md %}">Upgrade an existing host</a> Migrations, template overrides and the new grants.</li>
+<li><a href="{% link _advanced/mcp-server.md %}">Connect an MCP client</a> Give Claude Code or Cursor the same permission-checked tools.</li>
+<li><a href="{% link _getting_started/comparison.md %}">Compare Rails admin gems</a> When this one fits, and when another fits better.</li>
+<li><a href="{% link _reference/development-status.md %}">Development status</a> What has been tested, on which hosts, and the limits.</li>
+</ul>

@@ -48,6 +48,23 @@ bin/rails rails_ai_admin:doctor
 | `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
 | `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
 
+## Upgrade from 1.0.0.rc1 to 1.0.0
+
+{% if site.awaiting_1_0 %}1.0.0 is not published yet. These are the changes on the development line since the release candidate.{% else %}Pin `gem "rails_ai_admin", "1.0.0"` in the host Gemfile, then run the commands below.
+
+```sh
+bundle update rails_ai_admin --conservative
+bin/rails rails_ai_admin:doctor
+```
+{% endif %}
+
+There are no new migrations, grants or template contract revisions. Check these points:
+
+* **Copied templates.** The default pages have a new layout for menu icons, list summaries, empty lists, statuses and proposed changes. A copied template keeps working and keeps its earlier look. `bin/rails rails_ai_admin:doctor` reports copies whose source changed. Compare them with the installed defaults using the [template review procedure]({% link _advanced/template-overrides.md %}).
+* **Browser tests.** Tests that look for the old text of a link or an empty list may need an update. The History link on a record is now a button-styled link, and an empty list no longer renders a table.
+* **rails_tool_views.** Hosts can now use 1.1.0. Versions from 1.0.2 remain supported.
+* **Security updates in your bundle.** Rich text fields use the host's `action_text-trix`. Run `bundle update action_text-trix crass --conservative` to get at least 2.1.20 and 1.0.10, which fix published XSS and sanitizer advisories. Then run `bundle audit`.
+
 ## Upgrade from 1.0.0.pre.3 to 1.0.0.rc1
 
 Pin `gem "rails_ai_admin", "1.0.0.rc1"` in the host Gemfile, then run the following commands.

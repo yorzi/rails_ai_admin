@@ -26,6 +26,15 @@ Both packaged hosts passed the direct 0.5.0 upgrade with an approved collection 
 | Complete the operator flow with a screen reader | Record the browser, assistive technology and results for finding a record, editing it and reviewing an approval. |
 | Exercise the native model APIs | With an approved budget, repeat the evaluation against OpenAI and Anthropic directly. Record the model, date, number of runs, failures, cost and latency. |
 
+{% else %}
+## What has not been verified
+
+| Area | Current evidence |
+| --- | --- |
+| Screen readers | Automated checks cover labels, headings, contrast, keyboard order and focus. No screen-reader user has completed the full operator flow yet. |
+| Native OpenAI and Anthropic APIs | Assistant behavior is tested with recorded OpenRouter replies. Run the [assistant evaluation]({% link _advanced/admin-assistant.md %}) with your own provider before rollout. |
+| Migrations from other admins | The packaged test hosts and one synthetic host cover upgrades. Trial your own screens beside the existing admin first. |
+
 {% endif %}
 
 See [Getting Started]({% link _getting_started/getting-started.md %}) for the supported Rails versions and installation steps.

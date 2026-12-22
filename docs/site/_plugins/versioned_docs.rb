@@ -14,6 +14,7 @@
 #   build's llms.txt and sitemap.
 # - llms.txt names the documented version, and links to the site's /api/
 #   point at this build's API reference.
+# - The home page's install command names a version only for a prerelease.
 Jekyll::Hooks.register :site, :post_read, priority: :high do |site|
   versions = site.data['versions'].is_a?(Hash) ? site.data['versions'] : {}
   current = versions['current'].to_s
@@ -34,6 +35,10 @@ Jekyll::Hooks.register :site, :post_read, priority: :high do |site|
   end
   site.config['install_version'] = install
   site.config['awaiting_1_0'] = Gem::Version.new(install) < Gem::Version.new('1.0.0')
+  # RubyGems skips prereleases unless one is named, so only they need a version.
+  command = 'bundle add rails_ai_admin'
+  command += %( --version "#{install}") if Gem::Version.new(install).prerelease?
+  site.pages.each { |page| page.data['hero']['install'] = command if page.data.dig('hero', 'install') }
 
   origin = site.config['url'].to_s.delete_suffix('/')
   base = site.config['baseurl'].to_s.delete_suffix('/')

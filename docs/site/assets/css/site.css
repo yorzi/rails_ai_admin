@@ -1,0 +1,39 @@
+/* Site-specific styles on top of jekyll-vitepress-theme. Colors come from the
+   theme tokens in _config.yml, which repeat the admin's own palette. */
+
+/* Pictures of the admin: one frame everywhere, and one per color mode. */
+.vp-doc p > img:only-child,
+.raa-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+.raa-shot { margin: 0; }
+html.dark .raa-shot .light,
+html:not(.dark) .raa-shot .dark { display: none; }
+
+/* Only the page beside the menu, so its text stays readable in a column. */
+.raa-shot-main { overflow: hidden; aspect-ratio: 1056 / 830; border: 1px solid var(--vp-c-divider); border-radius: 10px; }
+.raa-shot-main img { width: 121.2%; max-width: none; margin: -6.2% 0 0 -21.2%; border: 0; border-radius: 0; }
+.raa-shot-top { aspect-ratio: 1056 / 300; }
+
+.vp-doc table { font-variant-numeric: tabular-nums; }
+
+/* Home. The product is the hero picture; three rows then follow one change. */
+.VPHome .VPHero .heading .name { font-size: 1.25rem; line-height: 1.5; letter-spacing: 0; font-weight: 600; }
+.VPHome .VPHero .heading .text { max-width: 17ch; letter-spacing: -.03em; text-wrap: balance; }
+.VPHome .VPHero .tagline { max-width: 60ch; font-size: 1.125rem; line-height: 1.6; }
+.VPHomeContent .vp-doc > .raa-shot:first-child { margin-bottom: 5rem; }
+
+.raa-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin: 0 0 4.5rem; align-items: center; }
+.vp-doc .raa-step h2 { margin: 0 0 .75rem; padding: 0; border: 0; font-size: 1.6rem; line-height: 1.25; letter-spacing: -.02em; }
+.raa-step p { margin: 0 0 .75rem; max-width: 52ch; }
+@media (min-width: 960px) {
+  .raa-step { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 3rem; }
+}
+.vp-doc .raa-next { display: grid; gap: 0 3rem; padding: 0; list-style: none; }
+.vp-doc .raa-next li { margin: 0; padding: .9rem 0; border-top: 1px solid var(--vp-c-divider); }
+.vp-doc .raa-next a { display: block; font-weight: 600; }
+@media (min-width: 720px) { .vp-doc .raa-next { grid-template-columns: 1fr 1fr; } }

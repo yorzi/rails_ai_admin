@@ -1,6 +1,6 @@
 title: "Rails AI Admin"
-description: "Build authorized admin pages with explicit resources and atomic operations."
-tagline: "Explicit Rails administration"
+description: "A self-hosted Rails admin engine with default-deny policies, reviewed changes and an audit trail."
+tagline: "A self-hosted admin for Rails"
 url: https://rails-ai-admin.wangyaodi.com
 baseurl: ""
 lang: en-US
@@ -44,34 +44,61 @@ jekyll_vitepress:
       type: Organization
       name: "Rails AI Admin"
       url: https://github.com/yorzi/rails_ai_admin
+      logo: /assets/images/apple-touch-icon.png
+    image:
+      path: /assets/images/social-card.png
+      alt: "Rails AI Admin: an article list with search, filters and bulk actions"
+      width: 1200
+      height: 630
+    software:
+      name: "Rails AI Admin"
+      repository: https://github.com/yorzi/rails_ai_admin
+      language: Ruby
+      license: https://opensource.org/licenses/MIT
   llms:
     title: Rails AI Admin Documentation
-    description: "Build authorized admin pages with explicit resources and atomic operations."
+    description: "A self-hosted Rails admin engine with default-deny policies, reviewed changes and an audit trail."
     full: true
   branding:
     site_title: "Rails AI Admin"
+    logo:
+      default: /assets/images/logo.svg
+      alt: ""
+    favicon:
+      svg: /assets/images/logo.svg
+      apple_touch_icon: /assets/images/apple-touch-icon.png
+  # System fonts, as in the admin itself: nothing to download, no third party.
   typography:
-    body_font_family: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    code_font_family: "'IBM Plex Mono', ui-monospace, monospace"
-    google_fonts_url: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+    google_fonts_url: false
+    body_font_family: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    code_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  stylesheets:
+    - /assets/css/site.css
   syntax:
     light_theme: github
     dark_theme: github.dark
+  # The admin's own colors (frontend/application.css), so pictures and pages match.
   tokens:
     light:
-      "--vp-c-brand-1": "#155E75"
-      "--vp-home-hero-name-color": "#155E75"
+      "--vp-c-brand-1": "#5046a4"
+      "--vp-c-brand-2": "#5b50b4"
+      "--vp-c-brand-3": "#5046a4"
+      "--vp-c-brand-soft": "rgba(80, 70, 164, 0.12)"
+      "--vp-c-text-1": "#202338"
+      "--vp-c-bg-alt": "#f7f8fb"
+      "--vp-home-hero-name-color": "#202338"
       "--vp-home-hero-name-background": "none"
-      "--vp-c-brand-2": "#1A738F"
-      "--vp-c-brand-3": "#10495B"
-      "--vp-c-brand-soft": "rgba(21, 94, 117, 0.14)"
     dark:
-      "--vp-c-brand-1": "#87D8EB"
-      "--vp-home-hero-name-color": "#87D8EB"
+      "--vp-c-brand-1": "#c3bcff"
+      "--vp-c-brand-2": "#d6d1ff"
+      "--vp-c-brand-3": "#5b50b4"
+      "--vp-c-brand-soft": "rgba(195, 188, 255, 0.16)"
+      "--vp-c-text-1": "#f1f0f8"
+      "--vp-c-bg": "#14151e"
+      "--vp-c-bg-alt": "#1c1e2a"
+      "--vp-c-bg-elv": "#1c1e2a"
+      "--vp-home-hero-name-color": "#f1f0f8"
       "--vp-home-hero-name-background": "none"
-      "--vp-c-brand-2": "#1A738F"
-      "--vp-c-brand-3": "#155E75"
-      "--vp-c-brand-soft": "rgba(30, 136, 169, 0.18)"
   github_star:
     enabled: true
     repository: yorzi/rails_ai_admin
@@ -114,4 +141,9 @@ released: false
 version: "1.0.0.rc2.dev"
 # Latest published preview offered on /next/ until a newer stable tag exists.
 preview_version: "1.0.0.rc1"
+# _plugins/versioned_docs.rb sets these for each build. The values here only
+# declare the names.
+install_version: ""
+awaiting_1_0: false
+docs_unreleased: false
 examples: {}
