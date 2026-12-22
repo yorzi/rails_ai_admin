@@ -7,13 +7,13 @@
 <% if @report.reviews.empty? %><p><%= t("rails_ai_admin.quality.empty") %></p><% end %>
 <% @report.reviews.each do |review| %>
   <% can_merge = merge_rule && review.rows.size > 1 && review.rows.all?(&:can_remediate) %>
-  <table>
+  <div class="raa-table-scroll"><table>
     <caption><%= review.summary %></caption>
     <thead><tr><th scope="col"><%= @resource.label.singularize %></th>
       <% review.rows.first.evidence.each_key do |name| %><th scope="col"><%= @resource.fields.find { |field| field.name.to_s == name }.label %></th><% end %>
       <th scope="col"><%= t("rails_ai_admin.resources.index.actions") %></th></tr></thead>
     <tbody><% review.rows.each do |row| %><tr>
-      <th scope="row"><%= link_to t("rails_ai_admin.quality.record", id: row.id), resource_path(resource: @resource.key, id: row.id) %></th>
+      <th scope="row"><%= link_to row.label, resource_path(resource: @resource.key, id: row.id) %> <span class="raa-code">#<%= row.id %></span></th>
       <% row.evidence.each_value do |value| %><td><%= value %></td><% end %>
       <td><% if merge_rule %>
         <% if can_merge %><%= link_to t("rails_ai_admin.quality.keep"), quality_merge_path(resource: @resource.key, rule: rule.key, group: review.key, id: row.id) %><% end %>
@@ -23,5 +23,5 @@
         <%= link_to t("rails_ai_admin.quality.edit"), edit_resource_path(resource: @resource.key, id: row.id) %>
       <% end %></td>
     </tr><% end %></tbody>
-  </table>
+  </table></div>
 <% end %>

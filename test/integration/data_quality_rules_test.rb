@@ -110,6 +110,7 @@ class DataQualityRulesTest < ActionDispatch::IntegrationTest
         assert_response :success
       end
       [ duplicate, @customer ].each { |record| assert_select "a[href='/backoffice/customers/#{record.id}/edit']" }
+      assert_select "th a[href='/backoffice/customers/#{duplicate.id}']", text: "ALICE"
       assert_select "a[href='/backoffice/customers/#{@other.id}']", count: 0
       refute_includes response.body, @customer.secret
       get "/backoffice/customers/#{duplicate.id}/edit"

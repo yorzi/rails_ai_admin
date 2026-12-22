@@ -8,7 +8,7 @@ module RailsAiAdmin
       MAX_RECORDS = 20
       MAX_FIELDS = 10
       EVIDENCE_TYPES = %i[id text textarea email url integer decimal boolean date datetime time enum select belongs_to].freeze
-      Row = Data.define(:id, :evidence, :can_remediate)
+      Row = Data.define(:id, :label, :evidence, :can_remediate)
       Review = Data.define(:key, :summary, :rows)
       Report = Data.define(:rule, :reviews)
 
@@ -77,7 +77,7 @@ module RailsAiAdmin
             name = field.name.to_s
             [ name, field.format(values.fetch(name), time_zone: @access.context.time_zone).truncate(300) ]
           end
-          Row.new(id, evidence, can_remediate?(rule, record))
+          Row.new(id, @access.record_label(record), evidence, can_remediate?(rule, record))
         end
         Review.new(InputSchema.digest([ finding.finding_key, ids.sort ]), finding.summary, rows)
       rescue AccessDenied
