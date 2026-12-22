@@ -29,23 +29,28 @@ abort "Missing v0.5.0 fixture" unless $?.success?
 Dir.mktmpdir("raa-upgrade-") do |app|
   _output, status = Open3.capture2e("tar", "-xf", "-", "-C", app, stdin_data: archive, binmode: true)
   abort "Cannot extract the 0.5.0 fixture" unless status.success?
-  # Keep the tagged host's WebMock 3 isolated from today's WebMock 4 bundle.
-  # Only the temporary fixture uses this path, including after snapshot restore.
+  # The tagged host needs gem versions that today's bundle no longer has. Keep
+  # them inside the temporary fixture, including after the snapshot restore.
   if postgres
-    webmock = ENV.fetch("RAA_UPGRADE_WEBMOCK_GEM") do
-      target = File.join(app, "webmock-3.41.0.gem")
-      system("curl", "-fsSL", "--retry", "3", "https://rubygems.org/downloads/webmock-3.41.0.gem", "-o", target, exception: true)
-      target
-    end
-    abort "Expected the published WebMock 3.41.0 gem" unless Digest::SHA256.file(webmock).hexdigest == "9648ac9f83881790f562130d04cf54d74c4bd5e90740c519535b14da0757ee74"
-    package = Gem::Package.new(webmock)
-    package.extract_files(File.join(app, "webmock"))
-    File.write(File.join(app, "webmock/webmock.gemspec"), package.spec.to_ruby)
     gemfile = File.join(app, "Gemfile")
-    source = File.read(gemfile)
-    declaration = 'gem "webmock", "~> 3.0"'
-    abort "Unexpected WebMock dependency in v0.5.0" unless source.include?(declaration)
-    File.write(gemfile, source.sub(declaration, declaration + ', path: "webmock"'))
+    [
+      [ "webmock", "3.41.0", "~> 3.0", "RAA_UPGRADE_WEBMOCK_GEM", "9648ac9f83881790f562130d04cf54d74c4bd5e90740c519535b14da0757ee74" ],
+      [ "rails_tool_views", "1.0.2", "1.0.2", "RAA_UPGRADE_TOOL_VIEWS_GEM", "3d169601f62005fff6e510b604e377585edc308b31c92a4df6cc21b3a0789d50" ]
+    ].each do |name, release, requirement, variable, sha256|
+      published = ENV.fetch(variable) do
+        target = File.join(app, "#{name}-#{release}.gem")
+        system("curl", "-fsSL", "--retry", "3", "https://rubygems.org/downloads/#{name}-#{release}.gem", "-o", target, exception: true)
+        target
+      end
+      abort "Expected the published #{name} #{release} gem" unless Digest::SHA256.file(published).hexdigest == sha256
+      package = Gem::Package.new(published)
+      package.extract_files(File.join(app, name))
+      File.write(File.join(app, name, "#{name}.gemspec"), package.spec.to_ruby)
+      source = File.read(gemfile)
+      declaration = %(gem "#{name}", "#{requirement}")
+      abort "Unexpected #{name} dependency in v0.5.0" unless source.include?(declaration)
+      File.write(gemfile, source.sub(declaration, %(#{declaration}, path: "#{name}")))
+    end
   end
   FileUtils.mkdir_p(File.join(app, "storage"))
   env = { "BUNDLE_GEMFILE" => File.join(app, "Gemfile"), "BUNDLE_PATH" => bundle_path, "BUNDLE_APP_CONFIG" => File.join(app, ".bundle"),
