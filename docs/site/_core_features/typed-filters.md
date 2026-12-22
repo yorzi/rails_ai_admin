@@ -119,7 +119,7 @@ intent, Selection or receipt identity.
 
 ## Templates and Tests
 
-`resource_index` (revision 9) receives `filter_fields`, the currently granted
+`resource_index` (since revision 9) receives `filter_fields`, the currently granted
 filterable fields. Each operator renders a labelled input named
 `filter[field][operator]`: a text box for `contains` ("Name contains"), an
 Any / Empty / Not empty select for `blank` ("Name is"), and for `in` a fieldset

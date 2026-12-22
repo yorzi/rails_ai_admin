@@ -78,10 +78,12 @@ and ignore filters, so they would disclose data and mislead.
 ## Layout and Templates
 
 Table cells no longer break inside words, and short machine values (ids, numbers,
-dates, booleans) stay on one line. A wide table scrolls inside its labelled,
+dates, booleans) stay on one line. Numbers align at the end of the column. An
+empty list replaces the table: a list narrowed by search, a tab or filters offers
+**Reset list**, and a resource with no records says so. A wide table scrolls inside its labelled,
 focusable region, which keyboard arrow keys can scroll.
 
-`resource_index` is now revision 5. An override should read the applied order
+Since revision 5 of `resource_index`, an override should read the applied order
 from `@page.sort`/`@page.direction` rather than the raw URL, render
 `@page.count` when present, and iterate `@columns`, which is already ordered and
 authorized.

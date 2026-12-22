@@ -61,7 +61,7 @@ records, so it writes no audit event.
 
 ## Templates
 
-`resource_index` (revision 9) receives `saved_views`: `nil` before the migration
+`resource_index` (since revision 9) receives `saved_views`: `nil` before the migration
 has run, otherwise the person's views in name order. Each view has an `id`, a
 `name` and a `state` hash to pass to `resources_path`. Save with
 `POST saved_views_path(resource:)` and a `name` parameter, delete with

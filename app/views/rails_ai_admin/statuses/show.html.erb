@@ -1,4 +1,5 @@
 <p class="raa-status-code"><%= @admin_status.http_status %> · <%= @admin_status.code %></p>
 <h1><%= @admin_status.title %></h1>
 <p><%= @admin_status.message %></p>
+<% if %w[forbidden not_found conflict invalid_query].include?(@admin_status.kind) %><p><%= link_to t("rails_ai_admin.statuses.overview"), root_path, class: "raa-button raa-secondary" %></p><% end %>
 <% if @status_sign_in_path %><p><%= link_to t("rails_ai_admin.statuses.sign_in"), @status_sign_in_path, data: { turbo: false } %></p><% end %>

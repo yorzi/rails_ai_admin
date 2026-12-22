@@ -3,7 +3,7 @@
 <p><%= link_to t("rails_ai_admin.history.back", record: label), resource_path(resource: @resource.key, id: @record.id, **navigation_params) %></p>
 <h1><%= t("rails_ai_admin.history.title", record: label) %></h1>
 <% if @history.entries.empty? %>
-  <p><%= t("rails_ai_admin.history.empty") %></p>
+  <div class="raa-empty"><p><%= t("rails_ai_admin.history.empty") %></p></div>
 <% else %>
   <div class="raa-table-scroll"><table class="raa-history">
     <caption><%= t("rails_ai_admin.history.caption") %></caption>

@@ -21,6 +21,29 @@ class IndexTableTest < ActionDispatch::IntegrationTest
   def query(url) = Rack::Utils.parse_nested_query(URI(url).query)
   def headers = css_select("thead th").map { |node| node.text.strip }
 
+  def test_an_empty_list_offers_the_whole_list_only_when_something_narrows_it
+    with_indexed_resource do
+      get "/backoffice/indexed_customers", params: { q: "nobody at all" }
+      assert_response :success
+      assert_select "table", count: 0, message: "no header or select-all box without rows"
+      assert_select ".raa-empty a.raa-button[href='/backoffice/indexed_customers']", text: "Reset list"
+      Customer.where(account_id: 1).delete_all
+      get "/backoffice/indexed_customers"
+      assert_response :success
+      assert_select ".raa-empty p", text: "There are no records here yet."
+      assert_select ".raa-empty a", count: 0
+    end
+  end
+
+  def test_number_columns_align_their_header_and_cells
+    with_indexed_resource do
+      get "/backoffice/indexed_customers"
+      assert_select "thead th.raa-cell-number", text: "Points"
+      assert_select "tbody td.raa-cell-compact.raa-cell-number"
+      assert_select "thead th.raa-cell-number", text: "Name", count: 0
+    end
+  end
+
   def test_declared_columns_default_sort_page_size_and_count_render
     12.times { |index| Customer.create!(account_id: 1, name: "Row #{index.to_s.rjust(2, "0")}", points: index) }
     with_indexed_resource do

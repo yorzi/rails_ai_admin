@@ -34,7 +34,7 @@
         <th scope="row"><%= link_to item.target.label, resource_path(resource: @resource.key, id: item.target.id) %></th>
         <% @fields.each do |field| %><td>
           <% if (change = item.changes[field.name.to_s]) %>
-            <%= admin_field_value(field, change[0], view: :index, record_id: item.target.id) %> → <%= admin_field_value(field, change[1], view: :index, record_id: item.target.id) %>
+            <%= admin_change(admin_field_value(field, change[0], view: :index, record_id: item.target.id), admin_field_value(field, change[1], view: :index, record_id: item.target.id)) %>
           <% else %>
             <span class="raa-muted"><%= t("rails_ai_admin.bulk_changes.hidden_value") %></span>
           <% end %>

@@ -156,6 +156,7 @@ en:
         view: View
         view_row: View %{label}
         empty: No records match this query.
+        empty_list: There are no records here yet.
         pagination: Pagination
         previous: Previous
         next: Next
@@ -281,6 +282,7 @@ en:
       saved: Saved
       record: Record
       empty: No events match.
+      empty_log: No changes have been recorded yet. Saved, rejected and exported changes appear here.
       only_actor: "Showing only changes by %{actor}."
     mcp:
       nav: MCP access
@@ -654,6 +656,7 @@ en:
       resume: Resume after signing in
     statuses:
       sign_in: Sign in
+      overview: Go to Overview
       authentication_required:
         title: Authentication required
         message: Sign in through the host application to continue.

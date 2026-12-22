@@ -27,11 +27,14 @@
     <%= render "rails_ai_admin/resources/list_tools", reports: reports %>
   <% end %>
 </div>
-<%= render "rails_ai_admin/resources/saved_views" if @saved_views %>
-<% if navigation_state.any? %><%= link_to t("rails_ai_admin.resources.index.reset"), resources_path(resource: @resource.key), class: "raa-reset-list" %><% end %>
+<%# One line under the toolbar: how much matches, a way back, saved views. %>
+<div class="raa-list-meta">
+  <% if @page.count %><p class="raa-count"><%= @page.count_capped ? t("rails_ai_admin.resources.index.count_capped", count: @page.count, number: number_with_delimiter(@page.count)) : t("rails_ai_admin.resources.index.count", count: @page.count, number: number_with_delimiter(@page.count)) %></p><% end %>
+  <% if navigation_state.any? %><%= link_to t("rails_ai_admin.resources.index.reset"), resources_path(resource: @resource.key), class: "raa-reset-list" %><% end %>
+  <%= render "rails_ai_admin/resources/saved_views" if @saved_views %>
+</div>
 <% if @omitted_rows %><p class="raa-notice" role="status"><%= t("rails_ai_admin.resources.index.omitted_rows") %></p><% end %>
-<% if @page.count %><p class="raa-count"><%= @page.count_capped ? t("rails_ai_admin.resources.index.count_capped", count: @page.count, number: number_with_delimiter(@page.count)) : t("rails_ai_admin.resources.index.count", count: @page.count, number: number_with_delimiter(@page.count)) %></p><% end %>
-<% if @selectable %>
+<% if @selectable && @rows.any? %>
   <%# One step from ticked rows to the reviewed action. Each button captures the
       ticked records first; the action's own review page still confirms. %>
   <% counts = { none: t("rails_ai_admin.resources.index.selected.none"), one: t("rails_ai_admin.resources.index.selected.one"), other: t("rails_ai_admin.resources.index.selected.other"), all: t("rails_ai_admin.resources.index.selected.all") } %>
@@ -58,12 +61,13 @@
     title column each row gets a View link. %>
 <% title_column = @columns.any? { |field| field.name == @resource.title } %>
 <% row_actions = !title_column || @rows.any? { |row| row[:editable] } %>
+<% if @rows.any? || @omitted_rows %>
 <div class="raa-table-scroll" role="region" aria-label="<%= t("rails_ai_admin.resources.index.records_region") %>" tabindex="0">
 <table><caption class="raa-visually-hidden"><%= t("rails_ai_admin.resources.index.caption", label: @resource.label, page: @page.number) %></caption>
 <thead><tr><% if @selectable %><th scope="col"><span class="raa-visually-hidden"><%= t("rails_ai_admin.resources.index.select") %></span><input type="checkbox" hidden data-raa-select-all aria-label="<%= t("rails_ai_admin.resources.index.select_all") %>"></th><% end %><% @columns.each do |field| %>
   <% sorted = @page.sort == field.name.to_s %>
   <% direction = @page.direction %>
-  <th scope="col"<% if @sortable_fields.include?(field) %> aria-sort="<%= sorted ? (direction == "asc" ? "ascending" : "descending") : "none" %>"<% end %>>
+  <th scope="col"<% if RailsAiAdmin::Field::NUMERIC_TYPES.include?(field.scalar_type) %> class="raa-cell-number"<% end %><% if @sortable_fields.include?(field) %> aria-sort="<%= sorted ? (direction == "asc" ? "ascending" : "descending") : "none" %>"<% end %>>
     <% if @sortable_fields.include?(field) %>
       <% state = navigation_state.except("page").merge("sort" => field.name.to_s, "direction" => sorted && direction == "asc" ? "desc" : "asc") %>
       <%= link_to field.label, resources_path(resource: @resource.key, **state.symbolize_keys) %>
@@ -72,11 +76,18 @@
 <% end %><% if row_actions %><th scope="col"><%= t("rails_ai_admin.resources.index.actions") %></th><% end %></tr></thead>
 <tbody><% @rows.each_with_index do |row, index| %><tr>
   <% if @selectable %><td class="raa-select-cell"><label><%= check_box_tag "target_ids[]", row[:id], false, id: "raa-target-#{index}", form: "raa-selection", aria: { label: t("rails_ai_admin.resources.index.select_row", label: row[:label].to_s.truncate(120)) } %></label></td><% end %>
-  <% @columns.each do |field| %><td<% if field.name == @resource.title %> class="raa-cell-title"<% elsif RailsAiAdmin::Presentation::IndexSettings::COMPACT_TYPES.include?(field.scalar_type) %> class="raa-cell-compact"<% end %>><% if field.name == @resource.title %><%= link_to resource_path(resource: @resource.key, id: row[:id], **navigation_params), class: "raa-row-title" do %><% if row[:values].key?(field.name.to_s) && !RailsAiAdmin::Presentation::IndexSettings::SELF_LINKING_TYPES.include?(field.scalar_type) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% else %><%= row[:label] %><% end %><% end %><% elsif row[:values].key?(field.name.to_s) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% end %></td><% end %>
+  <% @columns.each do |field| %><td<% if field.name == @resource.title %> class="raa-cell-title"<% elsif RailsAiAdmin::Presentation::IndexSettings::COMPACT_TYPES.include?(field.scalar_type) %> class="<%= token_list("raa-cell-compact", "raa-cell-number": RailsAiAdmin::Field::NUMERIC_TYPES.include?(field.scalar_type)) %>"<% end %>><% if field.name == @resource.title %><%= link_to resource_path(resource: @resource.key, id: row[:id], **navigation_params), class: "raa-row-title" do %><% if row[:values].key?(field.name.to_s) && !RailsAiAdmin::Presentation::IndexSettings::SELF_LINKING_TYPES.include?(field.scalar_type) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% else %><%= row[:label] %><% end %><% end %><% elsif row[:values].key?(field.name.to_s) %><%= admin_field_value(field, row[:values][field.name.to_s], view: :index, record_id: row[:id]) %><% end %></td><% end %>
   <% if row_actions %><td class="raa-row-actions"><% unless title_column %><%= link_to t("rails_ai_admin.resources.index.view"), resource_path(resource: @resource.key, id: row[:id], **navigation_params), aria: { label: t("rails_ai_admin.resources.index.view_row", label: row[:label]) } %><% end %>
     <% if row[:editable] %><%= link_to t("rails_ai_admin.resources.edit"), edit_resource_path(resource: @resource.key, id: row[:id], **navigation_params), aria: { label: t("rails_ai_admin.resources.edit_title", label: row[:label]) } %><% end %></td><% end %>
 </tr><% end %></tbody></table></div>
-<% if @rows.empty? && !@omitted_rows %><p class="raa-empty"><%= t("rails_ai_admin.resources.index.empty") %></p><% end %>
+<% else %>
+  <%# Narrowed lists lead back to the whole list; an empty one to its first record. %>
+  <% narrowed = navigation_state.slice("q", "filter", "scope", "page").any? %>
+  <div class="raa-empty">
+    <p><%= t(narrowed ? "rails_ai_admin.resources.index.empty" : "rails_ai_admin.resources.index.empty_list") %></p>
+    <% if narrowed %><%= link_to t("rails_ai_admin.resources.index.reset"), resources_path(resource: @resource.key), class: "raa-button raa-secondary" %><% end %>
+  </div>
+<% end %>
 <%# With an exact count the list shows numbered pages; otherwise Previous/Next. %>
 <% last_page = @page.count && !@page.count_capped ? [ [ (@page.count - 1).div(@page.page_size) + 1, 1 ].max, 1000 ].min : nil %>
 <% if @page.number > 1 || @page.has_next %>

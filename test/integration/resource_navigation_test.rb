@@ -38,6 +38,24 @@ class ResourceNavigationTest < ActionDispatch::IntegrationTest
     assert_equal RailsAiAdmin::Navigation::Settings::ICONS, RailsAiAdmin::NavigationHelper::ICON_PATHS.keys
   end
 
+  def test_every_menu_entry_has_a_glyph_and_engine_glyphs_stay_out_of_the_resource_names
+    get "/backoffice/customers"
+    assert_response :success
+    links = css_select("#raa-menu a")
+    assert_operator links.size, :>=, 2
+    links.each { |link| assert_equal 1, link.css("svg[aria-hidden=true]").size, link.text.strip }
+    RailsAiAdmin::NavigationHelper::TOOL_ICON_PATHS.each_key do |name|
+      assert_raises(RailsAiAdmin::ConfigurationError) { RailsAiAdmin::Navigation::Settings.new(icon: name) }
+    end
+  end
+
+  def test_an_unavailable_record_page_leads_back_to_the_overview
+    get "/backoffice/customers/999999"
+    assert_response :not_found
+    assert_select "a[href^='/backoffice']", text: "Go to Overview"
+    assert_select "nav", count: 0
+  end
+
   def test_hidden_navigation_is_absent_from_sidebar_and_overview_but_direct_urls_keep_current_policy
     hidden = RailsAiAdmin::Navigation::Settings.new(group: "Hidden navigation group", hidden: true)
     TestResource.stub(:navigation, hidden) do

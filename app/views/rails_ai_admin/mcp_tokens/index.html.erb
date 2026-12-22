@@ -12,7 +12,7 @@
   </section>
 <% end %>
 <% if @problem %><p class="raa-notice raa-danger" role="alert"><%= @problem %></p><% end %>
-<%= form_with url: issue_mcp_token_path, method: :post, local: true, class: "raa-filters" do |form| %>
+<%= form_with url: issue_mcp_token_path, method: :post, local: true, class: "raa-filters raa-panel-form" do |form| %>
   <div class="raa-filter"><%= label_tag "raa-token-name", t("rails_ai_admin.mcp.name") %>
     <%= text_field_tag :name, nil, id: "raa-token-name", maxlength: 80, required: true, placeholder: t("rails_ai_admin.mcp.name_placeholder") %></div>
   <div class="raa-filter"><%= label_tag "raa-token-lifetime", t("rails_ai_admin.mcp.lifetime") %>
@@ -30,7 +30,7 @@
       <td><%= t("rails_ai_admin.mcp.modes.#{token.access_mode}") %></td>
       <td><%= admin_history_time(token.expires_at) %></td>
       <td><%= token.last_used_at ? admin_history_time(token.last_used_at) : "—" %></td>
-      <td><% if token.active? %><%= t("rails_ai_admin.mcp.active") %> <%= button_to t("rails_ai_admin.mcp.revoke"), revoke_mcp_token_path(id: token.id), method: :post, class: "raa-danger" %><% else %><%= token.revoked_at ? t("rails_ai_admin.mcp.revoked_mark") : t("rails_ai_admin.mcp.expired") %><% end %></td>
+      <td><% if token.active? %><div class="raa-actions"><%= admin_state_badge("active", t("rails_ai_admin.mcp.active")) %> <%= button_to t("rails_ai_admin.mcp.revoke"), revoke_mcp_token_path(id: token.id), method: :post, class: "raa-danger raa-compact" %></div><% else %><%= admin_state_badge("closed", token.revoked_at ? t("rails_ai_admin.mcp.revoked_mark") : t("rails_ai_admin.mcp.expired")) %><% end %></td>
     </tr><% end %></tbody>
   </table></div>
 <% end %>

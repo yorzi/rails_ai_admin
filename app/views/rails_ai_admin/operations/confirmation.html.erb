@@ -9,7 +9,7 @@
 </dl>
 <% if @proposal.changes.any? %>
   <h2><%= t("rails_ai_admin.surfaces.proposed_changes") %></h2>
-  <dl class="raa-details"><% @proposal.changes.each do |name, change| %><% field = @resource.fields.find { |entry| entry.name.to_s == name } %><dt><%= field.label %></dt><dd><%= field.format(change["before"], time_zone: @context.time_zone) %> → <%= field.format(change["after"], time_zone: @context.time_zone) %></dd><% end %></dl>
+  <dl class="raa-details"><% @proposal.changes.each do |name, change| %><% field = @resource.fields.find { |entry| entry.name.to_s == name } %><dt><%= field.label %></dt><dd><%= admin_change(field.format(change["before"], time_zone: @context.time_zone), field.format(change["after"], time_zone: @context.time_zone)) %></dd><% end %></dl>
 <% end %>
 <% if @definition.approval_mode == :separate_actor && @proposal.intent.actor_ref == @context.actor_ref %>
   <p class="raa-notice" role="status"><%= t("rails_ai_admin.surfaces.separate_actor_note") %></p>
@@ -34,7 +34,7 @@
     <%= hidden_field_tag :intent_ref, @proposal.intent.id, id: nil %>
     <%= hidden_field_tag :confirmed_input, @wire_input, id: nil %>
     <p><%= t("rails_ai_admin.operations.surface_offer") %></p>
-    <%= form.submit t("rails_ai_admin.operations.surface_continue"), name: nil %>
+    <%= form.submit t("rails_ai_admin.operations.surface_continue"), name: nil, class: "raa-secondary" %>
   <% end %>
 <% end %>
 </div>

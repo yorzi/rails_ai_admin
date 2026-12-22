@@ -72,7 +72,7 @@ Icons are optional **String** names from this fixed set:
 
 These are original project-owned SVG paths with fixed attributes, not arbitrary
 SVG/HTML, image URLs or a third-party icon registry. They are decorative;
-accessible link text remains the label. Unknown names or Symbol icon values
+accessible link text remains the label. A resource without an icon shows the grid. Unknown names or Symbol icon values
 fail configuration.
 
 ## Hide a Menu Item While Keeping Authorization Explicit

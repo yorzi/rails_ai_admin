@@ -26,6 +26,12 @@ async function tour(page) {
   const shot = async (name, options = {}) => {
     await page.evaluate(() => window.scrollTo(0, 0));
     shots.set(name, await page.screenshot({ animations: "disabled", ...options }));
+    // The docs home page shows the picture that matches the reader's color mode.
+    if (["list", "assistant", "history"].includes(name)) {
+      await page.emulateMedia({ colorScheme: "dark" });
+      shots.set(`${name}-dark`, await page.screenshot({ animations: "disabled", ...options }));
+      await page.emulateMedia({ colorScheme: "light" });
+    }
   };
   const signIn = async (role) => {
     await visit("/login");
@@ -226,7 +232,7 @@ async function tour(page) {
   const review = new URL(proposal.review_url);
   assert.equal(review.origin, origin);
   await visit(review.pathname);
-  await main.getByText("Hello → Proposed by MCP", { exact: true }).waitFor();
+  await main.locator(".raa-change").filter({ hasText: "Hello → Proposed by MCP" }).waitFor();
   await visit("/staff/articles/1");
   await heading("Hello").waitFor();
   await visit("/staff/mcp/tokens");

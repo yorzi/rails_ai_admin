@@ -16,7 +16,7 @@
 </nav>
 
 <% if @tasks.empty? %>
-  <p><%= t("rails_ai_admin.tasks.empty") %></p>
+  <div class="raa-empty"><p><%= t("rails_ai_admin.tasks.empty") %></p></div>
 <% else %>
   <div class="raa-table-scroll">
     <table>
@@ -36,9 +36,9 @@
           <tr>
             <th scope="row"><%= link_to task.title, admin_task_path(id: task.id) %></th>
             <td><%= t("rails_ai_admin.tasks.kinds.#{task.kind}", default: task.kind.humanize) %></td>
-            <td><%= t("rails_ai_admin.tasks.statuses.#{status}", default: status.humanize) %></td>
+            <td><%= admin_state_badge(status, t("rails_ai_admin.tasks.statuses.#{status}", default: status.humanize)) %></td>
             <td><%= @actor_labels[task.created_by_actor_ref] %></td>
-            <td><%= task.updated_at.in_time_zone(@context.time_zone).strftime("%Y-%m-%d %H:%M") %></td>
+            <td class="raa-cell-compact"><%= admin_short_time(task.updated_at) %></td>
           </tr>
         <% end %>
       </tbody>

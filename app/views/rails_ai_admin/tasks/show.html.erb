@@ -9,7 +9,7 @@
 <%= turbo_frame_tag "raa_task_workspace", data: (@polling ? { controller: "raa-poll", raa_poll_url_value: admin_task_path(id: @task.id) } : {}) do %>
   <dl class="raa-details">
     <dt><%= t("rails_ai_admin.tasks.columns.status") %></dt>
-    <dd><strong<% if @polling %> data-raa-pending="waiting"<% end %>><%= t("rails_ai_admin.tasks.statuses.#{@effective_status}", default: @effective_status.humanize) %></strong></dd>
+    <dd><%= admin_state_badge(@effective_status, t("rails_ai_admin.tasks.statuses.#{@effective_status}", default: @effective_status.humanize), **(@polling ? { raa_pending: "waiting" } : {})) %></dd>
     <dt><%= t("rails_ai_admin.tasks.columns.kind") %></dt>
     <dd><%= t("rails_ai_admin.tasks.kinds.#{@task.kind}", default: @task.kind.humanize) %></dd>
     <dt><%= t("rails_ai_admin.tasks.columns.proposed_by") %></dt>
@@ -24,7 +24,7 @@
     <% end %>
     <% if @effective_status == "awaiting_approval" && @task.expires_at %>
       <dt><%= t("rails_ai_admin.tasks.expires") %></dt>
-      <dd><%= @task.expires_at.in_time_zone(@context.time_zone).strftime("%Y-%m-%d %H:%M") %></dd>
+      <dd><%= admin_short_time(@task.expires_at) %></dd>
     <% end %>
   </dl>
 
@@ -85,7 +85,7 @@
             <dl class="raa-details">
               <% target.changes.each do |change| %>
                 <dt><%= change.field.label %></dt>
-                <dd><%= change.field.format(change.before, time_zone: @context.time_zone) %> → <%= change.field.format(change.after, time_zone: @context.time_zone) %></dd>
+                <dd><%= admin_change(change.field.format(change.before, time_zone: @context.time_zone), change.field.format(change.after, time_zone: @context.time_zone)) %></dd>
               <% end %>
             </dl>
           <% else %>
@@ -124,7 +124,7 @@
         <dl class="raa-details">
           <% @undo_review.changes.each do |change| %>
             <dt><%= change.field.label %></dt>
-            <dd><%= change.field.format(change.before, time_zone: @context.time_zone) %> → <%= change.field.format(change.after, time_zone: @context.time_zone) %></dd>
+            <dd><%= admin_change(change.field.format(change.before, time_zone: @context.time_zone), change.field.format(change.after, time_zone: @context.time_zone)) %></dd>
           <% end %>
         </dl>
       <% else %>
@@ -143,7 +143,7 @@
       <ol>
         <% @events.each do |event| %>
           <li>
-            <span><%= event.created_at.in_time_zone(@context.time_zone).strftime("%Y-%m-%d %H:%M:%S") %></span> —
+            <%= admin_history_time(event.created_at) %> —
             <strong><%= @actor_labels[event.actor_ref] %></strong>:
             <%= event.message %>
           </li>

@@ -22,7 +22,7 @@
       <% changes = admin_surface_changes(review, active_wire) %>
       <% if changes.any? %>
         <h3><%= t("rails_ai_admin.surfaces.proposed_changes") %></h3>
-        <dl class="raa-details"><% changes.each do |field, before, after| %><dt><%= field.label %></dt><dd><%= before %> → <%= after %></dd><% end %></dl>
+        <dl class="raa-details"><% changes.each do |field, before, after| %><dt><%= field.label %></dt><dd><%= admin_change(before, after) %></dd><% end %></dl>
       <% end %>
 
       <% separate_self = review.definition.approval_mode == :separate_actor && ((run.respond_to?(:proposed_by_actor_ref) && run.proposed_by_actor_ref.presence) || run.actor_ref) == review.access.context.actor_ref %>

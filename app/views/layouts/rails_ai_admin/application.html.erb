@@ -41,18 +41,18 @@
       <button type="button" class="raa-menu-toggle raa-secondary" hidden aria-expanded="false" aria-controls="raa-menu" data-raa-menu-target="toggle" data-action="raa-menu#toggle"><%= t("rails_ai_admin.layout.menu") %></button>
       <div id="raa-menu" class="raa-menu" data-raa-menu-target="menu">
         <div class="raa-nav-primary">
-          <%= link_to t("rails_ai_admin.layout.overview"), root_path, aria: { current: (controller_path == "rails_ai_admin/dashboard" ? "page" : nil) } %>
+          <%= link_to root_path, aria: { current: (controller_path == "rails_ai_admin/dashboard" ? "page" : nil) } do %><%= navigation_icon("overview") %><span><%= t("rails_ai_admin.layout.overview") %></span><% end %>
         </div>
         <%= render "rails_ai_admin/shared/navigation", groups: resource_navigation %>
         <% show_jobs = collection_jobs_available? %>
         <% if assistant_available? || tasks_available? || show_jobs || audit_log_available? %>
           <div class="raa-nav-group" role="group" aria-labelledby="raa-nav-tools">
             <h2 id="raa-nav-tools" class="raa-nav-group-label"><%= t("rails_ai_admin.layout.admin_tools") %></h2>
-            <% if assistant_available? %><%= link_to t("rails_ai_admin.layout.assistant"), assistant_path, aria: { current: (controller_path == "rails_ai_admin/assistant" ? "location" : nil) } %><% end %>
-            <% if tasks_available? %><%= link_to tasks_nav_label, admin_tasks_path, aria: { current: (controller_path == "rails_ai_admin/tasks" ? "location" : nil) } %><% end %>
-            <% if show_jobs %><%= link_to t("rails_ai_admin.layout.collection_jobs"), collection_jobs_path, aria: { current: (controller_path == "rails_ai_admin/collection_jobs" ? "location" : nil) } %><% end %>
-            <% if audit_log_available? %><%= link_to t("rails_ai_admin.layout.audit_log"), audit_log_path, aria: { current: (controller_path == "rails_ai_admin/audit" ? "location" : nil) } %><% end %>
-            <% if RailsAiAdmin.configuration.mcp && assistant_available? %><%= link_to t("rails_ai_admin.mcp.nav"), mcp_tokens_path, aria: { current: (controller_path == "rails_ai_admin/mcp_tokens" ? "location" : nil) } %><% end %>
+            <% if assistant_available? %><%= link_to assistant_path, aria: { current: (controller_path == "rails_ai_admin/assistant" ? "location" : nil) } do %><%= navigation_icon("assistant") %><span><%= t("rails_ai_admin.layout.assistant") %></span><% end %><% end %>
+            <% if tasks_available? %><%= link_to admin_tasks_path, aria: { current: (controller_path == "rails_ai_admin/tasks" ? "location" : nil) } do %><%= navigation_icon("tasks") %><span><%= tasks_nav_label %></span><% end %><% end %>
+            <% if show_jobs %><%= link_to collection_jobs_path, aria: { current: (controller_path == "rails_ai_admin/collection_jobs" ? "location" : nil) } do %><%= navigation_icon("jobs") %><span><%= t("rails_ai_admin.layout.collection_jobs") %></span><% end %><% end %>
+            <% if audit_log_available? %><%= link_to audit_log_path, aria: { current: (controller_path == "rails_ai_admin/audit" ? "location" : nil) } do %><%= navigation_icon("audit") %><span><%= t("rails_ai_admin.layout.audit_log") %></span><% end %><% end %>
+            <% if RailsAiAdmin.configuration.mcp && assistant_available? %><%= link_to mcp_tokens_path, aria: { current: (controller_path == "rails_ai_admin/mcp_tokens" ? "location" : nil) } do %><%= navigation_icon("mcp") %><span><%= t("rails_ai_admin.mcp.nav") %></span><% end %><% end %>
           </div>
         <% end %>
       </div>
