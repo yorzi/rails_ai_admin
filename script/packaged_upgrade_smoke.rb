@@ -35,6 +35,8 @@ Dir.mktmpdir("raa-upgrade-") do |app|
     gemfile = File.join(app, "Gemfile")
     [
       [ "webmock", "3.41.0", "~> 3.0", "RAA_UPGRADE_WEBMOCK_GEM", "9648ac9f83881790f562130d04cf54d74c4bd5e90740c519535b14da0757ee74" ],
+      # WebMock 3 needs hashdiff 1. The tagged Gemfile does not name it.
+      [ "hashdiff", "1.3.0", nil, "RAA_UPGRADE_HASHDIFF_GEM", "0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649" ],
       [ "rails_tool_views", "1.0.2", "1.0.2", "RAA_UPGRADE_TOOL_VIEWS_GEM", "3d169601f62005fff6e510b604e377585edc308b31c92a4df6cc21b3a0789d50" ]
     ].each do |name, release, requirement, variable, sha256|
       published = ENV.fetch(variable) do
@@ -47,6 +49,10 @@ Dir.mktmpdir("raa-upgrade-") do |app|
       package.extract_files(File.join(app, name))
       File.write(File.join(app, name, "#{name}.gemspec"), package.spec.to_ruby)
       source = File.read(gemfile)
+      unless requirement
+        File.write(gemfile, %(#{source}gem "#{name}", "#{release}", path: "#{name}"\n))
+        next
+      end
       declaration = %(gem "#{name}", "#{requirement}")
       abort "Unexpected #{name} dependency in v0.5.0" unless source.include?(declaration)
       File.write(gemfile, source.sub(declaration, %(#{declaration}, path: "#{name}")))
