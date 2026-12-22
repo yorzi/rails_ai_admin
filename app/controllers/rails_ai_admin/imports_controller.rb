@@ -3,6 +3,9 @@
 module RailsAiAdmin
   # Upload a CSV file, check it, then create one record per row.
   class ImportsController < ApplicationController
+    # Failed rows listed with their reason; the download has every row.
+    FAILURES_SHOWN = 50
+
     before_action :load_import
 
     before_action :load_draft, only: %i[show update confirm suggest failed retry_failed cancel]
@@ -13,6 +16,7 @@ module RailsAiAdmin
       @preview = @review.preview(@draft) if @draft.status == "draft"
       if @draft.try(:execution_zone)
         @counts = @draft.rows.group(:status).count
+        @failures = @draft.rows.where(status: "failed").order(:number).limit(FAILURES_SHOWN).pluck(:number, :error_code)
         @cancelled_count = Presentation::ImportBatch.cancelled_rows(@draft).count
       end
     end

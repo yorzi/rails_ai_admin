@@ -191,6 +191,9 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
       assert_includes response.body, %("Cannot save","-5")
       refute_includes response.body, "Batch 1"
       get path
+      assert_select "caption", text: "Why rows failed"
+      assert_select "th[scope=row]", text: "102"
+      assert_select "td", text: /Some values need attention/
       retry_token = css_select("form[action$='/retry'] input[name=review_digest]").first["value"]
       post "#{path}/retry", params: { review_digest: retry_token }
       assert_response :see_other

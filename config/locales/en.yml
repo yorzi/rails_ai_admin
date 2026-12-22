@@ -186,6 +186,8 @@ en:
       batch_status: "%{pending} waiting · %{failed} failed · %{skipped} skipped"
       batch_refresh: Refresh progress
       batch_download: Download failed rows
+      failures: Why rows failed
+      failures_limited: "The first %{count} failed rows. Download the file for all of them."
       batch_retry: Retry failed rows
       batch_stop: Stop remaining rows
       batch_stopped:
