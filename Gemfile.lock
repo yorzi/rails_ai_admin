@@ -282,7 +282,7 @@ GEM
     rails-html-sanitizer (1.7.2)
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
-    rails_tool_views (1.0.2)
+    rails_tool_views (1.1.0)
       cgi (>= 0.4.2, < 1)
       erb (>= 6.0.4, < 7)
       json_schemer (~> 2.5)
@@ -437,7 +437,7 @@ DEPENDENCIES
   puma (~> 8.2)
   pundit (~> 2.5)
   rails_ai_admin!
-  rails_tool_views (~> 1.0.2)
+  rails_tool_views (>= 1.0.2, < 1.2)
   rake (~> 13.0)
   rubocop-rails-omakase (~> 1.1)
   ruby_llm (>= 2.2.0, < 3)
@@ -557,7 +557,7 @@ CHECKSUMS
   rails-dom-testing (2.3.0) sha256=8acc7953a7b911ca44588bf08737bc16719f431a1cc3091a292bca7317925c1d
   rails-html-sanitizer (1.7.2) sha256=a21ef45b7a6639fc8e2282473c547514cb86ae271616162a946bf89148fa2424
   rails_ai_admin (1.0.0.rc2.dev)
-  rails_tool_views (1.0.2) sha256=3d169601f62005fff6e510b604e377585edc308b31c92a4df6cc21b3a0789d50
+  rails_tool_views (1.1.0) sha256=d5322f73cceff4bf43de96ff46308d8cba6d15eaff5e4925a604d6fab182b4af
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701

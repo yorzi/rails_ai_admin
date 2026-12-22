@@ -36,13 +36,13 @@ end
 FileUtils.rm_f(File.join(target, "config/initializers/ruby_llm.rb"))
 %w[product_chat product_message].each { |name| FileUtils.cp(File.join(source, "app/models/#{name}.rb"), File.join(target, "app/models/#{name}.rb")) }
 # Re-run the released installer against the host's existing custom named mount.
-# 1.0.2 must preserve the route; do not restore it to hide a regression.
+# 1.1.0 must preserve the route; do not restore it to hide a regression.
 routes_file = File.join(target, "config/routes.rb")
 routes_before = File.binread(routes_file)
 run!(env, target, "bundle", "exec", "rails", "generate", "rails_tool_views:install", "--force")
 raise "Dependency installer changed the existing custom mount" unless File.binread(routes_file) == routes_before
 FileUtils.rm_f(File.join(target, "config/initializers/rails_tool_views.rb"))
-run!(env, target, "bundle", "exec", "rails", "runner", "raise unless Gem.loaded_specs.fetch('rails_tool_views').version.to_s == '1.0.2'; raise unless Rails.application.routes.url_helpers.rails_tool_views_path == '/product_surfaces'")
+run!(env, target, "bundle", "exec", "rails", "runner", "raise unless Gem.loaded_specs.fetch('rails_tool_views').version.to_s == '1.1.0'; raise unless Rails.application.routes.url_helpers.rails_tool_views_path == '/product_surfaces'")
 # The generator never overwrites, so remove its earlier outputs that the spec
 # host does not provide itself: each run checks this package's templates.
 %w[app/rails_ai_admin/admin_policy_adapter.rb test/rails_ai_admin/access_test.rb].each do |path|

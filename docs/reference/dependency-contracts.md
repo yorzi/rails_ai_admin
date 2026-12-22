@@ -1,7 +1,7 @@
 # Dependency integration boundaries
 
 This record distinguishes selected package contracts, unresolved integration
-constraints and resolved reports. The selected rails_tool_views 1.0.2 fixes the
+constraints and resolved reports. rails_tool_views 1.0.2 fixes the
 previous custom-mount installer defect and clarifies its host-owned shared runtime.
 DEP-001 and DEP-006 are closed; full admin Surface/continuation acceptance remains
 future product work. Local admin mistakes are not upstream defects.
@@ -9,7 +9,7 @@ future product work. Local admin mistakes are not upstream defects.
 | Dependency line | Current consumption boundary |
 | --- | --- |
 | Rails 7.0.10+, 7.1.6+, 7.2.4+, 8.1.4.1+ (within each minor) | Isolated engine, Active Record, controller/view/job infrastructure |
-| rails_tool_views `~> 1.0.2` | Opt-in admin review Surface through admin-owned endpoints and the public API (ADR 0020); assistant proposals present it and continue through the admin inbox, not `deliver` (ADR 0022) |
+| rails_tool_views `>= 1.0.2, < 1.2` | Opt-in admin review Surface through admin-owned endpoints and the public API (ADR 0020); assistant proposals present it and continue through the admin inbox, not `deliver` (ADR 0022) |
 | RubyLLM `>= 2.2.0, < 3` | Opt-in admin Chat on Engine-owned tables with `acts_as_chat`/`acts_as_message`, a per-request `RubyLLM.context` and shared ToolCall/Usage tables (ADR 0022); offline fixtures, plus one live run per model family through the OpenRouter provider on 2026-11-03 |
 | Pundit 2.5.x / Devise 5.0.4 | Optional host authorization/authentication examples; not runtime requirements |
 | turbo-rails `~> 2.0`, stimulus-rails `~> 1.3` | Bounded Rails integration dependencies; admin ships prebuilt frontend |
@@ -46,6 +46,11 @@ handler and instead admits a continuation turn into its own inbox inside the
 same Surface transaction (ADR 0022). This is a recorded integration constraint,
 not a reported defect; a per-call adapter or status option would let a future
 release use `deliver` without host globals.
+
+Version 1.1.0 adds `record_pending_without_adapter`. It keeps such interactions
+pending, but it is one more process-wide setting that belongs to the host. The
+admin does not set it and keeps its own inbox. The findings DEP-008 to DEP-013
+below were rechecked against the 1.1.0 source on 2026-12-22 and still apply.
 
 Owning released sources:
 

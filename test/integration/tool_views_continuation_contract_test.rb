@@ -3,7 +3,7 @@
 require "test_helper"
 require "support/application"
 
-# Characterizes released rails_tool_views 1.0.2 continuation behavior that the
+# Characterizes released rails_tool_views (1.0.2 and 1.1.0) continuation behavior that the
 # admin's shared-mode design depends on (DEP-013). When upstream changes it,
 # this test fails and the continuation decision in ADR 0022 must be revisited.
 class ToolViewsContinuationContractTest < ActiveSupport::TestCase

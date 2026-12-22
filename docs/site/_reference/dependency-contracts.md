@@ -20,7 +20,7 @@ After reading this guide, you will know:
 ## Use Released Dependency Lines
 
 The 1.0 engine accepts Rails 7.0.10+, 7.1.6+, 7.2.4+ and 8.1.4.1+ within those minor series. Pin JSON to 2.13 or newer within 2.x on Rails 7. The gem bounds `turbo-rails` to 2.x and
-`stimulus-rails` to 1.x. The optional `rails_tool_views` (1.0.2 through below 1.1) and
+`stimulus-rails` to 1.x. The optional `rails_tool_views` (1.0.2 through below 1.2) and
 RubyLLM (2.2.0 through below 3) come from your Gemfile and are checked at boot. Refer to the lockfile for the exact resolved graph. A
 candidate range does not prove all future versions in that range are compatible.
 
@@ -33,7 +33,7 @@ in the selected released package.
 
 ## Adopt the Host-Owned Shared Runtime
 
-The selected `rails_tool_views` 1.0.2 Configuration guide explicitly documents one
+The `rails_tool_views` Configuration guide has documented, since 1.0.2, one
 configuration, registry and mount per process. The host owns `scope_resolver`,
 `parent_controller`, `agent_adapter` and `auto_deliver`; action forms use the named
 `rails_tool_views` mount. A registering gem uses its own component-key prefix and
@@ -41,7 +41,7 @@ declares the host scope/policy/adapter contract instead of overwriting globals.
 
 DEP-001 is closed as this documented contract. The release adds no isolated
 runtime configuration. The current admin preserves the host product's settings;
-admin assistant proposals continue through the admin's own turn inbox rather than `deliver`, because a 1.0.2 interaction is skipped unless a process-wide agent adapter is set.
+admin assistant proposals continue through the admin's own turn inbox rather than `deliver`, because an interaction is skipped unless the host sets a process-wide agent adapter. Version 1.1.0 adds `record_pending_without_adapter`, which is also process-wide, so the admin leaves it to the host.
 The dependency's stable core does not make the experimental adapter stable.
 
 ## Preserve an Existing Surface Mount
@@ -97,8 +97,8 @@ proposing a dependency fix.
 
 ## Open Integration Findings
 
-Integrating the admin review Surface with rails_tool_views 1.0.2 surfaced five
-gaps, all worked around through public APIs and covered by tests:
+Integrating the admin review Surface with rails_tool_views 1.0.2 surfaced the
+gaps below. They still apply to 1.1.0 and are worked around through public APIs and covered by tests:
 
 * DEP-008: `reset_registry!` removes every gem's components and there is no
   registered/replace API; the admin re-registers a constant contract lazily.
