@@ -102,7 +102,7 @@
 .raa input:not([type="submit"],[type="checkbox"],[type="radio"]),.raa textarea,.raa select { font:inherit; color:var(--raa-text); background:var(--raa-panel); border:1px solid var(--raa-control-line); border-radius:.5rem; padding:.45rem .7rem; min-height:var(--raa-control); max-width:100%; }
 .raa input::placeholder,.raa textarea::placeholder { color:var(--raa-muted); opacity:1; }
 .raa input:is([type="checkbox"],[type="radio"]) { accent-color:var(--raa-brand); inline-size:1rem; block-size:1rem; margin:0; flex:none; }
-.raa [aria-invalid="true"] { border-color:var(--raa-danger); }
+.raa [aria-invalid="true"],.raa input[aria-invalid="true"] { border-color:var(--raa-danger); }
 .raa .raa-field { margin:1.25rem 0; max-width:40rem; }
 .raa .raa-field label { display:block; margin-bottom:.35rem; font-weight:600; }
 .raa .raa-field input:not([type="checkbox"],[type="radio"]),.raa .raa-field textarea,.raa .raa-field select { width:100%; }
@@ -390,7 +390,6 @@
 .raa .raa-drawer-title { margin:0; font-size:1rem; }
 .raa .raa-drawer-controls { display:flex; align-items:center; gap:.4rem; }
 .raa .raa-drawer-link { font-size:.875rem; }
-.raa .raa-drawer-pin,.raa .raa-drawer-close { min-height:2rem; padding:.2rem .55rem; font-size:.8125rem; }
 .raa .raa-drawer-context { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .6rem; padding:.55rem 1rem; border-bottom:1px solid var(--raa-line); background:var(--raa-bg); font-size:.8125rem; }
 .raa .raa-drawer-context[hidden] { display:none; }
 .raa .raa-context-chip { display:inline-flex; align-items:center; gap:.35rem; max-width:100%; padding:.15rem .5rem; border:1px solid var(--raa-control-line); border-radius:999px; background:var(--raa-panel); }
@@ -408,9 +407,9 @@
 .raa .raa-drawer-recent-heading { margin:.5rem 0 0; font-size:.875rem; color:var(--raa-muted); }
 .raa .raa-drawer-recent { margin:0; padding-inline-start:1.1rem; display:grid; gap:.35rem; font-size:.875rem; }
 /* Read-only interactive Tool Views (E03): RecordCard, RecordTable, MetricCard. */
-.raa .raa-surface-card { display:grid; gap:.55rem; }
-.raa .raa-surface-card-header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.35rem .75rem; }
-.raa .raa-surface-card-header h3 { margin:0; font-size:1rem; }
+.raa :is(.raa-surface-card,.raa-read-surface) { display:grid; gap:.55rem; }
+.raa :is(.raa-surface-card-header,.raa-surface-header) { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.35rem .75rem; }
+.raa :is(.raa-surface-card-header,.raa-surface-header) h3 { margin:0; font-size:1rem; }
 .raa .raa-surface-badge { display:inline-block; padding:.1rem .45rem; border:1px solid var(--raa-line); border-radius:999px; font-size:.75rem; color:var(--raa-muted); }
 .raa .raa-surface-meta,.raa .raa-surface-empty { margin:0; font-size:.8125rem; color:var(--raa-muted); }
 .raa .raa-surface-card-footer { margin:0; font-size:.875rem; }
@@ -536,7 +535,7 @@
 .raa :is(.raa-entries,.raa-association > ul) { list-style:none; margin:.5rem 0; padding:0; }
 .raa .raa-entries { margin-top:1rem; border:1px solid var(--raa-line); border-radius:var(--raa-radius); background:var(--raa-panel); }
 .raa :is(.raa-entries,.raa-association > ul) > li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem 1rem; padding:.55rem 0; }
-.raa .raa-entries > li { padding-inline:1rem; }
+.raa ul.raa-entries > li { padding-inline:1rem; }
 .raa :is(.raa-entries,.raa-association > ul) > li + li { border-top:1px solid var(--raa-line); }
 .raa :is(.raa-entries,.raa-association > ul) > li > a { text-decoration-color:transparent; font-weight:600; }
 .raa :is(.raa-entries,.raa-association > ul) > li > a:is(:hover,:focus-visible) { text-decoration-color:currentColor; }
@@ -562,6 +561,7 @@
 /* A mouse needs less room than a finger. */
 @media (pointer:fine) and (min-width:769px) {
   .raa { --raa-control:2.375rem; }
+  .raa button:is(.raa-drawer-pin,.raa-drawer-close) { min-height:2rem; padding:.2rem .55rem; font-size:.8125rem; }
   .raa .raa-table-scroll .raa-select-cell label { min-height:2.5rem; }
 }
 /* The menu stays beside a long list. */
