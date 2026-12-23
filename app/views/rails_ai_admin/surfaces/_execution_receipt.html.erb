@@ -3,7 +3,7 @@
   <div class="raa-read-surface raa-execution-receipt">
     <div class="raa-surface-header">
       <h3><%= receipt.operation_label %> — <%= receipt.record_label %></h3>
-      <span class="raa-surface-badge"><%= admin_state_name(receipt.run.status) %></span>
+      <%= admin_state_badge(receipt.run.status) %>
     </div>
     <% if receipt.changed_fields.any? %>
       <p class="raa-surface-meta"><%= t("rails_ai_admin.history.fields") %>: <%= receipt.changed_fields.join(", ") %></p>

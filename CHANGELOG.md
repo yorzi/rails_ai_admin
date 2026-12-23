@@ -7,7 +7,7 @@
 - A single-line input with an error has a red border, as text areas and selects already did.
 - Rows in the job and conversation lists keep their side padding instead of touching the border.
 - **Pin** and close in the assistant drawer are compact with a mouse. For touch they keep their size.
-- Execution receipts and task progress cards lay out their title and status as a header row, like the other assistant cards.
+- Execution receipts and task progress cards lay out their title and status as a header row, like the other assistant cards. Their status has a color, as in the task list.
 
 ## 1.0.0.rc2 (2026-12-22)
 

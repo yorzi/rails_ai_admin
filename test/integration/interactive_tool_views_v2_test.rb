@@ -263,7 +263,7 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
       )
       get "/backoffice/assistant/surfaces/#{receipt_surface.id}"
       assert_response :success
-      assert_select ".raa-execution-receipt"
+      assert_select ".raa-execution-receipt .raa-surface-header .raa-badge[data-tone=success]", text: "Succeeded"
       assert_includes response.body, "points_verified"
       assert_includes response.body, "Pending: 1"
 
@@ -296,7 +296,7 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
 
       get "/backoffice/assistant/surfaces/#{progress_surface.id}"
       assert_response :success
-      assert_select ".raa-task-progress"
+      assert_select ".raa-task-progress .raa-surface-header .raa-badge[data-tone=progress]", text: "Executing"
       assert_includes response.body, task.title
 
       post "/backoffice/assistant/surfaces/#{progress_surface.id}/actions", params: {
@@ -308,6 +308,14 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
       }
       assert_response :see_other
       assert_equal "cancelled", task.reload.status
+
+      # A failure differs from a success in color as well as in its word.
+      { "failed" => "danger", "partially_failed" => "warning", "cancelled" => "neutral" }.each do |status, tone|
+        task.update!(status: status)
+        get "/backoffice/assistant/surfaces/#{progress_surface.id}"
+        assert_response :success
+        assert_select ".raa-task-progress .raa-badge[data-tone=#{tone}]", text: status.humanize
+      end
     end
   end
 
