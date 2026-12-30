@@ -485,7 +485,9 @@ record, list or selection page the drawer shows the page as a removable chip:
 - **Following page** means the chip changes as you move between pages.
 - **Pin context** keeps the current chip while you navigate. **×** removes it.
 - The conversation stays open in the drawer as you navigate, and **Open full
-  conversation** shows it on the assistant page.
+  conversation** shows it on the assistant page. On a narrow screen the drawer
+  covers the page, so it closes when you follow a link. Open it again to
+  continue the same conversation.
 
 The chip carries an encrypted page context token bound to the person, tenant and
 `security_version`, valid for one hour. Each message resolves it again under

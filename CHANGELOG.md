@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- On phones and narrow windows, the open assistant no longer covers every page you open next. It closes when you follow a link and keeps the conversation. Beside the page on wide screens it stays open as before.
 - A single-line input with an error has a red border, as text areas and selects already did.
 - Rows in the job and conversation lists keep their side padding instead of touching the border.
 - **Pin** and close in the assistant drawer are compact with a mouse. For touch they keep their size.
