@@ -225,6 +225,13 @@ en:
       confirm_count:
         one: Confirm creation of 1 record
         other: "Confirm creation of %{count} records"
+      blocked:
+        suggestions: Update the preview to check the rows with the suggested columns.
+        mapping: Map at least one column to a field, then update the preview.
+        empty: No rows are selected. Include at least one row, then update the preview.
+        rows:
+          one: 1 selected row needs correction. Exclude it and update the preview, or correct the file and upload it again.
+          other: "%{count} selected rows need correction. Exclude them and update the preview, or correct the file and upload it again."
       selection_summary: "%{selected} of %{total} rows selected."
       invalid_summary:
         one: 1 selected row needs correction.

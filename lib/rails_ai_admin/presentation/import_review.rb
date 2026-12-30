@@ -67,6 +67,16 @@ module RailsAiAdmin
         raise AccessDenied
       end
 
+      # Why the reviewed rows cannot be created yet, as a message key and count,
+      # or nil when they can. The page keeps its last step visible and says this.
+      def blocker(draft, preview, suggested: false)
+        return [ :suggestions, 0 ] if suggested
+        return if preview.ready
+        return [ :mapping, 0 ] if draft.mapping.empty?
+        return [ :empty, 0 ] if preview.selected.empty?
+        [ :rows, preview.selected.count { |row| !row.result.success? } ]
+      end
+
       def revise!(draft, digest, mapping:, excluded:, match_field:, duplicates:)
         with_draft_lock(draft) do
           current = preview(draft)
