@@ -1,0 +1,84 @@
+/* Generated from tokens.json by src/build.mjs. */
+.raa {
+  --raa-bg: #eceef4;
+  --raa-panel: #ffffff;
+  --raa-subtle: #f4f5fa;
+  --raa-accent: #e4e2fa;
+  --raa-text: #1c1e2e;
+  --raa-muted: #525a6e;
+  --raa-line: #dadde7;
+  --raa-control-line: #767e93;
+  --raa-brand: #5046a4;
+  --raa-on-brand: #ffffff;
+  --raa-proposed: #704800;
+  --raa-proposed-line: #a56b0c;
+  --raa-proposed-bg: #fff6df;
+  --raa-running: #1f5a9c;
+  --raa-danger: #a42643;
+  --raa-on-danger: #ffffff;
+  --raa-danger-bg: #fdf0f2;
+  --raa-success: #1b6b47;
+  --raa-warning: #855008;
+  --raa-focus: #7341c6;
+  --raa-control: 2.25rem;
+  --raa-control-touch: 2.75rem;
+  --raa-row: 2.625rem;
+  --raa-rail: 14.5rem;
+  --raa-aside: 20rem;
+  --raa-panel-width: 25rem;
+  --raa-radius: .75rem;
+  --raa-radius-slip: .5rem;
+  --raa-radius-control: .375rem;
+  --raa-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --raa-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+html:not([data-theme=light]) .raa {
+  --raa-bg: #101118;
+  --raa-panel: #1a1c27;
+  --raa-subtle: #232634;
+  --raa-accent: #35314f;
+  --raa-text: #efeff7;
+  --raa-muted: #b6bacd;
+  --raa-line: #363949;
+  --raa-control-line: #84889f;
+  --raa-brand: #c3bcff;
+  --raa-on-brand: #201b39;
+  --raa-proposed: #f3d08a;
+  --raa-proposed-line: #cf9f49;
+  --raa-proposed-bg: #2d2617;
+  --raa-running: #93c3f7;
+  --raa-danger: #ff9fac;
+  --raa-on-danger: #28121a;
+  --raa-danger-bg: #361c23;
+  --raa-success: #7fd6a8;
+  --raa-warning: #f0c078;
+  --raa-focus: #e3b2ff;
+  color-scheme: dark;
+}
+}
+/* The review toolbar's Theme menu. The product follows the system only. */
+html[data-theme=dark] .raa {
+  --raa-bg: #101118;
+  --raa-panel: #1a1c27;
+  --raa-subtle: #232634;
+  --raa-accent: #35314f;
+  --raa-text: #efeff7;
+  --raa-muted: #b6bacd;
+  --raa-line: #363949;
+  --raa-control-line: #84889f;
+  --raa-brand: #c3bcff;
+  --raa-on-brand: #201b39;
+  --raa-proposed: #f3d08a;
+  --raa-proposed-line: #cf9f49;
+  --raa-proposed-bg: #2d2617;
+  --raa-running: #93c3f7;
+  --raa-danger: #ff9fac;
+  --raa-on-danger: #28121a;
+  --raa-danger-bg: #361c23;
+  --raa-success: #7fd6a8;
+  --raa-warning: #f0c078;
+  --raa-focus: #e3b2ff;
+  color-scheme: dark;
+}
