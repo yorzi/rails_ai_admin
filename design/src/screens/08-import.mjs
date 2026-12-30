@@ -41,9 +41,9 @@ export default {
   notes: [
     { t: "One way forward", d: "Check file and Review CSV import merge into one step, because the review already includes the check. The template link stays beside it." },
     { t: "Matching is a table", d: "File column with real examples, then the target field. Five columns take 335px, against 621px today. A column left out is dimmed and says so." },
-    { t: "AI help is second to the person’s own work", d: "Today the AI button is the first filled button on the page, and pressing it looks required. It becomes a quiet action. Suggestions are pencil: dashed selects, applied only by Update preview. The notice states exactly what left the server." },
+    { t: "AI help is second to the person’s own work", d: "It used to be the first filled button on the page, so pressing it looked required. Now it is a quiet action. Suggestions are pencil: dashed selects, applied only by Update preview. The notice states exactly what left the server." },
     { t: "Errors live in their cell", d: "Row, column, value, reason. Import is a tick to include, not a tick to exclude, so the row state reads the same as in every other table. Rows with problems sort first when there are more than 25. Cells that start with a formula character are marked." },
-    { t: "The final button is always there and says why it waits", d: "Today it is missing until every selected row is valid, with no explanation. Here it is disabled, described by the sentence next to it, and that sentence names the row and the two ways to fix it." },
+    { t: "The final button is always there and says why it waits", d: "It used to be missing until every selected row was valid. Now it is disabled, described by the sentence next to it, and that sentence names the row and the two ways to fix it." },
     { t: "Finish with the file that needs work", d: "The failed rows download as a CSV with a reason column, ready to correct and import again. Batches over 100 rows run in the background and appear in Reviews; smaller ones finish on this page." },
   ],
 };

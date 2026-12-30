@@ -1,14 +1,15 @@
 # What is wrong today
 
-Checked on 30 December 2026 against commit 79ec685, by running `bin/demo` as Admin and Reviewer in Chromium and reading the templates. Positions are pixels from the top of the page at 1280×900, or 390×844 on a phone. This is one reviewer’s pass, not user research. Findings marked **fix now** are small, independent of the redesign and worth doing for 1.0.
+Checked on 30 December 2026 against commit 79ec685, by running `bin/demo` as Admin and Reviewer in Chromium and reading the templates. Positions are pixels from the top of the page at 1280×900, or 390×844 on a phone. This is one reviewer’s pass, not user research. Findings 1, 2, 10 and 11 did not need the redesign and were fixed on this branch after the audit; each says how. The rest of the text describes the admin as it was.
 
 ## Blocks a task
 
-**1. Two-person approvals expire before a second person can act. Fix now.**
-`Runner` and `Collections::Runner` set `expires_at` from `intent_ttl` for every proposal, whatever its approval mode. The default is 15 minutes (`lib/rails_ai_admin/configuration.rb:90`) and the maximum is 60 (`:139`). A task copies that time (`tasks/coordinator.rb`). In the demo, a proposal made at 13:53 expired at 14:08. Recipes have the same limit, so work proposed at night has expired by morning. → [Reviews, note 4](screens/06-reviews.html#note-4)
+**1. Two-person approvals expire before a second person can act. Fixed.**
+`Runner` and `Collections::Runner` set `expires_at` from `intent_ttl` for every proposal, whatever its approval mode. The default is 15 minutes (`lib/rails_ai_admin/configuration.rb:90`) and the maximum is 60 (`:139`). A task copies that time (`tasks/coordinator.rb`). In the demo, a proposal made at 13:53 expired at 14:08. Recipes have the same limit, so work proposed at night has expired by morning.
+Fixed: such proposals wait for the new `config.approval_ttl`, seven days by default. The fixed selection and the merge ticket inside a proposal had the same short deadline and now follow the proposal. Because the wait is long, approval also checks that the proposer still has access. [ADR 0026](../docs/adr/0026-multi-actor-approvals.md) → [Reviews, note 4](screens/06-reviews.html#note-4)
 
-**2. On a phone, an open assistant covers every next page. Fix now.**
-The drawer’s open state is kept in `sessionStorage` and restored on each page (`frontend/application.js:509`). At 64rem and below it is restored with `showModal()` (`:521`). Opening the assistant on Orders and then going to Customers showed only the assistant. [Picture](shots/before/phone-assistant-covers-next-page.png). Restore it only when it docks. → [Record, note 5](screens/03-record.html#note-5)
+**2. On a phone, an open assistant covers every next page. Fixed.**
+The drawer’s open state is kept in `sessionStorage` and restored on each page (`frontend/application.js:509`). At 64rem and below it is restored with `showModal()` (`:521`). Opening the assistant on Orders and then going to Customers showed only the assistant. [Picture](shots/before/phone-assistant-covers-next-page.png). Fixed: only a docked drawer is restored. → [Record, note 5](screens/03-record.html#note-5)
 
 **3. The decision sits below the evidence.**
 Approve is at 838px for one record and at 1140px for three. Confirming a change to 30 records is at 1773px. [Three records](shots/before/task-approve-three.png), [30 records](shots/before/bulk-review.png). → [Reviews, note 3](screens/06-reviews.html#note-3), [Bulk change](screens/07-bulk-review.html)
@@ -30,9 +31,9 @@ The page lists records and values. The filter behind them is not shown, although
 
 ## Misleads
 
-**10. Delete report is a filled primary button. Fix now.** So is Remove from Overview, directly above it (`saved_queries/index.html.erb:8-9`). [Picture](shots/before/reports.png). → [Saved reports](screens/14-reports.html)
+**10. Delete report is a filled primary button. Fixed.** So is Remove from Overview, directly above it (`saved_queries/index.html.erb:8-9`). [Picture](shots/before/reports.png). Fixed: both are outlined, and deleting is red. → [Saved reports](screens/14-reports.html)
 
-**11. Import hides its last step. Fix now.** The confirm button is absent until every selected row is valid, and nothing says so. The first filled button on the page is Suggest column mapping with AI. Row values are joined with dots and empty ones are dropped, so a value cannot be matched to its column. [Picture](shots/before/import-review.png). → [CSV import](screens/08-import.html)
+**11. Import hides its last step. Fixed.** The confirm button is absent until every selected row is valid, and nothing says so. The first filled button on the page is Suggest column mapping with AI. Row values are joined with dots and empty ones are dropped, so a value cannot be matched to its column. [Picture](shots/before/import-review.png). Fixed: the button is always there and says what it waits for, the AI button is secondary, and each value names its field. Errors inside their own cell are left to the redesign. → [CSV import](screens/08-import.html)
 
 **12. A merge shows one side.** The review shows the kept record’s new points. That the other customer drops to zero points and becomes inactive appears only in the operation’s description. → [Data quality, note 4](screens/09-quality.html#note-4)
 

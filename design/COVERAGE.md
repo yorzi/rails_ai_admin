@@ -89,7 +89,7 @@ Everything else can be built from data the templates already receive.
 
 | Where | What | Needs |
 | --- | --- | --- |
-| [Overview, note 2](screens/01-overview.html#note-2) | The change is readable without opening it | compute the change per visible row with Tasks::Review under the viewer’s grants, at most 5 rows here and 25 in Reviews. Storing it would break the rule that history holds no values. “Expires 6 Jan” also assumes a longer approval lifetime; see decision 1 in the README. |
+| [Overview, note 2](screens/01-overview.html#note-2) | The change is readable without opening it | compute the change per visible row with Tasks::Review under the viewer’s grants, at most 5 rows here and 25 in Reviews. Storing it would break the rule that history holds no values. |
 | [Record, note 2](screens/03-record.html#note-2) | Facts keep the form’s groups | build the show page from Forms::Plan, read-only, instead of a flat field list. |
 | [Record, note 3](screens/03-record.html#note-3) | Pencil on the record itself | look up open runs by resource and target for this viewer, then reuse the review’s recomputed changes. |
 | [Record, note 6](screens/03-record.html#note-6) | Undo is offered where the change happened | none for the link: admin_task_for_run already finds the task. |
@@ -97,7 +97,6 @@ Everything else can be built from data the templates already receive.
 | [Operation on one record, note 2](screens/05-operation.html#note-2) | The button names the act | an optional confirm_label on Operation, interpolating typed input. |
 | [Operation on one record, note 6](screens/05-operation.html#note-6) | Saving for later is a sentence, not a feature name | create a task for a saved review, so it can be found in Reviews. Coordinator.sync_from_run! already accepts force: true. |
 | [Reviews, note 1](screens/06-reviews.html#note-1) | Four lists, named by what they ask of you | redirect /jobs and /jobs/:id to the matching task. |
-| [Reviews, note 4](screens/06-reviews.html#note-4) | Expiry is long enough to act on | a separate approval lifetime. intent_ttl covers both cases now and is capped at 60 minutes. This decides whether the queue is usable at all. |
 | [Bulk change review, note 1](screens/07-bulk-review.html#note-1) | The change in one sentence | minimum, maximum and number of distinct current values over the loaded rows. No extra query under 100 records. |
 | [Bulk change review, note 2](screens/07-bulk-review.html#note-2) | Say how the records were chosen | keep the proposal’s query definition for display. It is already part of the tool call. |
 | [Data quality, note 4](screens/09-quality.html#note-4) | Say what happens to the other record | let preview_merge also describe the source records, or take one sentence from the operation. |

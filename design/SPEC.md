@@ -108,7 +108,7 @@ Each slice can ship alone, passes the suite and leaves the admin whole.
 
 | Slice | Contents | Contract effect |
 | --- | --- | --- |
-| 0 | Audit items marked “fix now”, control border color | None, or one configuration key |
+| 0 | Control border color. The four urgent audit items are already fixed | None |
 | 1 | Tokens, type, buttons, states, slip partial used by all reviews | CSS and partials. `field_*` untouched |
 | 2 | Shell: rail, page heading, phone bars | `layout`, `resource_navigation`, `session_links` |
 | 3 | Reviews with queue, jobs folded in, two-column decision | `job_*` redirect; task templates are not cataloged |
