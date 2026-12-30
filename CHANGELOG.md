@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- **Proposals wait for their reviewer.** A proposal that another person may approve now waits for the new `config.approval_ttl`, seven days by default (60 seconds to 30 days). Before, it lapsed after `intent_ttl`, which is 15 minutes by default and at most 60. This covers member and collection operations, merges and recipe proposals. `intent_ttl` still bounds what a person confirms themselves. To keep the earlier wait, set `config.approval_ttl = config.intent_ttl`. [How long a proposal waits](https://rails-ai-admin.wangyaodi.com/next/approvals-and-undo/#how-long-a-proposal-waits)
+- **The proposer must still have access.** When a reviewer approves, the engine asks the context adapter's `resolve_job` for the proposer and refuses the proposal (`APPROVAL_INVALIDATED`) if that person is gone or their `security_version` changed. The task page says so and still offers **Dismiss proposal**. Hosts whose adapter has no `resolve_job` keep relying on the reviewer's grants alone.
+- The Tasks badge in the menu reads waiting proposals in batches. Its number of queries no longer grows with each proposal.
+
 ### Fixed
 
 - A single-line input with an error has a red border, as text areas and selects already did.

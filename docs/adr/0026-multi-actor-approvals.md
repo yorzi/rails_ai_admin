@@ -33,3 +33,12 @@ At the same time:
 
 4. **Surface boundary preservation:**
    - Chat-embedded `raa_operation_review` Surfaces remain scoped to the proposer's `(actor, tenant)` `RailsToolViews::Scope`. When `approval_mode == :separate_actor`, the proposer's Surface renders a pending-reviewer notice without a Confirm button (and server `confirm` denies self-approval if invoked directly). Cross-actor review and confirmation occur through admin-owned approval endpoints and the Approval Inbox (`E05`).
+
+## Amendment: proposals wait for days (1.0.0.rc3)
+
+`intent_ttl` (15 minutes, at most 60) bounded every intent, so a proposal usually lapsed before a second person saw it. Recipe proposals made overnight were gone by morning.
+
+- `config.approval_ttl` (default 7 days, 60 seconds to 30 days) bounds `:separate_actor` and `:any_reviewer` intents. `intent_ttl` still bounds everything a person confirms themselves, including undo, form recovery and Selections.
+- The proposal's own deadline governs what it binds. Admission for a reviewer no longer checks the captured Selection's expiry; it still verifies the manifest digest, every target version and current grants. The Selection itself stays unusable for its owner after `intent_ttl`. A merge comparison must be proposed within `intent_ttl`, and its encrypted ticket then stays readable while the proposal can wait.
+- A longer window makes the proposer's own standing matter. Approval therefore requires `resolve_job` to return the proposer with the proposal's `security_version`, as recipes already require for their principal. It runs after the reviewer's authorization, so other people learn nothing about the proposal. Hosts without `resolve_job` keep the earlier behavior; the threat model records that limit.
+- Rejected: raising the `intent_ttl` maximum. It would also extend self-confirmed intents and Selections, which gain nothing from it.

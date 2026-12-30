@@ -61,6 +61,11 @@ stores `approver_security_version` and an optional `approval_note` (1-500
 plain-text characters). Audit events carry `proposed_by_actor_ref`. Collection
 workers resolve the approver's authority.
 
+These intents wait for `config.approval_ttl` (7 days by default, 60 seconds to 30
+days) instead of `config.intent_ttl`. Where the context adapter defines
+`resolve_job`, confirmation also requires it to return the proposer with the
+proposal's security version, and otherwise returns `APPROVAL_INVALIDATED`.
+
 An optional `verify(context, record, input)` returns up to 20
 `check_pass`/`check_warn`/`check_fail` results or nil. It runs after commit,
 under `while_preventing_writes` and in its own savepoint; its status

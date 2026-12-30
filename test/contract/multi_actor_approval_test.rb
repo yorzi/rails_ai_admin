@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "support/operations"
+require "active_support/testing/time_helpers"
 
 # E06 Delta 2 (ADR 0026): multi-actor approval and separation of duties.
 class MultiActorOperation < RailsAiAdmin::Operation
@@ -59,6 +60,10 @@ class DualControlCustomerAdmin < RailsAiAdmin::Resource
   operation :switchable, handler: "SwitchableApprovalOperation"
 end
 
+class RequestOnlyContext
+  def resolve(_controller) = nil
+end
+
 class MultiActorPolicy < OperationContractPolicy
   class_attribute :reviewer_ids, default: [ 2 ]
   class_attribute :allowed_actor_ids, default: [ 1, 2 ]
@@ -86,6 +91,7 @@ end
 class MultiActorApprovalTest < Minitest::Test
   include DatabaseHelpers
   include OperationContractHelpers
+  include ActiveSupport::Testing::TimeHelpers
 
   def setup
     reset_database
@@ -97,9 +103,13 @@ class MultiActorApprovalTest < Minitest::Test
     OperationJobContext.epoch = "1"
   end
 
-  def with_dual_control(&block)
+  def teardown
+    travel_back
+  end
+
+  def with_dual_control(context_adapter: "OperationJobContext", &block)
     config = RailsAiAdmin::Configuration.new
-    config.context_adapter = "OperationJobContext"
+    config.context_adapter = context_adapter
     config.authorization_adapter = "MultiActorPolicy"
     config.resources = %w[DualControlCustomerAdmin]
     registry = RailsAiAdmin::Registry.new(config.resources)
@@ -303,6 +313,104 @@ class MultiActorApprovalTest < Minitest::Test
       dispatcher.run(admitted.job_ref, limit: 10)
       assert_equal 1, Customer.where(name: "Chunked").count, "no item runs after the approver lost the grant"
       refute_equal "succeeded", RailsAiAdmin::OperationRun.find(admitted.job_ref).status
+    end
+  end
+
+  # A reviewer needs days, not the minutes a person has to confirm their own form.
+  def test_a_proposal_for_another_reviewer_waits_for_approval_ttl_and_keeps_every_check
+    with_dual_control do
+      runner = RailsAiAdmin::Operations::Runner.new
+      propose = lambda do |operation, note|
+        runner.preflight(context: context(actor: 1), resource: DualControlCustomerAdmin, operation: operation,
+          target_id: @customer.id, expected_version: @customer.reload.lock_version, input: { "note" => note }).intent
+      end
+      approve = ->(run, actor: 2) { runner.execute(context: context(actor: actor), intent_ref: run.id, input: run.input_payload, human_confirmed: true).code }
+      freeze_time
+      waiting, stale, late, own = propose.call(:refund, "Friday"), propose.call(:refund, "Changed since"), propose.call(:refund, "Too late"), propose.call(:switchable, "Mine")
+      assert_equal [ 7.days, 7.days, 7.days, 15.minutes ], [ waiting, stale, late, own ].map { |run| run.expires_at - Time.current }
+      assert_equal waiting.expires_at, RailsAiAdmin::AdminTask.find_by!(operation_run_id: waiting.id).expires_at
+
+      travel 3.days
+      assert_equal "APPROVAL_EXPIRED", approve.call(own, actor: 1)
+      assert_equal "OK", approve.call(waiting)
+      assert_equal "CONFLICT", approve.call(stale), "the record moved on, so the reviewed change is not applied"
+      travel 4.days
+      assert_equal "APPROVAL_EXPIRED", approve.call(late)
+      assert_equal "Friday", @customer.reload.name
+    end
+  end
+
+  def test_a_proposer_whose_access_changed_can_no_longer_have_a_change_approved
+    with_dual_control do
+      runner = RailsAiAdmin::Operations::Runner.new
+      intent = runner.preflight(context: context(actor: 1), resource: DualControlCustomerAdmin, operation: :refund,
+        target_id: @customer.id, expected_version: @customer.lock_version, input: { "note" => "Left the company" }).intent
+      approve = ->(actor: 2) { runner.execute(context: context(actor: actor), intent_ref: intent.id, input: intent.input_payload, human_confirmed: true).code }
+
+      OperationJobContext.epoch = "2"
+      assert_equal "APPROVAL_INVALIDATED", approve.call
+      MultiActorPolicy.allowed_actor_ids = [ 1, 2, 3 ]
+      assert_equal "NOT_FOUND", approve.call(actor: 3), "only a reviewer learns that the proposal exists"
+      OperationJobContext.epoch = "1"
+      [ ->(**) { nil }, ->(**) { raise ActiveRecord::RecordNotFound } ].each do |gone|
+        adapter = OperationJobContext.new
+        adapter.define_singleton_method(:resolve_job, &gone)
+        OperationJobContext.stub(:new, adapter) { assert_equal "APPROVAL_INVALIDATED", approve.call }
+      end
+      assert_equal "Alice", @customer.reload.name
+      assert_equal "proposed", intent.reload.status
+      assert_equal "OK", approve.call
+    end
+  end
+
+  def test_a_host_without_background_identities_relies_on_the_reviewer
+    with_dual_control(context_adapter: "RequestOnlyContext") do
+      runner = RailsAiAdmin::Operations::Runner.new
+      intent = runner.preflight(context: context(actor: 1), resource: DualControlCustomerAdmin, operation: :refund,
+        target_id: @customer.id, expected_version: @customer.lock_version, input: { "note" => "No jobs here" }).intent
+      assert_equal "OK", runner.execute(context: context(actor: 2), intent_ref: intent.id, input: intent.input_payload, human_confirmed: true).code
+    end
+  end
+
+  # The fixed targets were captured for minutes; the proposal that binds their
+  # digest is what a reviewer decides on days later.
+  def test_a_collection_proposal_outlives_its_captured_selection_for_the_reviewer_only
+    with_dual_control do
+      proposer, builder = context(actor: 1), RailsAiAdmin::Selections::Builder.new
+      crunner = RailsAiAdmin::Collections::Runner.new
+      selection = builder.capture(context: proposer, resource: DualControlCustomerAdmin, target_ids: [ @customer.id.to_s ])
+      intent = crunner.preflight(context: proposer, resource: DualControlCustomerAdmin, operation: :bulk_refund,
+        selection_ref: selection.selection_ref, input: { "note" => "Monday" }).intent
+      admit = -> { crunner.admit(context: context(actor: 2), intent_ref: intent.id, input: { "note" => "Monday" }, human_confirmed: true).code }
+
+      travel 3.days
+      error = assert_raises(RailsAiAdmin::AccessDenied) { builder.revalidate(context: proposer, selection_ref: selection.selection_ref) }
+      assert_equal "SELECTION_EXPIRED", error.code
+      OperationJobContext.epoch = "2"
+      assert_equal "APPROVAL_INVALIDATED", admit.call
+      OperationJobContext.epoch = "1"
+      assert_equal "QUEUED", admit.call
+
+      later = builder.capture(context: proposer, resource: DualControlCustomerAdmin, target_ids: [ @customer.id.to_s ])
+      intent = crunner.preflight(context: proposer, resource: DualControlCustomerAdmin, operation: :bulk_refund,
+        selection_ref: later.selection_ref, input: { "note" => "Monday" }).intent
+      travel 8.days
+      assert_equal "APPROVAL_EXPIRED", admit.call
+    end
+  end
+
+  def test_approval_ttl_is_bounded_at_boot
+    assert_equal 7.days, RailsAiAdmin::Configuration.new.approval_ttl
+    [ 59, 31.days, "7 days", nil ].each do |value|
+      config = RailsAiAdmin::Configuration.new
+      config.approval_ttl = value
+      assert_match(/approval_ttl/, assert_raises(RailsAiAdmin::ConfigurationError) { config.finalize! }.message)
+    end
+    [ 60, 30.days ].each do |value|
+      config = RailsAiAdmin::Configuration.new
+      config.approval_ttl = value
+      assert_equal value, config.finalize!.proposal_ttl("any_reviewer")
+      assert_equal 15.minutes, config.proposal_ttl("self")
     end
   end
 

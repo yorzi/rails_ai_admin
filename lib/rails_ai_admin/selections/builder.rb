@@ -82,7 +82,9 @@ module RailsAiAdmin
         end
         raise AccessDenied unless selection
         raise AccessDenied, "SELECTION_INVALIDATED" if !allow_reviewer && selection.security_version != context.security_version
-        raise AccessDenied, "SELECTION_EXPIRED" unless selection.expires_at > Time.current
+        # Once proposed to another reviewer, the fixed targets live as long as the
+        # run that binds their digest; the caller has checked that deadline.
+        raise AccessDenied, "SELECTION_EXPIRED" unless allow_reviewer || selection.expires_at > Time.current
         registered = RailsAiAdmin.registry.fetch(selection.resource_key)
         raise AccessDenied unless resource.nil? || registered.equal?(resource)
         ensure_storage!(registered)

@@ -55,7 +55,7 @@ en:
       approval_required: This change needs your explicit confirmation.
       self_approval_forbidden: This operation requires approval from another authorized reviewer.
       approval_expired: This form expired before it was submitted.
-      approval_invalidated: Your access or the operation changed after this form was opened.
+      approval_invalidated: Access or the operation changed after this was prepared.
       idempotency_conflict: This form was already submitted with different values.
       authorization_revoked: Your access changed before the work ran.
       selection_invalidated: The selection no longer matches the records.
@@ -504,6 +504,7 @@ en:
         unavailable_target: Record not visible to you
         no_visible_changes: No changes to fields you can read.
         not_ready: This proposal cannot be approved as shown. Ask the proposer for a new one.
+        proposer_changed: The access of the person who proposed this has changed since. Dismiss it, or ask for a new proposal.
         undo_heading: Undo this operation
         undo_compensate: Undo runs the operation's own compensation step for this record.
         undo_restore: Undo restores the deleted record.

@@ -452,7 +452,9 @@ External effects belong in declared post-commit Work, not the item transaction.
 
 Approval/Selection expiry controls admission. An admitted job has its own
 execution deadline; consuming approval does not make the job depend on the old
-intent TTL. Deadline expiry stops remaining work. Handler duration/deadline checks
+intent TTL. A proposal for another reviewer expires after `approval_ttl`; its
+admission then relies on that deadline and the bound manifest digest, not on the
+captured Selection's own expiry. Deadline expiry stops remaining work. Handler duration/deadline checks
 are cooperative, not a hard interrupt for Ruby/SQL. Ordinary handler errors may
 retry with bounded backoff within attempts/deadline; validation/version conflicts
 are not fresh approval.
