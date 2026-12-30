@@ -421,7 +421,9 @@ h3 + .raa-next { margin-top: .4rem; }
   .raa-table caption { padding-inline: 1rem; }
   .raa-table :is(th, td):first-child { padding-inline-start: 1rem; }
   .raa-table :is(th, td):last-child { padding-inline-end: 1rem; }
-  .raa-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; }
+  /* The cut-off last tab shows that the row scrolls; bars would cover the labels. */
+  .raa-tabs { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+  .raa-tabs a { margin-bottom: 0; }
   .raa-tabs a { white-space: nowrap; flex: none; }
   .raa-queue > li > a { padding-inline: 1rem; }
   .raa-decide { margin-inline: -1rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); }
