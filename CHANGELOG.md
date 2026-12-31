@@ -11,6 +11,7 @@
 ### Fixed
 
 - On phones and narrow windows, the open assistant no longer covers every page you open next. It closes when you follow a link and keeps the conversation. Beside the page on wide screens it stays open as before.
+- The **Target** link on a review card in a conversation opens the record. Before, it did nothing.
 - On Saved reports, **Remove from Overview** and **Delete report** are outlined buttons side by side, and deleting is red. Before, both looked like the page's main action.
 - The CSV import review always shows its last step. **Confirm creation** stays disabled until every selected row is valid, and the page says what it waits for. Before, the button was missing without an explanation.
 - Each value in the CSV import review names its field, so a row with empty cells can be read. **Suggest column mapping with AI** and **Update preview** are secondary buttons.
