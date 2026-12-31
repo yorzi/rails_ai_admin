@@ -48,6 +48,14 @@ bin/rails rails_ai_admin:doctor
 | `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
 | `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
 
+## After 1.0.0.rc2 (unreleased)
+
+New `:separate_actor` and `:any_reviewer` proposals wait seven days by default, including proposals for collections, merges and recipes. The deadline for `:self` operations stays at `config.intent_ttl`. To keep the earlier window, set `config.approval_ttl = config.intent_ttl` after configuring `intent_ttl`. No migration is needed.
+
+Before allowing longer waits, check that your context adapter's `resolve_job` returns the current person, tenant and security version. Without this method the engine cannot recheck an absent proposer. Test with a second reviewer and a proposer whose access has changed. See [how long a proposal waits]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits).
+
+Existing proposals keep their stored deadlines. Before rolling back, dismiss outstanding proposals that should no longer be approved. The older runner does not perform the new proposer check. Remove the new setting when reverting the initializer.
+
 ## Upgrade from 1.0.0.rc1 to 1.0.0.rc2
 
 Pin `gem "rails_ai_admin", "1.0.0.rc2"` in the host Gemfile, then run the commands below.

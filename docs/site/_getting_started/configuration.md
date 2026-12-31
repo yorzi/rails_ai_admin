@@ -142,7 +142,8 @@ RailsAiAdmin.configure do |config|
   config.authorization_adapter = "AdminPolicyAdapter"
   config.resources = ["CustomerAdmin"]
   config.title = "Operations"
-  config.intent_ttl = 15.minutes
+  config.intent_ttl = 15.minutes              # to confirm your own form or review
+  config.approval_ttl = 7.days                # for :separate_actor and :any_reviewer
   config.environment_label = "Staging"        # optional header badge
   config.validation_messages = :model         # or :generic
   config.queue_name = "rails_ai_admin"        # Active Job queue for admin jobs
@@ -151,7 +152,9 @@ RailsAiAdmin.configure do |config|
 end
 ```
 
-`intent_ttl` accepts 60 through 3600 seconds. `environment_label` (nil by
+`intent_ttl` accepts 60 through 3600 seconds and `approval_ttl` 60 seconds
+through 30 days. See [how long a proposal waits]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits).
+`environment_label` (nil by
 default) shows a short badge in the header; nothing is shown without it.
 `validation_messages = :model` shows the host model's own validation messages
 for fields the person may write, and its base messages; `:generic` shows "is

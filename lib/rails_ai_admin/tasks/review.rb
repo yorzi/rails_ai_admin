@@ -12,8 +12,8 @@ module RailsAiAdmin
       Value = Data.define(:field, :value)
       Change = Data.define(:field, :before, :after)
       Target = Data.define(:id, :label, :changes, :code)
-      Approval = Data.define(:values, :targets, :total_count) do
-        def ready? = targets.any? && targets.all? { |target| target.code.nil? }
+      Approval = Data.define(:values, :targets, :total_count, :proposer_current) do
+        def ready? = proposer_current && targets.any? && targets.all? { |target| target.code.nil? }
         def sampled? = total_count > targets.size
       end
       Undo = Data.define(:kind, :label, :changes)
@@ -39,7 +39,8 @@ module RailsAiAdmin
           total = run.selection_id ? Array(run.manifest_payload).size : 1
           record = run.selection_id ? nil : visible_record(access, run.target_id)
           Approval.new(values: values(context, access, resource, definition, record, payload),
-            targets: targets.freeze, total_count: total)
+            targets: targets.freeze, total_count: total,
+            proposer_current: run.origin == "recipe" || Operations::Proposer.current?(run, reviewer: context))
         end
       end
 

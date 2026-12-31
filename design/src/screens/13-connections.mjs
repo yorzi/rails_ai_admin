@@ -1,0 +1,28 @@
+import { top, btn, only, pin, state, field, facts, stacked } from "../shell.mjs";
+const states = [["list", "Existing connections"], ["created", "Token just created"], ["empty", "First connection"]];
+const s = only(states);
+const form = (id) => `<form class="raa-stack" aria-label="New connection"><h2>New connection ${pin(1)}</h2>${field(`${id}n`, "Name", `<input id="${id}n" maxlength="80" required placeholder="For example, Claude Code on my laptop">`, { required: true })}
+<fieldset class="raa-field"><legend class="raa-label"><strong>What it may do</strong></legend><label class="raa-check"><input type="radio" name="${id}a" checked> <span>Read only</span></label><label class="raa-check"><input type="radio" name="${id}a"> <span>Read, and propose changes that you confirm here</span></label></fieldset>
+<fieldset class="raa-field"><legend class="raa-label"><strong>Expires after</strong></legend><div class="raa-pairs"><label class="raa-check"><input type="radio" name="${id}e" checked> 30 days</label><label class="raa-check"><input type="radio" name="${id}e"> 90 days</label></div></fieldset>
+<div class="raa-actions">${btn("Create token", { commit: true, go: "created" })}</div></form>`;
+export default {
+  file: "13-connections.html", title: "Connections", nav: "connections", who: "Admin", states,
+  purpose: "Personal tokens that let an outside agent use this admin. Renamed from MCP access: the page is about what is connected and what it may do. The protocol is named where it is needed.",
+  replaces: ["mcp_tokens/index"],
+  main: `${top({ title: "Connections" })}
+<div class="raa-body">
+  <p class="raa-prose">Connect an AI agent such as Claude Code or Cursor over MCP. It reads what you may read, on resources open to the assistant. Every change it proposes waits for you in Reviews.</p>
+  <section class="raa-notice is-block" role="status" ${s("created")}><h2>Token for “Claude Code on my laptop” ${pin(2)}</h2><p><strong>Copy it now.</strong> It is shown once and cannot be recovered.</p><p class="raa-pre">raa_mcp_read.EXAMPLE-NOT-A-REAL-TOKEN</p><div class="raa-actions">${btn("Copy token", { small: true })}</div><h3>Add it to Claude Code</h3><p class="raa-pre">claude mcp add --transport http rails-admin https://admin.example.test/staff/mcp --header "Authorization: Bearer raa_mcp_read.EXAMPLE-NOT-A-REAL-TOKEN"</p><div class="raa-actions">${btn("Copy command", { small: true })}${btn("I have copied it", { small: true, go: "list" })}</div></section>
+  <section ${s("list created")}><div class="raa-tablebox" role="region" aria-label="Your connections" tabindex="0">${stacked(`<table class="raa-table is-stack"><caption>Your connections</caption><thead><tr><th scope="col">Name</th><th scope="col">May</th><th scope="col">Last used</th><th scope="col">Expires</th><th scope="col">Status</th><th scope="col" class="is-fit"><span class="raa-vh">Actions</span></th></tr></thead><tbody>
+    <tr><th scope="row">Claude Code on my laptop</th><td>Read only</td><td data-label="Last used">Never</td><td data-label="Expires">29 Jan 2027</td><td>${state("recorded", "Active")}</td><td>${btn("Revoke", { quiet: true, danger: true, small: true, attrs: 'aria-label="Revoke Claude Code on my laptop"' })} ${pin(3)}</td></tr>
+    <tr><th scope="row">Cursor</th><td>Read and propose</td><td data-label="Last used">28 Dec 2026</td><td data-label="Expires">12 Jan 2027</td><td>${state("recorded", "Active")}</td><td>${btn("Revoke", { quiet: true, danger: true, small: true, attrs: 'aria-label="Revoke Cursor"' })}</td></tr>
+    <tr><th scope="row">Old laptop</th><td>Read only</td><td data-label="Last used">3 Nov 2026</td><td data-label="Expires">1 Dec 2026</td><td>${state("closed", "Expired")}</td><td class="is-wide-only"></td></tr></tbody></table>`)}</div></section>
+  <div class="raa-cols"><div>${form("n")}</div><aside class="raa-aside"><section class="raa-section"><h2>What a connection can read ${pin(4)}</h2>${facts([["Articles", "Read, propose"], ["Customers", "Read, propose"], ["Orders", "Read, propose"], ["Summaries", "Read"], ["Tags", "Read"]], "is-boxed")}<p class="raa-meta">Follows your current access. If yours shrinks, so does every connection’s.</p></section><section class="raa-section"><h2>Server address</h2><p class="raa-pre">https://admin.example.test/staff/mcp</p></section></aside></div>
+</div>`,
+  notes: [
+    { t: "Choices that matter are visible", d: "Access and lifetime are radio buttons with full sentences, not two closed selects. Read only stays the default. Create token is filled because it creates something that grants access." },
+    { t: "One chance to copy", d: "The token and the ready command each have a copy button, which needs script; the text is selectable without it. The block has no close button that could be pressed by mistake: the person says that they have copied it. The values in this design are not real tokens.", need: "list proposals from connections in Reviews. Today a task exists only for two-person operations, queued jobs and undoable results, so a proposal from an agent is reachable only by its link." },
+    { t: "Revoke asks once", d: "It opens a one-line confirmation in the row: “Revoke Cursor? It stops working at once.” An expired or revoked connection stays listed for 30 days so that an unexpected one can be noticed." },
+    { t: "Show the effective access", d: "The roadmap plans per-resource limits. This table is the place for them: today it reports, later each row can be narrowed for one connection.", need: "a read-only summary of assistant grants per resource. Per-resource limits are planned after 1.0." },
+  ],
+};

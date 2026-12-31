@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+### Changed
+
+- **Proposals wait for their reviewer.** A proposal that another person may approve now waits for the new `config.approval_ttl`, seven days by default (60 seconds to 30 days). Before, it lapsed after `intent_ttl`, which is 15 minutes by default and at most 60. This covers member and collection operations, merges and recipe proposals. `intent_ttl` still bounds `:self` operations. To keep the earlier wait, set `config.approval_ttl = config.intent_ttl`. [How long a proposal waits](https://rails-ai-admin.wangyaodi.com/next/approvals-and-undo/#how-long-a-proposal-waits)
+- **The proposer must still have access.** The engine compares the proposer's current `security_version` with the one on the proposal. It uses the current request for a proposer approving in person and the context adapter's `resolve_job` for a different reviewer. A missing person or a version change invalidates the proposal (`APPROVAL_INVALIDATED`). The task page says so and still offers **Dismiss proposal**. Hosts without `resolve_job` cannot recheck an absent proposer.
+- The Tasks badge in the menu reads waiting proposals in batches. Its number of queries no longer grows with each proposal.
+
 ### Fixed
 
+- On phones and narrow windows, the open assistant no longer covers every page you open next. It closes when you follow a link and keeps the conversation. Beside the page on wide screens it stays open as before.
+- The **Target** link on a review card in a conversation opens the record. Before, it did nothing.
+- On Saved reports, **Remove from Overview** and **Delete report** are outlined buttons side by side, and deleting is red. Before, both looked like the page's main action.
+- The CSV import review always shows its last step. **Confirm creation** stays disabled until every selected row is valid, and the page says what it waits for. Before, the button was missing without an explanation.
+- Each value in the CSV import review names its field, so a row with empty cells can be read. **Suggest column mapping with AI** and **Update preview** are secondary buttons.
 - A single-line input with an error has a red border, as text areas and selects already did.
 - Rows in the job and conversation lists keep their side padding instead of touching the border.
 - **Pin** and close in the assistant drawer are compact with a mouse. For touch they keep their size.

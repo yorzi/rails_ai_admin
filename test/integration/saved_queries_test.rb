@@ -21,6 +21,9 @@ class SavedQueriesTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     follow_redirect!
     assert_select "h2", "Matching customers"
+    # Neither is this page's main action, and deleting never looks like it.
+    assert_select "[class='raa-secondary']", text: "Remove from Overview"
+    assert_select "[class='raa-danger']", text: "Delete report"
     get "/backoffice"
     assert_select "h2", "Matching customers"
     assert_select "td a", "Alice"

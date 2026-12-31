@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status pages · Rails AI Admin redesign</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/raa.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="../assets/kit.js" defer></script>
+</head>
+<body data-states="[[&quot;signin&quot;,&quot;401 Sign in&quot;],[&quot;forbidden&quot;,&quot;403 No access&quot;],[&quot;missing&quot;,&quot;404 Not found&quot;],[&quot;conflict&quot;,&quot;409 Changed&quot;],[&quot;query&quot;,&quot;400 List settings&quot;],[&quot;request&quot;,&quot;422 Request not verified&quot;],[&quot;error&quot;,&quot;500 Unknown outcome&quot;],[&quot;down&quot;,&quot;503 Unavailable&quot;]]" data-state="signin">
+<div class="kit-bar" role="region" aria-label="Design review tools"><a href="../index.html">All screens</a><strong>Status pages</strong><label>State <select id="kit-state"><option value="signin">401 Sign in</option><option value="forbidden">403 No access</option><option value="missing">404 Not found</option><option value="conflict">409 Changed</option><option value="query">400 List settings</option><option value="request">422 Request not verified</option><option value="error">500 Unknown outcome</option><option value="down">503 Unavailable</option></select></label><span class="kit-end"><label><input type="checkbox" id="kit-pins" checked> Pins</label><a href="#design-notes">Notes (3)</a><label>Theme <select id="kit-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="18-selection.html">Previous</a></span></div>
+<div class="raa">
+<main><section class="raa-status" data-in="signin"><h1>Sign in to continue</h1><p class="raa-muted">This admin uses your application’s sign-in. You return to this page afterwards. <a class="kit-pin" href="#note-1" title="Design note 1">1</a></p><div class="raa-actions"><a class="raa-btn" href="#" >Sign in</a></div><p class="raa-code">401</p></section>
+<section class="raa-status" data-in="forbidden" hidden><h1>You do not have access to this page</h1><p class="raa-muted">Your permissions may have changed. If you need it, ask the person who manages access.</p><div class="raa-actions"><a class="raa-btn" href="01-overview.html" >Go to Overview</a></div><p class="raa-code">403</p></section>
+<section class="raa-status" data-in="missing" hidden><h1>This record is not here <a class="kit-pin" href="#note-2" title="Design note 2">2</a></h1><p class="raa-muted">It may have been deleted, or it may belong to records you cannot see.</p><div class="raa-actions"><a class="raa-btn" href="01-overview.html" >Go to Overview</a></div><p class="raa-code">404</p></section>
+<section class="raa-status" data-in="conflict" hidden><h1>Something changed while you were working</h1><p class="raa-muted">Nothing was saved. Open the record again and start from its current values.</p><div class="raa-actions"><a class="raa-btn" href="03-record.html" >Open the record</a></div><p class="raa-code">409</p></section>
+<section class="raa-status" data-in="query" hidden><h1>That list link no longer works</h1><p class="raa-muted">A filter or column in the link is not available to you.</p><div class="raa-actions"><a class="raa-btn" href="02-list.html" >Open the list</a></div><p class="raa-code">400</p></section>
+<section class="raa-status" data-in="request" hidden><h1>We could not verify this request</h1><p class="raa-muted">Your session may have ended. Nothing was saved. Sign in, then open a fresh form.</p><div class="raa-actions"><a class="raa-btn" href="#" >Sign in</a></div><p class="raa-code">422</p></section>
+<section class="raa-status" data-in="error" hidden><h1>We do not know if this was saved <a class="kit-pin" href="#note-3" title="Design note 3">3</a></h1><p class="raa-muted">Check the record or Activity before you try again, so the change is not made twice.</p><div class="raa-actions"><a class="raa-btn" href="12-activity.html" >Open Activity</a><a class="raa-btn" href="01-overview.html" >Go to Overview</a></div><p class="raa-code">500</p></section>
+<section class="raa-status" data-in="down" hidden><h1>The admin is switched off</h1><p class="raa-muted">Its configuration is not safe to use. The maintainer can run rails_ai_admin:doctor to see why.</p><div class="raa-actions"><button class="raa-btn" type="button" >Try again</button></div><p class="raa-code">503</p></section></main>
+</div>
+<section class="kit-notes" id="design-notes" aria-label="Design notes">
+<h2>Status pages: design notes</h2>
+<p>Pages outside the shell, for when the shell cannot be trusted to render. Each says what is true and offers one way on. The HTTP number is there for support, small and last.</p>
+<ol><li id="note-1"><span class="kit-pin">1</span><div><h3>One action each</h3><p>The return path is kept only when it was validated by the server, as today.</p></div></li><li id="note-2"><span class="kit-pin">2</span><div><h3>Same words for missing and hidden</h3><p>The page never tells a person that a record exists but is hidden from them.</p></div></li><li id="note-3"><span class="kit-pin">3</span><div><h3>Unknown is its own case</h3><p>After a server error the write may have been committed. The page says so before anything else and leads to the place where it can be checked.</p></div></li></ol>
+<dl><dt>Replaces</dt><dd><code>statuses/show</code></dd><dt>States</dt><dd>401 Sign in, 403 No access, 404 Not found, 409 Changed, 400 List settings, 422 Request not verified, 500 Unknown outcome, 503 Unavailable</dd></dl>
+</section>
+</body>
+</html>

@@ -71,6 +71,13 @@ async function tour(page) {
   assert(await drawer.evaluate(element => element.matches(":modal")));
   await page.keyboard.press("Escape");
   assert(await toggle.evaluate(element => element === document.activeElement));
+  // The sheet covers the page, so following a link must show that page.
+  await toggle.click();
+  await drawer.locator("textarea").waitFor();
+  await visit("/staff/customers");
+  await heading("Customers").waitFor();
+  assert.equal(await page.locator("#raa-assistant-drawer").isVisible(), false);
+  await visit("/staff/articles");
   await page.setViewportSize({ width: 1280, height: 900 });
 
   await main.locator("summary").getByText("Filters", { exact: true }).click();

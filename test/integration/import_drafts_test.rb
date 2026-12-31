@@ -62,6 +62,11 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
 
   def digest = css_select("input[name=review_digest]").first["value"]
 
+  def assert_blocked(reason, label: /Confirm creation/)
+    assert_select "button[value=confirm][disabled][aria-describedby=raa-import-blocked]", text: label
+    assert_select "#raa-import-blocked", text: reason
+  end
+
   def test_mapping_skips_visible_duplicates_and_confirms_only_the_reviewed_rows
     with_imports do
       Article.create!(account_id: 2, title: "海外")
@@ -251,6 +256,34 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The last step used to be absent until every selected row was valid.
+  def test_the_final_step_is_always_shown_and_says_what_it_waits_for
+    with_imports do
+      upload("Title,Views\nFine,12\nBroken,many\nNo views,\n")
+      path = response.location
+      follow_redirect!
+      assert_select "form[action$='/suggest'] button.raa-secondary"
+      assert_select "tbody td", text: /Title: Broken · Views: many/
+      assert_select "tbody td", text: /\ATitle: No views\z/
+      assert_blocked(/\A1 selected row needs correction\. Exclude it/, label: "Confirm creation of 3 records")
+      post path, params: { review_digest: digest, decision: "confirm", mapping: { "0" => "title", "1" => "views" } }
+      assert_operator response.status, :>=, 400, "the disabled button is a courtesy; the server decides"
+      assert_equal 1, Article.count
+
+      get path
+      post path, params: { review_digest: digest, mapping: { "0" => "", "1" => "" } }
+      assert_blocked(/\AMap at least one column/)
+      post path, params: { review_digest: digest, mapping: { "0" => "title", "1" => "views" }, excluded: %w[2 3 4] }
+      assert_blocked(/\ANo rows are selected/)
+      post path, params: { review_digest: digest, mapping: { "0" => "title", "1" => "views" }, excluded: %w[3] }
+      assert_select "button[value=confirm]:not([disabled]):not([aria-describedby])", text: "Confirm creation of 2 records"
+      assert_select "#raa-import-blocked", count: 0
+      post path, params: { review_digest: digest, decision: "confirm", mapping: { "0" => "title", "1" => "views" }, excluded: %w[3] }
+      assert_response :see_other
+      assert_equal 3, Article.count
+    end
+  end
+
   def test_malformed_or_oversized_input_never_leaves_a_draft
     with_imports do
       [ "Title\n\xFF".b, "Title\n\"open", "Title\n" + "a\n" * 101 ].each do |text|
@@ -274,7 +307,7 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "select[name='mapping[0]'] option[selected][value=title]"
       assert_select "option[value=password]", count: 0
-      assert_select "button[value=confirm]", count: 0
+      assert_blocked "Update the preview to check the rows with the suggested columns."
       request = LLMFixture.requests.sole
       assert_includes request.fetch("messages").to_json, "Headline"
       refute_includes request.to_json, "PRIVATE ROW CONTENT"
