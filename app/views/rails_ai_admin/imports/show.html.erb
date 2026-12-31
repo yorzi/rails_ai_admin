@@ -30,7 +30,7 @@
     <%= form_with url: suggest_resource_import_draft_path(resource: @resource.key, id: @draft.id), method: :post, data: { turbo: false } do %>
       <p><%= t("rails_ai_admin.imports.ai_notice") %></p>
       <%= hidden_field_tag :review_digest, @preview.digest, id: nil %>
-      <%= button_tag t("rails_ai_admin.imports.ai_suggest"), type: "submit" %>
+      <%= button_tag t("rails_ai_admin.imports.ai_suggest"), type: "submit", class: "raa-secondary" %>
     <% end %>
   <% end %>
   <% if @suggestions %><p role="status"><%= t("rails_ai_admin.imports.ai_review", count: @suggestions.size) %></p><% end %>
@@ -48,18 +48,25 @@
       <%= select_tag :match_field, options_for_select(@review.match_fields.map { |f| [ f.label, f.name ] }, @draft.match_field), include_blank: t("rails_ai_admin.imports.no_match") %></div>
     <div class="raa-field"><%= label_tag :duplicates, t("rails_ai_admin.imports.duplicates") %>
       <%= select_tag :duplicates, options_for_select([[t("rails_ai_admin.imports.skip"), "skip"], [t("rails_ai_admin.imports.create_anyway"), "create"]], @draft.duplicates) %></div>
+    <% labels = @import.fields.to_h { |field| [ field.name.to_s, field.label ] } %>
     <div class="raa-table-scroll"><table><caption><%= t("rails_ai_admin.imports.rows") %></caption>
       <thead><tr><% %w[row values status exclude].each do |label| %><th scope="col"><%= t("rails_ai_admin.imports.#{label}") %></th><% end %></tr></thead>
       <tbody><% @preview.rows.each do |row| %>
-        <tr><th scope="row"><%= row.number %></th><td><%= row.input.values.map { |v| v.to_s.truncate(100) }.join(" · ") %></td>
+        <tr><th scope="row"><%= row.number %></th><td><%# Each value keeps its field's name: a row with an empty cell would otherwise shift. %>
+          <%= safe_join(row.input.map { |name, value| tag.span(safe_join([ tag.span("#{labels.fetch(name, name.humanize)}:", class: "raa-muted"), " ", value.to_s.truncate(100).presence || "—" ])) }, " · ") %></td>
         <td><%= admin_outcome(row.result.code) unless row.result.success? %>
-          <% row.result.errors.each do |name, messages| %><%= name.humanize %> <%= Array(messages).join(", ") %><% end %>
+          <% row.result.errors.each do |name, messages| %><%= labels.fetch(name, name.humanize) %> <%= Array(messages).join(", ") %><% end %>
           <%= t("rails_ai_admin.imports.duplicate") if row.duplicate %>
           <%= t("rails_ai_admin.imports.formula") if row.formula %></td>
         <td><%= check_box_tag "excluded[]", row.number, row.excluded, id: "exclude-#{row.number}", aria: { label: t("rails_ai_admin.imports.exclude_row", number: row.number) } %></td></tr>
       <% end %></tbody>
     </table></div>
-    <%= button_tag t("rails_ai_admin.imports.refresh"), type: "submit" %>
-    <% if @preview.ready && !@suggestions %><%= button_tag t("rails_ai_admin.imports.confirm_count", count: @preview.selected.size), type: "submit", name: "decision", value: "confirm" %><% end %>
+    <% reason, count = @review.blocker(@draft, @preview, suggested: !@suggestions.nil?) %>
+    <div class="raa-actions">
+      <%= button_tag t("rails_ai_admin.imports.refresh"), type: "submit", class: "raa-secondary" %>
+      <%= button_tag t("rails_ai_admin.imports.confirm_count", count: @preview.selected.size), type: "submit", name: "decision", value: "confirm",
+        disabled: reason.present?, aria: { describedby: ("raa-import-blocked" if reason) } %>
+      <% if reason %><p class="raa-field-help" id="raa-import-blocked"><%= t("rails_ai_admin.imports.blocked.#{reason}", count: count) %></p><% end %>
+    </div>
   <% end %>
 <% end %>

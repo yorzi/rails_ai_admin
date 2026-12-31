@@ -1,0 +1,47 @@
+[
+ [
+  "First row of the order list",
+  "420px from the top",
+  "230px"
+ ],
+ [
+  "Order rows visible without scrolling",
+  "7",
+  "15"
+ ],
+ [
+  "First row on a phone",
+  "635px of 844",
+  "352px"
+ ],
+ [
+  "Approve a change to one record",
+  "Button at 838px",
+  "465px, stays in view"
+ ],
+ [
+  "Approve a change to three records",
+  "Button at 1140px",
+  "465px, stays in view"
+ ],
+ [
+  "Confirm a change to 30 records",
+  "Button at 1773px",
+  "852px, always in view"
+ ],
+ [
+  "Match five CSV columns",
+  "621px tall",
+  "335px tall"
+ ],
+ [
+  "Pages that list waiting, running or finished work",
+  "Tasks, Collection jobs, Recipes",
+  "Reviews"
+ ],
+ [
+  "Undo a change just made in a form",
+  "Tasks, Completed, open the task",
+  "In the saved message"
+ ]
+]

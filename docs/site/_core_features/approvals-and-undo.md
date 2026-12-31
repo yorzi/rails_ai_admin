@@ -104,6 +104,31 @@ the remaining items stop.
 whether your subclass overrides it.
 {: .important }
 
+### How Long a Proposal Waits
+
+A proposal that another person may approve waits for `config.approval_ttl`:
+seven days by default, 60 seconds to 30 days. This includes `:any_reviewer`
+even when the proposer approves it. `config.intent_ttl` (15 minutes by default)
+still bounds `:self` operations.
+
+A longer wait does not relax any check. When the reviewer approves, the runner
+requires all of these, and otherwise writes nothing:
+
+* The reviewer holds the approval, operation and input grants now.
+* The operation is unchanged and the input is the one shown. Every target still
+  has the version the proposer saw.
+* The runner checks the proposer's `security_version` against the current
+  request when the proposer approves in person. For a different reviewer,
+  it asks your context adapter's `resolve_job` for the proposer.
+  A person who was removed, or whose `security_version`
+  changed, needs to propose again (`APPROVAL_INVALIDATED`).
+
+The installer's context adapters define `resolve_job`. If yours does not, the
+proposer cannot be checked and only the reviewer's grants apply. Define it, or
+choose an `approval_ttl` as short as you would leave a former colleague's
+request open.
+{: .important }
+
 ## Check the Result After It Commits
 
 A merge can succeed and still leave something odd behind. A `verify` method

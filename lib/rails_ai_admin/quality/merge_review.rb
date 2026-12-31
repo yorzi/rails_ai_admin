@@ -39,7 +39,13 @@ module RailsAiAdmin
           resource: access.resource.key, identity: ResourceIdentity.call(access.resource), operation: rule.remediation_operation,
           rule: rule.key, group: group.key, target: target_id, versions: records.to_h { |record| [ record.id.to_s, RecordVersion.of(record) ] }
         }
-        token = encryptor.encrypt_and_sign(ticket, purpose: PURPOSE, expires_in: RailsAiAdmin.configuration.intent_ttl)
+        # The comparison must be proposed within intent_ttl. The ticket itself
+        # stays readable for as long as the resulting proposal may wait.
+        config = RailsAiAdmin.configuration
+        ticket[:propose_by] = (Time.current + config.intent_ttl).to_f
+        mode = RailsAiAdmin.operation_registry.fetch(access.resource, rule.remediation_operation).approval_mode
+        lifetime = mode.to_s == "self" ? config.intent_ttl : config.intent_ttl + config.approval_ttl
+        token = encryptor.encrypt_and_sign(ticket, purpose: PURPOSE, expires_in: lifetime)
         Comparison.new(rule, group, target_id, projections, fields, counts, ticket.fetch(:versions), token)
       end
 
@@ -55,6 +61,10 @@ module RailsAiAdmin
       rescue ActiveSupport::MessageEncryptor::InvalidMessage
         raise AccessDenied
       end
+
+      # Too late to start a proposal from this comparison. A ticket issued before
+      # an upgrade carries no deadline of its own and still expires as a whole.
+      def lapsed?(ticket) = ticket["propose_by"].is_a?(Numeric) && ticket["propose_by"] <= Time.current.to_f
 
       def confirmed_comparison(access, operation, target_id, token)
         original = ticket!(token, access, operation, target_id)

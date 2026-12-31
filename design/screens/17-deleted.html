@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deleted records · Rails AI Admin redesign</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/raa.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="../assets/kit.js" defer></script>
+</head>
+<body data-states="[[&quot;list&quot;,&quot;Deleted articles&quot;],[&quot;restored&quot;,&quot;One restored&quot;],[&quot;empty&quot;,&quot;Nothing deleted&quot;]]" data-state="list">
+<div class="kit-bar" role="region" aria-label="Design review tools"><a href="../index.html">All screens</a><strong>Deleted records</strong><label>State <select id="kit-state"><option value="list">Deleted articles</option><option value="restored">One restored</option><option value="empty">Nothing deleted</option></select></label><span class="kit-end"><label><input type="checkbox" id="kit-pins" checked> Pins</label><a href="#design-notes">Notes (1)</a><label>Theme <select id="kit-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="16-delete.html">Previous</a><a href="18-selection.html">Next</a></span></div>
+<div class="raa">
+<a class="raa-skip" href="#raa-main">Skip to content</a>
+<div class="raa-phonebar"><div class="raa-brand"><a href="01-overview.html"><svg class="raa-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M3 0h4v7H0V3a3 3 0 0 1 3-3Zm6 0h4a3 3 0 0 1 3 3v4H9V0ZM0 9h7v7H3a3 3 0 0 1-3-3V9Zm9 0h7v4a3 3 0 0 1-3 3H9V9Z"/></svg><span>Rails AI Admin</span></a><span class="raa-env">Demo</span></div><a href="15-search.html" aria-label="Search all records"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"/></svg></a></div>
+<div class="raa-shell">
+<div class="raa-rail" id="raa-rail">
+  <div class="raa-brand"><a href="01-overview.html"><svg class="raa-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M3 0h4v7H0V3a3 3 0 0 1 3-3Zm6 0h4a3 3 0 0 1 3 3v4H9V0ZM0 9h7v7H3a3 3 0 0 1-3-3V9Zm9 0h7v4a3 3 0 0 1-3 3H9V9Z"/></svg><span>Rails AI Admin</span></a><span class="raa-env">Demo</span><a class="raa-rail-close" href="#" aria-label="Close menu">×</a></div>
+  <form class="raa-find" role="search" action="15-search.html"><label class="raa-vh" for="raa-find">Search all records</label><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"/></svg><input id="raa-find" name="q" type="search" maxlength="200" placeholder="Search records"><kbd aria-hidden="true">/</kbd></form>
+  <nav class="raa-nav" aria-label="Admin">
+    <ul><li><a href="01-overview.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>Overview</span></a></li><li><a href="06-reviews.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4V4Z"/><path d="m8 12 3 3 5-6"/></svg><span>Reviews</span></a></li></ul>
+    <div role="group" aria-labelledby="nav-content"><h2 id="nav-content">Content</h2><ul><li><a href="#" aria-current="page"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 2h9l5 5v15H5V2ZM14 2v6h5M8 12h8M8 16h8"/></svg><span>Articles</span></a></li><li><a href="#"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3V3Zm11 0h7v7h-7V3ZM3 14h7v7H3v-7Zm11 0h7v7h-7v-7Z"/></svg><span>Tags</span></a></li><li><a href="#"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3V3Zm11 0h7v7h-7V3ZM3 14h7v7H3v-7Zm11 0h7v7h-7v-7Z"/></svg><span>Summaries</span></a></li></ul></div>
+    <div role="group" aria-labelledby="nav-people"><h2 id="nav-people">People</h2><ul><li><a href="#"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M17 4a4 4 0 0 1 0 8M18 15a5 5 0 0 1 4 5v1"/></svg><span>Customers</span></a></li></ul></div>
+    <div role="group" aria-labelledby="nav-commerce"><h2 id="nav-commerce">Commerce</h2><ul><li><a href="02-list.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16l1 14H3L4 7ZM8 8V6a4 4 0 0 1 8 0v2"/></svg><span>Orders</span></a></li></ul></div>
+    <div role="group" aria-labelledby="nav-tools"><h2 id="nav-tools">Tools</h2><ul><li><a href="11-assistant.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Assistant</span></a></li><li><a href="12-activity.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0-8.5-6M3 20v-5h5"/><path d="M12 7v5l3 2"/></svg><span>Activity</span></a></li><li><a href="13-connections.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/></svg><span>Connections</span></a></li></ul></div>
+  </nav>
+  <details class="raa-account raa-menu-up"><summary><span><strong>Admin</strong>admin@example.test</span><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 10 4 4 4-4"/></svg></summary><button class="raa-btn is-small" type="button" >Sign out</button></details>
+</div>
+<main class="raa-sheet" id="raa-main" tabindex="-1">
+<header class="raa-top"><nav class="raa-crumb" aria-label="Breadcrumb"><a href="#">Articles</a></nav><div class="raa-title"><h1>Deleted articles</h1></div></header>
+<div class="raa-body"><p class="raa-muted raa-prose" data-in="list restored">Deleted articles are hidden everywhere else. Restoring one puts it back in the list.</p>
+  <div class="raa-notice" role="status" data-in="restored" hidden><p><strong>Article 10: Search is back in the list.</strong></p><a class="raa-btn is-small" href="#" >Open it</a></div>
+  <div class="raa-tablebox" role="region" aria-label="Deleted articles" tabindex="0" data-in="list restored"><table class="raa-table"><caption class="raa-vh">Deleted articles</caption><thead><tr><th scope="col">Article</th><th scope="col">Deleted</th><th scope="col">By <a class="kit-pin" href="#note-1" title="Design note 1">1</a></th><th scope="col" class="is-fit"><span class="raa-vh">Actions</span></th></tr></thead><tbody><tr ><th scope="row">Article 9: Uploads</th><td>Today 14:01</td><td>Admin</td><td><button class="raa-btn is-small" type="button" data-go="restored" aria-label="Restore Article 9: Uploads">Restore</button></td></tr><tr data-in="list"><th scope="row">Article 10: Search</th><td>Today 14:01</td><td>Admin</td><td><button class="raa-btn is-small" type="button" data-go="restored" aria-label="Restore Article 10: Search">Restore</button></td></tr></tbody></table></div>
+  <div class="raa-empty" data-in="empty" hidden><h2>Nothing has been deleted</h2><p>Deleted articles appear here and can be restored.</p></div></div>
+</main>
+
+</div>
+<nav class="raa-tabbar" aria-label="Main"><a href="01-overview.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>Overview</span></a><a href="06-reviews.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4V4Z"/><path d="m8 12 3 3 5-6"/></svg><span>Reviews</span></a><a href="11-assistant.html"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Assistant</span></a><a href="#raa-rail"><svg class="raa-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></a></nav>
+</div>
+<section class="kit-notes" id="design-notes" aria-label="Design notes">
+<h2>Deleted records: design notes</h2>
+<p>Where soft-deleted records wait. Restoring is one press, because it changes nothing that cannot be reversed.</p>
+<ol><li id="note-1"><span class="kit-pin">1</span><div><h3>Say who deleted it</h3><p>The first question about a missing record. Shown only with the history grant.</p><p class="kit-need">Needs backend work: latest destroy event per listed record, one query for the page.</p></div></li></ol>
+<dl><dt>Replaces</dt><dd><code>deleted_records/index</code></dd><dt>States</dt><dd>Deleted articles, One restored, Nothing deleted</dd></dl>
+</section>
+</body>
+</html>
