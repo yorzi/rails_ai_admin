@@ -394,6 +394,8 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
         assert_response :see_other
         surface = RailsToolViews::Surface.find(response.location[%r{surfaces/([^/?]+)}, 1])
         assert_equal component, surface.component_key
+        get "/backoffice/assistant/surfaces/#{surface.id}"
+        assert_select "a[data-turbo-frame='_top'][href='/backoffice/v2_customers/#{@customer.id}']", text: @customer.name
 
         arguments = component == "raa_editable_form" ? { confirmed_intent: proposal.intent.id } : {}
         post "/backoffice/assistant/surfaces/#{surface.id}/actions", params: { action_name: "confirm",

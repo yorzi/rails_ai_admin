@@ -125,8 +125,11 @@ class TaskInboxContextAdapter
     RailsAiAdmin::Context.new(actor: TestActor.new(id), tenant: TestTenant.new(tenant_id), security_version: "1")
   end
 
+  class_attribute :departed, default: []
+
   def resolve_job(actor_ref:, tenant_ref:, security_version:)
     actor_id = actor_ref.split(":").last.to_i
+    return if departed.include?(actor_id)
     tenant_id = tenant_ref.split(":").last.to_i
     RailsAiAdmin::Context.new(actor: TestActor.new(actor_id), tenant: TestTenant.new(tenant_id), security_version: security_version)
   end
@@ -242,6 +245,54 @@ class AdminTasksAndInboxTest < ActionDispatch::IntegrationTest
       assert_equal 303, reviewer_sess.response.status
       assert_equal 0, @customer.reload.points
       assert task.events.where(event_type: "undone").exists?
+    end
+  end
+
+  def test_a_departed_proposers_change_can_be_dismissed_but_not_approved
+    with_task_inbox do
+      intent = RailsAiAdmin::Operations::Runner.new.preflight(context: ctx_for(1), resource: TaskInboxCustomerAdmin,
+        operation: :adjust_points, target_id: @customer.id, expected_version: @customer.lock_version,
+        input: { "points" => 30, "reason" => "Last day" }).intent
+      path = "/backoffice/tasks/#{RailsAiAdmin::AdminTask.find_by!(operation_run_id: intent.id).id}"
+      TaskInboxContextAdapter.departed = [ 1 ]
+      post "/test/sign_in/2"
+      get path
+      assert_response :success
+      assert_select "p.raa-notice", text: /access of the person who proposed this has changed/
+      assert_select "form[action$='/approve']", count: 0
+      post "#{path}/approve", params: { reviewed_digest: intent.input_digest }
+      assert_response :conflict
+      assert_includes response.body, "Access or the operation changed after this was prepared."
+      assert_equal 0, @customer.reload.points
+      post "#{path}/dismiss"
+      assert_response :see_other
+      assert_equal "cancelled", intent.reload.status
+    ensure
+      TaskInboxContextAdapter.departed = []
+    end
+  end
+
+  # The badge is on every page and proposals wait for days: its cost must not
+  # grow with each one, least of all for people who can approve none of them.
+  def test_the_menu_badge_reads_waiting_proposals_in_batches
+    with_task_inbox do
+      runner = RailsAiAdmin::Operations::Runner.new
+      30.times do |index|
+        customer = Customer.create!(account_id: 1, name: "Waiting #{index}", points: 0)
+        runner.preflight(context: ctx_for(1), resource: TaskInboxCustomerAdmin, operation: :adjust_points, target_id: customer.id,
+          expected_version: customer.lock_version, input: { "points" => 30, "reason" => "Waiting" })
+      end
+      coordinator = RailsAiAdmin::Tasks::Coordinator
+      { 1 => 0, 2 => coordinator::BADGE_CAP, 3 => 0 }.each do |actor, expected|
+        queries = 0
+        counter = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, event| queries += 1 unless event[:name] == "SCHEMA" }
+        assert_equal expected, coordinator.pending_approval_count(ctx_for(actor))
+        assert_operator queries, :<=, 4, "actor #{actor}"
+      ensure
+        ActiveSupport::Notifications.unsubscribe(counter)
+      end
+      assert_equal 30, coordinator.list(context: ctx_for(2), tab: "needs_approval").size
+      assert_empty coordinator.list(context: ctx_for(2), tab: "needs_approval", limit: 0)
     end
   end
 

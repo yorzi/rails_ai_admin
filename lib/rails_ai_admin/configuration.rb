@@ -21,6 +21,9 @@ module RailsAiAdmin
     end
 
     attr_accessor :context_adapter, :authorization_adapter, :resources, :title, :intent_ttl,
+      # How long a proposal waits for another reviewer. intent_ttl bounds only
+      # what its own author confirms (ADR 0026).
+      :approval_ttl,
       :quality_rules, :work_handlers, :outbox_auto_dispatch, :collection_auto_dispatch, :field_types, :authentication_path,
       # Opt-in rails_tool_views review Surfaces. The host loads rails_tool_views
       # and owns its global configuration; the admin never changes it.
@@ -88,6 +91,7 @@ module RailsAiAdmin
       @quality_rules = []
       @title = "Administration"
       @intent_ttl = 15.minutes
+      @approval_ttl = 7.days
       @work_handlers = {}
       @outbox_auto_dispatch = false
       @collection_auto_dispatch = false
@@ -117,6 +121,10 @@ module RailsAiAdmin
       @sign_out_method = :delete
     end
 
+    # A proposal its author confirms expires with the form; one that waits for
+    # another person gets the longer approval window.
+    def proposal_ttl(approval_mode) = approval_mode.to_s == "self" ? intent_ttl : approval_ttl
+
     CONSTANT_NAME = /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/.freeze
     # Validates and freezes the boot configuration without reading domain tables.
     def finalize!
@@ -137,6 +145,7 @@ module RailsAiAdmin
         raise ConfigurationError, "title must be 1 to 120 characters of plain text"
       end
       raise ConfigurationError, "intent_ttl must be between 60 and 3600 seconds" unless (intent_ttl.is_a?(Numeric) || intent_ttl.is_a?(ActiveSupport::Duration)) && (60..3600).cover?(intent_ttl)
+      raise ConfigurationError, "approval_ttl must be between 60 seconds and 30 days" unless (approval_ttl.is_a?(Numeric) || approval_ttl.is_a?(ActiveSupport::Duration)) && (60..30.days.to_i).cover?(approval_ttl)
       unless work_handlers.is_a?(Hash) && work_handlers.all? { |kind, name| kind.is_a?(String) && kind.match?(/\A[a-z][a-z0-9_.-]{0,99}\z/) && name.is_a?(String) && name.match?(CONSTANT_NAME) } && [ true, false ].include?(outbox_auto_dispatch)
         raise ConfigurationError, "work_handlers needs stable string keys/class names and outbox_auto_dispatch must be boolean"
       end

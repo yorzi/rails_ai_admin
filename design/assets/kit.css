@@ -1,0 +1,29 @@
+/* Review harness only: toolbar, pins and notes. Nothing here ships. */
+body { margin: 0; }
+.kit-bar, .kit-notes { --k-ink: #14202b; --k-paper: #e6edef; --k-line: #b9c8ce; --k-pin: #0b6e6e; font: 400 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+.kit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 14px; background: var(--k-ink); color: #eef2f4; }
+.kit-bar.kit-bar a { color: #9fe0dc; text-decoration: none; }
+.kit-bar a:hover { text-decoration: underline; }
+.kit-bar strong { font-weight: 600; }
+.kit-bar label { display: inline-flex; align-items: center; gap: 6px; color: #b9c6cd; }
+.kit-bar select { font: inherit; color: #eef2f4; background: #22323f; border: 1px solid #4a5d6b; border-radius: 4px; padding: 3px 6px; }
+.kit-bar .kit-end { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.kit-bar :focus-visible, .kit-notes :focus-visible { outline: 2px solid #ffb454; outline-offset: 2px; }
+.kit-pin { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin: 0 4px; padding: 0 4px; border-radius: 9px; background: #0b6e6e; color: #fff !important; font: 700 11px/1 ui-sans-serif, system-ui, sans-serif; text-decoration: none !important; vertical-align: middle; flex: none; align-self: center; justify-self: start; }
+.raa-tabs-only { position: relative; }
+.raa-tabs-only > .kit-pin { position: absolute; top: .6rem; left: 27.5rem; }
+html[data-pins=off] .raa .kit-pin { display: none; }
+.kit-notes { background: var(--k-paper); color: var(--k-ink); padding: 32px clamp(16px, 4vw, 48px) 48px; }
+.kit-notes h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+.kit-notes > p { margin: 0 0 20px; max-width: 74ch; }
+.kit-notes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px 36px; }
+.kit-notes li { display: grid; grid-template-columns: 28px minmax(0,1fr); scroll-margin-top: 16px; }
+.kit-notes li:target { background: #dff0ee; outline: 8px solid #dff0ee; }
+.kit-notes li h3 { margin: 0; font-size: 14px; line-height: 1.4; }
+.kit-notes li p { margin: 2px 0 0; }
+.kit-notes li .kit-pin { margin: 1px 0 0; align-self: start; }
+.kit-notes .kit-need { color: #8a3b00; }
+.kit-notes dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 4px 16px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--k-line); }
+.kit-notes dt { color: #51616c; } .kit-notes dd { margin: 0; }
+html[data-clean] :is(.kit-bar, .kit-notes) { display: none; }
+@media print { .kit-bar { display: none; } }

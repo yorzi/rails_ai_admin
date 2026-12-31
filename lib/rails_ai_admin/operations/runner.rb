@@ -33,6 +33,7 @@ module RailsAiAdmin
           access = Authorization::Access.new(context, resource)
           ticket = Quality::MergeReview.ticket!(result.values.fetch("merge_review"), access, operation, result.target_id)
           raise AccessDenied unless ticket.fetch("actor") == context.actor_ref
+          raise AccessDenied if Quality::MergeReview.lapsed?(ticket)
         end
         mode = definition.approval_mode.to_s
         if mode != "self" && !multi_actor_supported?
@@ -44,7 +45,7 @@ module RailsAiAdmin
           resource_key: resource.key.to_s, operation: operation.to_s,
           operation_version: operation_version(resource, operation), target_id: result.target_id,
           expected_version: result.expected_version, input_digest: input && InputSchema.digest(result.values),
-          origin: origin.to_s, expires_at: Time.current + RailsAiAdmin.configuration.intent_ttl
+          origin: origin.to_s, expires_at: Time.current + RailsAiAdmin.configuration.proposal_ttl(mode)
         }
         if multi_actor_supported?
           attrs[:proposed_by_actor_ref] = context.actor_ref
@@ -346,6 +347,8 @@ module RailsAiAdmin
           if run.origin == "recipe" && run.status == "proposed" && !admission
             Recipes.check_approval!(run)
             Recipes::Origin.recipe = true
+          elsif mode != "self" && run.status == "proposed" && !admission
+            reject!("APPROVAL_INVALIDATED") unless Proposer.current?(run, reviewer: context)
           end
           values = coerce!(access, record, definition, input, replay: run.status == "succeeded")
           assign_create!(access, record, values) if run.operation == "create"

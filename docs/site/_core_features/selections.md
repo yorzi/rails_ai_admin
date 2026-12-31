@@ -125,7 +125,7 @@ selection = builder.capture(
 | `selection_ref` | Server-issued opaque selection ID |
 | `resource_key` | Registered resource key |
 | `manifest_digest` | Binding of the exact canonical targets/versions and resource contract |
-| `expires_at` | Capture expiry derived from `config.intent_ttl` |
+| `expires_at` | Capture expiry derived from `config.intent_ttl`. A proposal made from the selection for another reviewer keeps its fixed targets until the proposal's own `config.approval_ttl` |
 | `targets` | Immutable ordered list of `Selections::Builder::Target` values |
 
 Each Target has `id` (a canonical string), `expected_version` (the captured
