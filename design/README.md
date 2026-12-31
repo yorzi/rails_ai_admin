@@ -1,6 +1,6 @@
 # Admin redesign
 
-A static proposal for the whole admin: 19 screens, 89 states, foundations, flows and a spec. Nothing in `app/`, `lib/` or `frontend/` has changed, and this folder is not part of the gem (`spec.files` takes `app`, `config`, `db` and `lib` only).
+A static proposal for the whole admin: 19 screens, 89 states, foundations, flows and a spec. The proposal is separate from the fixes in the engine. The gem excludes this folder.
 
 **Open [`index.html`](index.html) in a browser.** No server or build is needed. The dark bar on top of every screen belongs to the review, not to the product: it switches states and themes and hides the numbered pins. Design notes follow under each screen.
 

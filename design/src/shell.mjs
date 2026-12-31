@@ -37,7 +37,7 @@ export const slip = ({ kind = "proposed", label, meta = "", title, level = 2, bo
   return `<section class="raa-slip ${cls}" ${attrs}>
   <header class="raa-slip-head">${state(tone, label)}${meta ? `<span class="raa-meta">${meta}</span>` : ""}</header>
   <div class="raa-slip-main">${title ? `<h${level}>${title}</h${level}>` : ""}${body}</div>
-  ${foot ? `<footer class="raa-slip-foot">${foot}</footer>` : ""}
+${foot ? `  <footer class="raa-slip-foot">${foot}</footer>` : ""}
 </section>`;
 };
 export const menu = (label, items, { start, small, quiet } = {}) => `<details class="raa-menu"><summary class="raa-btn${small ? " is-small" : ""}${quiet ? " is-quiet" : ""}">${label}</summary><div class="raa-pop${start ? " is-start" : ""}">${items}</div></details>`;
