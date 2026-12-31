@@ -209,6 +209,22 @@ class MultiActorApprovalTest < Minitest::Test
     end
   end
 
+  def test_any_reviewer_checks_the_proposers_version_even_when_they_approve_in_person
+    with_dual_control do
+      MultiActorPolicy.reviewer_ids = [ 1 ]
+      runner = RailsAiAdmin::Operations::Runner.new
+      intent = runner.preflight(context: context(actor: 1), resource: DualControlCustomerAdmin, operation: :peer_review,
+        target_id: @customer.id, expected_version: @customer.lock_version, input: { "note" => "Peer checked" }).intent
+      reviewer = context(actor: 1, version: "2")
+
+      result = runner.execute(context: reviewer, intent_ref: intent.id, input: intent.input_payload, human_confirmed: true)
+      assert_equal "APPROVAL_INVALIDATED", result.code
+      assert_equal "Alice", @customer.reload.name
+      assert_equal "proposed", intent.reload.status
+      refute RailsAiAdmin::Tasks::Review.approval(context: reviewer, run: intent).ready?
+    end
+  end
+
   def test_collection_separate_actor_admission_runs_workers_under_approver_authority
     bob = Customer.create!(account_id: 1, name: "Bob", points: 0)
     with_dual_control do

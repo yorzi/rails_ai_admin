@@ -61,10 +61,13 @@ stores `approver_security_version` and an optional `approval_note` (1-500
 plain-text characters). Audit events carry `proposed_by_actor_ref`. Collection
 workers resolve the approver's authority.
 
-These intents wait for `config.approval_ttl` (7 days by default, 60 seconds to 30
-days) instead of `config.intent_ttl`. Where the context adapter defines
-`resolve_job`, confirmation also requires it to return the proposer with the
-proposal's security version, and otherwise returns `APPROVAL_INVALIDATED`.
+`:separate_actor` and `:any_reviewer` intents wait for `config.approval_ttl`
+(7 days by default, 60 seconds to 30 days). A proposer approving their own
+`:any_reviewer` intent must still have the original security version. For a
+different reviewer, a context adapter that defines `resolve_job` must return
+the proposer in the same tenant with that version. A failed check returns
+`APPROVAL_INVALIDATED`. Without `resolve_job`, only the reviewer's grants
+can be checked for a different reviewer.
 
 An optional `verify(context, record, input)` returns up to 20
 `check_pass`/`check_warn`/`check_fail` results or nil. It runs after commit,

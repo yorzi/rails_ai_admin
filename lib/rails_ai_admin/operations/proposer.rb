@@ -13,7 +13,7 @@ module RailsAiAdmin
       # no one to ask, and only the reviewer's checks apply.
       def current?(run, reviewer:)
         ref = run.try(:proposed_by_actor_ref).presence || run.actor_ref
-        return true if ref == reviewer.actor_ref
+        return reviewer.security_version == run.security_version if ref == reviewer.actor_ref
         adapter = RailsAiAdmin.configuration.context_adapter&.constantize&.new
         return true unless adapter.respond_to?(:resolve_job)
         context = ActiveRecord::Base.while_preventing_writes do

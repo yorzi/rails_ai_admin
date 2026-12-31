@@ -156,7 +156,7 @@ module RailsAiAdmin
         end
         ActiveRecord::Base.while_preventing_writes do
           tasks = scope.order(updated_at: :desc, id: :desc).limit(200).to_a
-          next approvable(context, tasks, limit) if tab.to_s == "needs_approval"
+          next approvable(context, tasks).first(limit) if tab.to_s == "needs_approval"
           tasks.lazy.select { |task| visible_to?(context, task) }.first(limit)
         end
       end
@@ -180,18 +180,17 @@ module RailsAiAdmin
 
       # The menu badge runs this on every page, and proposals can wait for days,
       # so runs and their target records load per batch instead of per task.
-      def approvable(context, tasks, limit)
-        tasks.each_slice(50).with_object([]) do |slice, found|
+      def approvable(context, tasks)
+        tasks.each_slice(50).lazy.flat_map do |slice|
           runs = OperationRun.where(id: slice.filter_map(&:operation_run_id), tenant_ref: context.tenant_ref).index_by(&:id)
           records = Hash.new do |loaded, access|
             ids = runs.values.select { |run| run.resource_key == access.resource.key.to_s }.filter_map(&:target_id)
             loaded[access] = access.relation.where(access.resource.model_class.primary_key => ids).index_by { |record| record.id.to_s }
           end
           accesses = Hash.new { |known, resource| known[resource] = Authorization::Access.new(context, resource) }
-          slice.each do |task|
+          slice.lazy.select do |task|
             run = runs[task.operation_run_id]
-            found << task if approvable?(context, task, run, accesses) { |access| records[access][run.target_id] || raise(AccessDenied) }
-            return found if found.size == limit
+            approvable?(context, task, run, accesses) { |access| records[access][run.target_id] || raise(AccessDenied) }
           end
         end
       end

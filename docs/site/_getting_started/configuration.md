@@ -143,7 +143,7 @@ RailsAiAdmin.configure do |config|
   config.resources = ["CustomerAdmin"]
   config.title = "Operations"
   config.intent_ttl = 15.minutes              # to confirm your own form or review
-  config.approval_ttl = 7.days                # to approve someone else's proposal
+  config.approval_ttl = 7.days                # for :separate_actor and :any_reviewer
   config.environment_label = "Staging"        # optional header badge
   config.validation_messages = :model         # or :generic
   config.queue_name = "rails_ai_admin"        # Active Job queue for admin jobs

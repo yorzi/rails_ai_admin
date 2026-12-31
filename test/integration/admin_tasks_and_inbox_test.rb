@@ -292,6 +292,7 @@ class AdminTasksAndInboxTest < ActionDispatch::IntegrationTest
         ActiveSupport::Notifications.unsubscribe(counter)
       end
       assert_equal 30, coordinator.list(context: ctx_for(2), tab: "needs_approval").size
+      assert_empty coordinator.list(context: ctx_for(2), tab: "needs_approval", limit: 0)
     end
   end
 
