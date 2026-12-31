@@ -72,7 +72,7 @@ on next use; its contract never changes between reloads.
 After an operation form's preview, the confirmation page offers **Continue in
 an interactive review**. That saves the exact intent and input as a Surface the
 user can reload or come back to until the intent expires
-(`config.intent_ttl`). Submitting the Surface's **Confirm and execute** form is
+(`config.intent_ttl` for `:self`, [`config.approval_ttl`]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits) for other approval modes). Submitting the Surface's **Confirm and execute** form is
 the human confirmation. It runs the same shared Runner on the same intent, with
 audit origin `surface`.
 

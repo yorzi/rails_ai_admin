@@ -103,7 +103,7 @@
           <%= form.submit t("rails_ai_admin.tasks.approve") %>
         <% end %>
       <% else %>
-        <p class="raa-notice" role="status"><%= t("rails_ai_admin.tasks.review.not_ready") %></p>
+        <p class="raa-notice" role="status"><%= t(@approval_review.proposer_current ? "rails_ai_admin.tasks.review.not_ready" : "rails_ai_admin.tasks.review.proposer_changed") %></p>
       <% end %>
     </section>
   <% elsif @effective_status == "awaiting_approval" %>

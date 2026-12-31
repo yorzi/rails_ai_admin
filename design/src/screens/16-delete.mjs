@@ -1,0 +1,20 @@
+import { top, btn, only, pin, facts, slip } from "../shell.mjs";
+const states = [["single", "One record, permanent"], ["restorable", "One record, can be restored"], ["many", "Several records"], ["result", "Several records, result"]];
+const s = only(states);
+export default {
+  file: "16-delete.html", title: "Delete", nav: "orders", who: "Admin", states,
+  purpose: "Deleting is a review like any other, with the danger color on its one filled button. What cannot be undone says so in the title, not in a second sentence.",
+  replaces: ["resources/confirm_destroy", "selections/confirm_destroy", "selections/destroyed"],
+  main: `<div ${s("single")}>${top({ crumb: `<a href="02-list.html">Orders</a><span aria-hidden="true">/</span><a href="03-record.html">ORD-0024</a>`, title: "Delete ORD-0024 for good?" })}</div><div ${s("restorable")}>${top({ crumb: `<a href="#">Articles</a><span aria-hidden="true">/</span><a href="#">Article 1: Getting started</a>`, title: "Delete Article 1: Getting started?" })}</div><div ${s("many result")}>${top({ crumb: `<a href="02-list.html">Orders</a>`, title: `<span ${s("many")}>Delete 2 orders for good?</span><span ${s("result")}>1 order deleted</span>` })}</div>
+<div class="raa-body is-narrow">
+  <div ${s("single")}>${slip({ label: "Not deleted yet", meta: "Expires 14:16", body: `${facts([["Order", "ORD-0024"], ["Customer", "Ada Lovelace"], ["Total", "320.88"]])}<ol class="raa-next"><li>The order is removed. This cannot be undone.</li><li>Activity keeps who deleted it and when, not its contents. ${pin(1)}</li></ol>`, foot: `${btn("Delete ORD-0024", { commit: true, danger: true, href: "02-list.html" })}${btn("Keep it", { href: "03-record.html" })}` })}</div>
+  <div ${s("restorable")}>${slip({ label: "Not deleted yet", meta: "Expires 14:16", body: `${facts([["Article", "Article 1: Getting started"], ["Views", "0"]])}<ol class="raa-next"><li>The article disappears from lists, search and the assistant.</li><li>People who may restore it find it in Deleted articles. ${pin(2)}</li></ol>`, foot: `${btn("Delete article", { commit: true, danger: true, href: "17-deleted.html" })}${btn("Keep it", { href: "#" })}` })}</div>
+  <div ${s("many")}>${slip({ label: "Not deleted yet", meta: "Expires 14:16", body: `<ul class="raa-rows"><li><div class="is-main"><strong>ORD-0029</strong><span class="raa-meta">100% Pure_Co, 387.73</span></div></li><li><div class="is-main"><strong>ORD-0025</strong><span class="raa-meta">Grace Hopper, 334.25</span></div></li></ul><p>1 selected order is kept, because you may not delete it. ${pin(3)}</p><p>Each order is deleted on its own. One that fails does not stop the others. This cannot be undone.</p>`, foot: `${btn("Delete 2 orders", { commit: true, danger: true, go: "result" })}${btn("Keep them", { href: "02-list.html" })}` })}</div>
+  <div class="raa-stack" ${s("result")}>${slip({ kind: "recorded", label: "Recorded 14:04 by you", body: `<p>ORD-0029 was deleted.</p>`, foot: btn("Back to Orders", { href: "02-list.html" }) })}<table class="raa-table is-plain"><caption>Not deleted</caption><thead><tr><th scope="col">Order</th><th scope="col">Reason</th></tr></thead><tbody><tr><th scope="row"><a href="#">ORD-0025</a></th><td>Still in use by another record <span class="raa-code">RESTRICTED</span></td></tr></tbody></table></div>
+</div>`,
+  notes: [
+    { t: "Show enough to recognise the record", d: "Up to three index columns, so the person sees which record it is before pressing. The button repeats its name. No typed confirmation: the review page, a named button and the version check are enough, and a typing test mostly teaches people to paste." },
+    { t: "Two different promises", d: "Permanent deletes say “for good” in the title and “cannot be undone” in the list. Soft deletes say where the record goes. The words never mix." },
+    { t: "Nothing is skipped in silence", d: "Records the person may not delete are named with the reason. The count on the button is the number that will be tried." },
+  ],
+};

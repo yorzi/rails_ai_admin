@@ -506,7 +506,8 @@ class DrawerController extends Controller {
       this.contextLabel = pageLabel;
     }
     this.renderContext();
-    if (autoOpen || saved.open === true) this.open(false);
+    // As a sheet the drawer covers the page, so it opens only when asked for.
+    if (autoOpen || saved.open === true && !this.sheet.matches) this.open(false);
   }
 
   disconnect() {
@@ -652,7 +653,8 @@ class DrawerController extends Controller {
 
   persistState(open) {
     try {
-      const state = { owner: this.ownerDigest, open: Boolean(open), pinned: Boolean(this.pinned), chatRef: this.chatRef };
+      // Only a docked drawer stays open from page to page.
+      const state = { owner: this.ownerDigest, open: Boolean(open) && !this.sheet.matches, pinned: Boolean(this.pinned), chatRef: this.chatRef };
       if (this.pinned && this.contextToken && this.contextLabel) {
         state.token = this.contextToken;
         state.label = this.contextLabel;

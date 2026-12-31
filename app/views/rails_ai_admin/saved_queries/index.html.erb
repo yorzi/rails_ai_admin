@@ -5,7 +5,10 @@
 <% @reports.each do |report| %>
   <%= render "rails_ai_admin/saved_queries/report", report: report %>
   <% if report.query.owned_by?(@context) %>
-    <%= button_to t(report.query.pinned? ? "rails_ai_admin.reports.unpin" : "rails_ai_admin.reports.pin"), saved_query_path(resource: @resource.key, id: report.query.id), method: :patch, params: { pinned: report.query.pinned? ? "0" : "1" } %>
-    <%= button_to t("rails_ai_admin.reports.delete"), saved_query_path(resource: @resource.key, id: report.query.id), method: :delete %>
+    <%# Quiet outlines: neither is the page's main action, and one deletes. %>
+    <div class="raa-actions">
+    <%= button_to t(report.query.pinned? ? "rails_ai_admin.reports.unpin" : "rails_ai_admin.reports.pin"), saved_query_path(resource: @resource.key, id: report.query.id), method: :patch, params: { pinned: report.query.pinned? ? "0" : "1" }, class: "raa-secondary" %>
+    <%= button_to t("rails_ai_admin.reports.delete"), saved_query_path(resource: @resource.key, id: report.query.id), method: :delete, class: "raa-danger" %>
+    </div>
   <% end %>
 <% end %>

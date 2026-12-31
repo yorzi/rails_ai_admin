@@ -17,7 +17,7 @@ module RailsAiAdmin
         "APPROVAL_REQUIRED" => "This change needs your explicit confirmation.",
         "SELF_APPROVAL_FORBIDDEN" => "This operation requires approval from another authorized reviewer.",
         "APPROVAL_EXPIRED" => "This form expired before it was submitted.",
-        "APPROVAL_INVALIDATED" => "Your access or the operation changed after this form was opened.",
+        "APPROVAL_INVALIDATED" => "Access or the operation changed after this was prepared.",
         "IDEMPOTENCY_CONFLICT" => "This form was already submitted with different values.",
         "AUTHORIZATION_REVOKED" => "Your access changed before the work ran.",
         "SELECTION_INVALIDATED" => "The selection no longer matches the records.",

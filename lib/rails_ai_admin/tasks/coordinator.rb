@@ -155,9 +155,9 @@ module RailsAiAdmin
         else scope
         end
         ActiveRecord::Base.while_preventing_writes do
-          scope.order(updated_at: :desc, id: :desc).limit(200).to_a.lazy.select do |task|
-            tab.to_s == "needs_approval" ? can_approve?(context, task) : visible_to?(context, task)
-          end.first(limit)
+          tasks = scope.order(updated_at: :desc, id: :desc).limit(200).to_a
+          next approvable(context, tasks).first(limit) if tab.to_s == "needs_approval"
+          tasks.lazy.select { |task| visible_to?(context, task) }.first(limit)
         end
       end
 
@@ -171,24 +171,46 @@ module RailsAiAdmin
       end
 
       def can_approve?(context, task)
-        return false unless task.operation_run_id && effective_status(task) == "awaiting_approval"
+        return false unless task.operation_run_id
         ActiveRecord::Base.while_preventing_writes do
           run = OperationRun.find_by(id: task.operation_run_id, tenant_ref: context.tenant_ref)
-          return false unless run && run.status == "proposed" && run.expires_at && run.expires_at > Time.current
-          resource = fetch_resource(task.resource_key)
-          return false unless resource
-          mode = OperationRun.column_names.include?("approval_mode") ? run.approval_mode.to_s : "self"
-          proposer = (OperationRun.column_names.include?("proposed_by_actor_ref") && run.proposed_by_actor_ref.presence) || run.actor_ref
-          return false if mode == "separate_actor" && context.actor_ref == proposer
-          return false if mode == "self" && context.actor_ref != run.actor_ref
-          access = Authorization::Access.new(context, resource)
-          record = run.target_id ? access.find!(run.target_id, action: run.operation) : nil
-          access.authorize_approval!(run.operation, record, proposed_by_actor_ref: proposer) if mode != "self"
-          access.authorize!(run.operation, record)
-          true
-        rescue AccessDenied
-          false
+          approvable?(context, task, run) { |access| access.find!(run.target_id, action: run.operation) }
         end
+      end
+
+      # The menu badge runs this on every page, and proposals can wait for days,
+      # so runs and their target records load per batch instead of per task.
+      def approvable(context, tasks)
+        tasks.each_slice(50).lazy.flat_map do |slice|
+          runs = OperationRun.where(id: slice.filter_map(&:operation_run_id), tenant_ref: context.tenant_ref).index_by(&:id)
+          records = Hash.new do |loaded, access|
+            ids = runs.values.select { |run| run.resource_key == access.resource.key.to_s }.filter_map(&:target_id)
+            loaded[access] = access.relation.where(access.resource.model_class.primary_key => ids).index_by { |record| record.id.to_s }
+          end
+          accesses = Hash.new { |known, resource| known[resource] = Authorization::Access.new(context, resource) }
+          slice.lazy.select do |task|
+            run = runs[task.operation_run_id]
+            approvable?(context, task, run, accesses) { |access| records[access][run.target_id] || raise(AccessDenied) }
+          end
+        end
+      end
+
+      def approvable?(context, task, run, accesses = nil)
+        return false unless effective_status(task) == "awaiting_approval"
+        return false unless run && run.status == "proposed" && run.expires_at && run.expires_at > Time.current
+        resource = fetch_resource(task.resource_key)
+        return false unless resource
+        mode = OperationRun.column_names.include?("approval_mode") ? run.approval_mode.to_s : "self"
+        proposer = (OperationRun.column_names.include?("proposed_by_actor_ref") && run.proposed_by_actor_ref.presence) || run.actor_ref
+        return false if mode == "separate_actor" && context.actor_ref == proposer
+        return false if mode == "self" && context.actor_ref != run.actor_ref
+        access = accesses ? accesses[resource] : Authorization::Access.new(context, resource)
+        record = run.target_id ? yield(access) : nil
+        access.authorize_approval!(run.operation, record, proposed_by_actor_ref: proposer) if mode != "self"
+        access.authorize!(run.operation, record)
+        true
+      rescue AccessDenied
+        false
       end
 
       def can_undo?(context, task)

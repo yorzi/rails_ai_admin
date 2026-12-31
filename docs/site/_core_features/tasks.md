@@ -65,7 +65,8 @@ Filter with `?resource=orders` or `?kind=bulk_job`.
 
 A proposal's page shows the input that will execute, each target record with
 the changes recomputed under your grants (the first 25 records of a larger
-selection), and its expiry. If a target changed since the proposal, the page
+selection), and its expiry ([seven days by default]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits)).
+If a target or the proposer's access changed since the proposal, the page
 says so and offers no Approve button; ask for a new proposal.
 
 **Approve and execute** runs the same checks as any confirmation: your

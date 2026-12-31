@@ -7,6 +7,7 @@ require "support/assistant"
 
 class QualityMergeTest < ActionDispatch::IntegrationTest
   include DatabaseHelpers
+  include ActiveSupport::Testing::TimeHelpers
   self.use_transactional_tests = false
 
   class Combine < RailsAiAdmin::Quality::MergeOperation
@@ -111,6 +112,8 @@ class QualityMergeTest < ActionDispatch::IntegrationTest
     @duplicate = Customer.create!(name: @customer.name, account_id: 1, points: 7)
   end
 
+  def teardown = travel_back
+
   def test_review_confirm_verify_and_repeat
     with_merge_rules do
       get "/backoffice/merge_customers/quality/rules/duplicates"
@@ -199,6 +202,32 @@ class QualityMergeTest < ActionDispatch::IntegrationTest
         post "/backoffice/tasks/#{task.id}/approve", params: { reviewed_digest: proposal.intent.input_digest }
         assert_response :see_other
         assert_equal context(actor: 2).actor_ref, proposal.intent.reload.approved_by_ref
+        refute Customer.exists?(@duplicate.id)
+      end
+    end
+  end
+
+  # The comparison ticket travels inside the proposal, so it has to stay
+  # readable while the proposal waits. Proposing from an old page is refused.
+  def test_a_merge_waits_for_its_reviewer_but_an_old_comparison_starts_nothing
+    Combine.stub(:approval_mode, :separate_actor) do
+      with_merge_rules do
+        access = RailsAiAdmin::Authorization::Access.new(context, Customers)
+        group = RailsAiAdmin::Quality::Runner.new(access).call(:duplicates).reviews.sole
+        token = RailsAiAdmin::Quality::MergeReview.compare(access, :duplicates, group.key, @customer.id.to_s).token
+        propose = lambda do
+          RailsAiAdmin::Operations::Runner.new.preflight(context: context, resource: Customers, operation: :merge_customers,
+            target_id: @customer.id, expected_version: @customer.lock_version, input: { "merge_review" => token }).intent
+        end
+        intent = propose.call
+        travel 3.days
+        assert_raises(RailsAiAdmin::AccessDenied) { propose.call }
+        task = RailsAiAdmin::AdminTask.find_by!(operation_run_id: intent.id)
+        post "/test/sign_in/2"
+        get "/backoffice/tasks/#{task.id}"
+        assert_select "caption", text: "Compare records"
+        post "/backoffice/tasks/#{task.id}/approve", params: { reviewed_digest: intent.input_digest }
+        assert_response :see_other
         refute Customer.exists?(@duplicate.id)
       end
     end

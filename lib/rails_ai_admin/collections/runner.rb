@@ -51,7 +51,7 @@ module RailsAiAdmin
           operation_version: Operations::RunnerFingerprint.call(resource, definition), selection_id: selection.selection_ref,
           selection_digest: selection.manifest_digest, manifest_resource_version: source.resource_version,
           manifest_payload: manifest, input_payload: payload, input_digest: InputSchema.digest(values), origin: origin.to_s,
-          expires_at: Time.current + RailsAiAdmin.configuration.intent_ttl
+          expires_at: Time.current + RailsAiAdmin.configuration.proposal_ttl(mode)
         }
         if multi_actor
           attrs[:proposed_by_actor_ref] = context.actor_ref
@@ -102,7 +102,11 @@ module RailsAiAdmin
           end
           access = Authorization::Access.new(context, resource)
           access.authorize_approval!(definition.key, nil, proposed_by_actor_ref: proposer_ref) if mode != "self"
-          Recipes.check_approval!(run) if run.origin == "recipe"
+          if run.origin == "recipe"
+            Recipes.check_approval!(run)
+          elsif mode != "self" && !Operations::Proposer.current?(run, reviewer: context)
+            raise Rejected.new("APPROVAL_INVALIDATED")
+          end
           values = collection_input(context, resource, definition, input)
           raise Rejected.new("APPROVAL_INVALIDATED") unless InputSchema.digest(values) == run.input_digest
           selection = Selections::Builder.new.validate_for_admission(context: context, selection_ref: run.selection_id,

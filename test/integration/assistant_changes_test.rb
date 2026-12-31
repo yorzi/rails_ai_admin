@@ -49,6 +49,14 @@ class AssistantChangesIntegrationTest < ActionDispatch::IntegrationTest
     post form["action"], params: form.css("input[type=hidden]").to_h { |node| [ node["name"], node["value"] ] }
   end
 
+  # The transcript is a Turbo Frame: without this a link loads the record into
+  # it, finds no such frame there, and the click appears to do nothing.
+  def assert_links_leave_the_transcript
+    links = css_select("section.rails-tool-views-surface a[href]")
+    refute_empty links
+    assert_equal [ "_top" ], links.map { |link| link["data-turbo-frame"] }.uniq, links.to_s
+  end
+
   def test_an_update_is_reviewed_with_before_and_after_then_written_by_the_human
     with_assistant(resources: RESOURCES) do
       chat = start_chat
@@ -65,7 +73,10 @@ class AssistantChangesIntegrationTest < ActionDispatch::IntegrationTest
       assert_select "section.rails-tool-views-surface dd", text: "Alice → Alicia"
       assert_select "section.rails-tool-views-surface p a[href='/backoffice/changeable_customers/#{@customer.id}']", text: "Alice"
       refute_includes response.body, "&lt;a href"
+      assert_links_leave_the_transcript
       confirm(chat)
+      get "/backoffice/assistant/conversations/#{chat.ref}"
+      assert_links_leave_the_transcript
       assert_equal "Alicia", @customer.reload.name
       run = RailsAiAdmin::OperationRun.find_by!(operation: "update")
       assert_equal [ "succeeded", "assistant", context.actor_ref ], [ run.status, run.origin, run.approved_by_ref ]
