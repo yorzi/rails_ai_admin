@@ -39,8 +39,11 @@ module RailsAiAdmin
       elsif schedule_cron.present?
         errors.add(:schedule_cron, :invalid)
       end
-    rescue ConfigurationError, AccessDenied
-      errors.add(:base, :invalid)
+    rescue ConfigurationError => error
+      # Only trusted host code configures recipes, so it gets the reason.
+      errors.add(:base, error.message)
+    rescue AccessDenied
+      errors.add(:base, "The resource, rule or operation is not registered")
     end
 
     def revise

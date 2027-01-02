@@ -21,9 +21,9 @@ module RailsAiAdmin
           raise ConfigurationError, "Invalid recipe plan"
         end
         source = GALLERY.fetch(plan["template"]) { raise ConfigurationError, "Unknown recipe template" }
-        raise ConfigurationError, "Quality recipes require a rule" if (source == "quality") != plan["rule"].present?
+        raise ConfigurationError, "A quality template requires a rule, and no other template takes one" if (source == "quality") != plan["rule"].present?
         RailsAiAdmin.quality_registry.fetch(resource, plan["rule"]) if source == "quality"
-        raise ConfigurationError, "Briefs require a report" if (source == "report") != plan["report_id"].present?
+        raise ConfigurationError, "daily_business_brief requires a report_id, and no other template takes one" if (source == "report") != plan["report_id"].present?
         if plan.key?("scope") && (source != "list" || resource.scopes.none? { |entry| entry.name.to_s == plan["scope"] })
           raise ConfigurationError, "Unknown recipe scope"
         end

@@ -44,6 +44,15 @@ class RecipesTest < ActionDispatch::IntegrationTest
     operation :picky, handler: "RecipesTest::Picky"
   end
 
+  class BlankPoints < RailsAiAdmin::QualityRule
+    key :no_points
+    resource :recipe_customers
+    description "Customers without points"
+    def detect(_context, relation)
+      relation.where(points: 0).order(:id).pluck(:id).map { |id| RailsAiAdmin::Quality::Finding.new(id.to_s, [ id ], "No points", %i[name points]) }
+    end
+  end
+
   class Resolver < TestContext
     class_attribute :revoked
     def resolve_job(actor_ref:, tenant_ref:, security_version:)
@@ -54,6 +63,10 @@ class RecipesTest < ActionDispatch::IntegrationTest
   end
 
   class Policy < TestPolicy
+    class_attribute :audit, default: true
+    def view_audit_log?(**) = audit
+    def read_operation_receipt?(**) = true
+    def run_quality_rule?(**) = true
     def assistant?(**) = true
     def run_recipe?(**) = true
     def view_tasks?(**) = true
@@ -66,6 +79,7 @@ class RecipesTest < ActionDispatch::IntegrationTest
   def setup
     reset_database
     Resolver.revoked = nil
+    Policy.audit = true
     @config = RailsAiAdmin::Configuration.new
     @config.context_adapter = "RecipesTest::Resolver"
     @config.authorization_adapter = "RecipesTest::Policy"
@@ -114,6 +128,72 @@ class RecipesTest < ActionDispatch::IntegrationTest
       assert_response :see_other
       assert_equal 9, @customer.reload.points
       assert_equal "succeeded", task.reload.status
+    end
+  end
+
+  # Every template in the guide's table, with the count its task shows and the
+  # page that task links to.
+  def test_read_only_templates_record_a_live_result_and_link_to_their_source
+    with_recipes do
+      quality = RailsAiAdmin::Quality::Registry.new([ "RecipesTest::BlankPoints" ], @registry)
+      RailsAiAdmin.stub(:quality_registry, quality) do
+        metric = RailsAiAdmin::Presentation::SavedQueries.save!(context: context, resource: Resource, name: "Customers",
+          ast: { "kind" => "metric" }, shared: false, pinned: false)
+        list = RailsAiAdmin::Presentation::SavedQueries.save!(context: context, resource: Resource, name: "Customer list",
+          ast: { "kind" => "list" }, shared: false, pinned: false)
+        seed_failures_and_audit_events
+        rule = "/backoffice/recipe_customers/quality/rules/no_points"
+        { "duplicate_detector" => [ { rule: "no_points" }, 1, rule ], "data_hygiene" => [ { rule: "no_points" }, 1, rule ],
+          "integrity_checker" => [ { rule: "no_points" }, 1, rule ],
+          "daily_business_brief" => [ { report_id: metric.id }, 1, "/backoffice/recipe_customers/reports#report-#{metric.id}" ],
+          "failed_job_investigator" => [ {}, 2, nil ], "audit_reviewer" => [ {}, 3, "/backoffice/audit?resource=recipe_customers" ],
+          "order_monitor" => [ {}, 1, nil ] }.each do |template, (binding, count, source)|
+          assert_recipe_result(template, binding, count, source)
+        end
+        assert_recipe_result("daily_business_brief", { report_id: list.id }, 1, "/backoffice/recipe_customers/reports#report-#{list.id}", slug: "list_brief")
+        assert_equal RailsAiAdmin::Recipes::Plan::GALLERY.keys.sort, RailsAiAdmin::Recipe.pluck(:plan).map { |plan| plan["template"] }.uniq.sort
+      end
+    end
+  end
+
+  def test_losing_the_audit_grant_hides_the_result_and_pauses_the_recipe
+    with_recipes do
+      seed_failures_and_audit_events
+      recipe = install(slug: "audit", principal: context, owner: context, plan: { template: "audit_reviewer" })
+      run = RailsAiAdmin::Recipes.trigger!(context: context, slug: "audit", key: "first")
+      execute(run)
+      Policy.audit = false
+      post "/test/sign_in/1"
+      get "/backoffice/tasks/#{run.reload.task_id}"
+      assert_response :success
+      assert_select "a", text: "Review findings", count: 0
+      second = RailsAiAdmin::Recipes.trigger!(context: context, slug: "audit", key: "second")
+      execute(second)
+      assert_equal "paused_revoked", second.reload.status
+      refute recipe.reload.enabled?
+    end
+  end
+
+  def test_invalid_settings_are_refused_with_their_reason
+    with_recipes do
+      { { plan: { template: "unknown" } } => "Unknown recipe template",
+        { plan: { template: "data_hygiene" } } => "A quality template requires a rule",
+        { plan: { template: "data_hygiene", rule: "missing" } } => "The resource, rule or operation is not registered",
+        { plan: { template: "order_monitor", rule: "no_points" } } => "A quality template requires a rule",
+        { plan: { template: "daily_business_brief" } } => "daily_business_brief requires a report_id",
+        { plan: { template: "order_monitor", scope: "missing" } } => "Unknown recipe scope",
+        { plan: { template: "order_monitor", consult_model: "yes" } } => "Expected a boolean",
+        { plan: { template: "order_monitor", consult_model: true } } => "A model decision requires an operation",
+        { plan: { template: "order_monitor", input: { points: 1 } } } => "Recipe input requires an operation",
+        { plan: { template: "audit_reviewer", operation: "adjust" } } => "Recipe proposals require a separately reviewed custom operation",
+        { plan: { template: "order_monitor", sql: "1=1" } } => "Invalid recipe plan",
+        { trigger: "schedule", cron: "@daily" } => "Expected a five-field cron",
+        { trigger: "schedule", cron: "61 1 * * *" } => "Invalid recipe cron",
+        { trigger: "schedule", cron: "30 1 * * *", time_zone: "Mars/Base" } => "Unknown schedule time zone" }.each do |options, reason|
+        error = assert_raises(ActiveRecord::RecordInvalid, options.inspect) { install(slug: "invalid", **options) }
+        assert_includes error.message, reason
+      end
+      assert_empty RailsAiAdmin::Recipe.all
     end
   end
 
@@ -201,7 +281,7 @@ class RecipesTest < ActionDispatch::IntegrationTest
     @config.assistant_adapter = "TestAssistant"
     @config.assistant_provider = "openai"
     @config.assistant_protocol = "chat_completions"
-    @config.assistant_model = "gpt-4.1-mini"
+    @config.assistant_model = "gpt-6-luna"
     @config.recipe_daily_token_limit = 10
     with_recipes do
       install(plan: { template: "order_monitor", consult_model: true, operation: "adjust", input: { points: 4 } })
@@ -293,5 +373,41 @@ class RecipesTest < ActionDispatch::IntegrationTest
         assert_equal Time.utc(2026, 3, 9, 6, 30), recipe.next_occurrence(after: Time.utc(2026, 3, 7, 7, 30))
       end
     end
+  end
+
+  private
+
+  # Two failures the principal may see, one old failure, one of another person
+  # and three audit events of today.
+  def seed_failures_and_audit_events
+    run = ->(**options) do
+      RailsAiAdmin::OperationRun.create!(**{ id: SecureRandom.uuid, actor_ref: context.actor_ref, tenant_ref: context.tenant_ref, security_version: "1",
+        resource_key: "recipe_customers", operation: "adjust", operation_version: "1", target_id: @customer.id.to_s, expected_version: 0,
+        origin: "ui", status: "failed", expires_at: 1.hour.from_now }.merge(options))
+    end
+    run.call
+    run.call(target_id: nil, operation: "bulk_adjust")
+    run.call(updated_at: 2.days.ago)
+    run.call(actor_ref: context(actor: 9).actor_ref)
+    run.call(target_id: @other.id.to_s)
+    { context.tenant_ref => 3, context(tenant: 2).tenant_ref => 1 }.each do |tenant, count|
+      count.times do
+        RailsAiAdmin::AuditEvent.create!(actor_ref: context.actor_ref, tenant_ref: tenant, resource_key: "recipe_customers", operation: "update",
+          status: "succeeded", code: "OK", correlation_ref: SecureRandom.uuid, origin: "ui", changed_fields: [], created_at: Time.current)
+      end
+    end
+  end
+
+  def assert_recipe_result(template, binding, count, source, slug: template)
+    install(slug: slug, name: "Check #{slug}", owner: context, plan: { template: template }.merge(binding))
+    run = RailsAiAdmin::Recipes.trigger!(context: context, slug: slug, key: "once")
+    assert_no_difference(-> { RailsAiAdmin::OperationRun.count }) { execute(run) }
+    assert_equal [ "succeeded", nil ], [ run.reload.status, run.error_code ], template
+    post "/test/sign_in/1"
+    get "/backoffice/tasks/#{run.task_id}"
+    assert_response :success, template
+    result = css_select("turbo-frame#raa_task_workspace > p").map { |node| node.text.squish }.find { |text| text.start_with?("Current result under your permissions") }
+    assert_equal "Current result under your permissions · #{count}", result, template
+    assert_equal [ source ].compact, css_select("turbo-frame#raa_task_workspace > a").map { |link| link["href"] }, template
   end
 end
