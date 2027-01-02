@@ -18,7 +18,8 @@ install_dir = File.join(root, "vendor/bundle/ruby", RbConfig::CONFIG.fetch("ruby
 Gem::Installer.at(package, install_dir: install_dir, ignore_dependencies: true, wrappers: false).install
 FileUtils.mkdir_p(target)
 FileUtils.cp_r(Dir[File.join(source, "*")], target)
-FileUtils.mkdir_p(File.join(target, "storage"))
+# The Sprockets manifest links builds/, which a real host keeps in Git.
+FileUtils.mkdir_p(%w[storage app/assets/builds].map { |dir| File.join(target, dir) })
 env = { "BUNDLE_GEMFILE" => File.join(target, "Gemfile"), "BUNDLE_PATH" => File.join(root, "vendor/bundle"),
   "BUNDLE_APP_CONFIG" => File.join(target, ".bundle"), "RAILS_ENV" => "test", "RAA_HOST_B_DATABASE_URL" => url,
   "RAA_ASSET_PIPELINE" => ENV.fetch("RAA_ASSET_PIPELINE", "propshaft") }

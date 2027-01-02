@@ -187,6 +187,9 @@ class InstallGeneratorTest < Minitest::Test
     Object.send(:remove_const, :AdminContext)
     InstallUser.connection.remove_column(:install_users, :admin)
     InstallUser.reset_column_information
+    # Rails 8.2 removes the old column's admin? only when it next defines the
+    # attribute methods. A host runs the generator in a fresh process.
+    InstallUser.define_attribute_methods
     Object.const_set(:Session, InstallSession)
     output, = install({}, concern: true, routes: -> { resource :session, only: %i[new create destroy] })
     assert_includes output, "InstallUser has no admin? yet, so nobody is admitted."

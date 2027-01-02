@@ -71,7 +71,7 @@ class ReleaseCheck
   end
 
   def changelog_check
-    headings = File.read(File.join(@root, "CHANGELOG.md")).scan(/^## (.+)$/).flatten.map(&:strip)
+    headings = File.read(File.join(@root, "CHANGELOG.md"), encoding: "UTF-8").scan(/^## (.+)$/).flatten.map(&:strip)
     if development?
       return Check.new("changelog", :ok, "Unreleased section present") if headings.first == "Unreleased"
       return Check.new("changelog", :error, "Start CHANGELOG.md with an Unreleased section")
