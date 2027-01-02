@@ -1,4 +1,4 @@
-// Run on a freshly seeded offline demo. This tour saves a report, approves awards, imports 125 articles and undoes an update.
+// Run on a freshly seeded offline demo. This tour saves a report, approves awards, imports 125 articles, undoes an update and merges duplicates.
 const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
 const { chromium } = require("../../tmp/demo-browser/node_modules/playwright");
@@ -87,6 +87,32 @@ async function run() {
     await button("Approve and execute").click();
     await page.getByText("Approval recorded.").waitFor();
 
+    // A quality rule finds duplicates; the merge keeps one record after a second person approves it.
+    const openRule = async (path, rule) => {
+      await visit(path);
+      await page.locator("summary").getByText("List tools", { exact: true }).click();
+      await page.getByRole("link", { name: "Data quality", exact: true }).click();
+      await page.getByRole("link", { name: rule }).click();
+      await heading(rule).waitFor();
+    };
+    await signIn("Admin");
+    await openRule("/staff/orders", "Orders missing a delivery date");
+    assert.equal(await page.getByText("Missing value", { exact: true }).count(), 7);
+    await openRule("/staff/customers", "Active customers with the same name");
+    await page.getByRole("link", { name: "Keep this record" }).first().click();
+    await page.getByRole("table", { name: "Compare records", exact: true }).waitFor();
+    await button("Preview merge").click();
+    await page.getByText("Follow this proposal in Tasks").waitFor();
+    await signIn("Reviewer");
+    await visit("/staff/tasks");
+    await page.getByRole("link", { name: /^Transfer points to the selected customer/ }).first().click();
+    await page.getByRole("table", { name: "Compare records", exact: true }).waitFor();
+    await button("Approve and execute").click();
+    await page.getByText("Approval recorded.").waitFor();
+    await signIn("Admin");
+    await openRule("/staff/customers", "Active customers with the same name");
+    assert.equal(await page.getByRole("link", { name: "Keep this record" }).count(), 0);
+
     // Undo restores the value a form update replaced.
     await signIn("Admin");
     await visit("/staff/customers/2/edit");
@@ -124,7 +150,7 @@ async function run() {
     await visit("/staff");
     assert.equal(await heading("Orders by review state").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("Passed shared dashboard, saved chat chart, collection recipe approval, 125-row import task, separate approval, undo and tenant isolation.");
+    console.log("Passed shared dashboard, saved chat chart, collection recipe approval, 125-row import task, separate approval, a duplicate merge, undo and tenant isolation.");
   } finally {
     await browser.close();
   }

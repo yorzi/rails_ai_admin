@@ -169,6 +169,33 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # The preview checked for duplicates when it was shown. Records created since
+  # then are found again when each row runs, and an expired import stops.
+  def test_background_rows_skip_records_created_after_the_review_and_stop_when_expired
+    with_essential_resources(resources: [ Articles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
+      upload("Title,Views\n" + (1..101).map { |i| "Batch #{i},#{i}\n" }.join)
+      path = response.location
+      follow_redirect!
+      patch path, params: { mapping: { "0" => "title", "1" => "views" }, match_field: "title", duplicates: "skip", review_digest: digest }
+      assert_response :success
+      post "#{path}/confirm", params: { review_digest: digest }
+      assert_response :see_other
+      draft = RailsAiAdmin::ImportDraft.sole
+      assert_equal 101, draft.rows.where(status: "queued").count
+      Article.create!(account_id: 1, title: "Batch 1", views: 999)
+      Article.create!(account_id: 2, title: "Batch 2", views: 999)
+      assert RailsAiAdmin::Presentation::ImportBatch.process(draft.id)
+      assert_equal [ "skipped", "created" ], draft.rows.where(number: [ 2, 3 ]).order(:number).pluck(:status)
+      assert_equal [ 999 ], Article.where(account_id: 1, title: "Batch 1").pluck(:views)
+      assert_equal 24, draft.reload.created_count
+      draft.update!(expires_at: 1.second.ago)
+      refute RailsAiAdmin::Presentation::ImportBatch.process(draft.id)
+      assert_equal({ "created" => 24, "failed" => 76, "skipped" => 1 }, draft.rows.group(:status).count)
+      assert_equal [ "APPROVAL_EXPIRED" ], draft.rows.where(status: "failed").distinct.pluck(:error_code)
+      assert_equal "partially_failed", RailsAiAdmin::AdminTask.find(draft.id).status
+    end
+  end
+
   def test_confirmed_large_import_resumes_downloads_and_retries_only_failed_rows
     with_essential_resources(resources: [ CheckedArticles.name ], policy: Policy.name, context_adapter: "ImportDraftsTest::JobContext") do
       upload("Title,Views\n" + (1..100).map { |i| "Batch #{i},#{i}\n" }.join + "Cannot save,-5\n")
