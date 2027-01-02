@@ -55,6 +55,10 @@ your application has none yet, and add only the RubyLLM 2.2 columns that are
 missing. Admin rows never share records with your product's conversations, even
 when ids are equal.
 
+Admin Chat runs on RubyLLM 2.2 and 2.3 with these tables. RubyLLM 2.3 adds columns
+for background tools and provider files, which Admin Chat does not use. If your
+product uses RubyLLM too, follow its own upgrade guide for those.
+
 In an app without Active Storage, RubyLLM logs once at boot that
 `RailsAiAdmin::Assistant::Message` has no attachments. Admin Chat sends no
 attachments, so you can ignore that line.

@@ -1,5 +1,21 @@
 # Compatibility
 
+## 2027-01-02 — review before 1.0.0
+
+These checks ran on Linux x86_64 against the development line after `1.0.0.rc2`. They do not replace CI or the package checks on the signed 1.0.0 tag.
+
+| Environment | Result |
+| --- | --- |
+| Ruby 3.3.6, Rails 8.1.4.1, RubyLLM 2.2.3 | Full suite on SQLite and PostgreSQL 16, 976 tests and 9,103 assertions each |
+| Ruby 4.1.0, Rails 8.1.4.1, RubyLLM 2.3.0, sqlite3 2.12.0 | Newest gems the version ranges allow, without the lockfile. Full suite on SQLite, 975 tests and 9,092 assertions, and the packaged quickstart. CI does not run Ruby 4.1 yet. |
+| Rails main (8.2.0.alpha at `003a7d3`), RubyLLM 2.3.0 | Suite on SQLite, 956 tests. Rails 8.2 is outside the supported range. |
+| Packaged Rails 8.1 hosts | Quickstart, session/SQLite, Devise/PostgreSQL with Propshaft and with Sprockets, worker recovery and collection recovery passed |
+| Upgrade from the published 0.5.0 gem | Both packaged hosts resumed an approved collection and restored the old package and snapshot |
+
+Both offline Chromium tours passed, including a duplicate merge with a second approver. A crawl as the four demo accounts opened about 590 pages without an HTTP or script error, and no admin page scrolled sideways at 375 pixels. All 50 OpenRouter recordings match the current tool definitions. A trial build with a local `v1.0.0` tag produced the stable site, `/next/` and the 0.5.0 archive at `/v0/` without a broken internal link.
+
+OpenAI retires `gpt-4.1-mini` on 2027-01-14. The guide, demo and packaged host now use `gpt-6-luna`, which the recorded suite exercises through OpenRouter. Native OpenAI and Anthropic requests were not made. Independent installation, representative host migrations and human screen-reader testing remain open for the [stable release](ROADMAP.md).
+
 ## 2026-12-22 — 1.0.0.rc2
 
 The [signed release candidate](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0.rc2) at `9d7e839` has SHA-256 `e82273f255f8c495a344658dd4d4c72c2d61e64182689170f3b919c9cb65fa80`. The local build, the Linux verification build and the [RubyGems download](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0.rc2) matched. [Candidate CI](https://github.com/yorzi/rails_ai_admin/actions/runs/50954392384) · [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/50955643486) · [Tag audit](https://github.com/yorzi/rails_ai_admin/actions/runs/50955643577) · [Publication](https://github.com/yorzi/rails_ai_admin/actions/runs/50956940196)
