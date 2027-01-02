@@ -24,7 +24,10 @@ module RailsAiAdmin
         "propose_operation" => "Prepared a review in %<resource>s",
         "propose_change" => "Prepared a review in %<resource>s",
         "propose_bulk_change" => "Prepared one review for several records in %<resource>s",
-        "record_history" => "Read a record's history in %<resource>s"
+        "record_history" => "Read a record's history in %<resource>s",
+        "list_quality_rules" => "Listed the data quality rules of %<resource>s",
+        "run_quality_rule" => "Ran a data quality rule on %<resource>s",
+        "preview_csv_import" => "Opened the CSV import review for %<resource>s"
       }.freeze
       # The line for a call whose stored result is an error (RAA-018).
       FAILED_ACTIVITY = {
@@ -37,7 +40,10 @@ module RailsAiAdmin
         "propose_operation" => "Tried to prepare a review in %<resource>s",
         "propose_change" => "Tried to prepare a review in %<resource>s",
         "propose_bulk_change" => "Tried to prepare a review of several records in %<resource>s",
-        "record_history" => "Tried to read a record's history in %<resource>s"
+        "record_history" => "Tried to read a record's history in %<resource>s",
+        "list_quality_rules" => "Tried to list the data quality rules of %<resource>s",
+        "run_quality_rule" => "Tried to run a data quality rule on %<resource>s",
+        "preview_csv_import" => "Tried to open a CSV import review for %<resource>s"
       }.freeze
       FAILURE_REASONS = {
         "NOT_FOUND" => "not available", "INVALID_QUERY" => "the request was not valid", "CONFLICT" => "the record changed",

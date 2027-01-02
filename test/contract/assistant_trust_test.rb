@@ -102,6 +102,14 @@ class AssistantTrustTest < ActiveSupport::TestCase
     end
   end
 
+  def test_every_engine_tool_has_its_own_activity_lines
+    tools = RailsAiAdmin::Assistant.constants.map { |name| RailsAiAdmin::Assistant.const_get(name) }
+      .select { |constant| constant.is_a?(Class) && constant < RailsAiAdmin::Assistant::Tool }.map(&:tool_name).sort
+    assert_includes tools, "run_quality_rule"
+    assert_equal tools, RailsAiAdmin::Assistant::Transcript::ACTIVITY.keys.sort
+    assert_equal tools, RailsAiAdmin::Assistant::Transcript::FAILED_ACTIVITY.keys.sort
+  end
+
   def test_raa_018_activity_lines_report_failed_tool_calls
     with_assistant do
       chat = new_chat
@@ -214,7 +222,7 @@ class AssistantTrustTest < ActiveSupport::TestCase
       cfg = RailsAiAdmin::Configuration.new
       cfg.assistant = true
       cfg.assistant_adapter = "TestAssistantAdapter"
-      cfg.assistant_model = "gpt-4.1-mini"
+      cfg.assistant_model = "gpt-6-luna"
       cfg.assistant_daily_cost_limit = Rational(1, 2)
       cfg.finalize!
       assert_equal BigDecimal("0.5"), cfg.assistant_daily_cost_limit
