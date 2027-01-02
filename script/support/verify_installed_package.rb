@@ -4,7 +4,7 @@ require "bundler/setup"
 require "rubygems/package"
 require "tmpdir"
 
-# Runs in the consumer's bundle. A reused .dev version must still resolve the
+# Runs in the consumer's bundle. A reused patch version must still resolve the
 # exact package's metadata and bytes, not an old lockfile's copy of its gemspec.
 package = Gem::Package.new(ARGV.fetch(0))
 expected = package.spec

@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 1.0.0 (2027-01-02)
 
 The first stable release. It includes the internal 0.6 through 0.9 milestones: a Tasks inbox with second-person approval, undo, saved reports, staged CSV imports, data quality checks, background changes to more than 100 records, recipes, an assistant that knows the open page, read-only MCP connections and support for Rails 7. [What's new in 1.0](https://rails-ai-admin.wangyaodi.com/whats-new-in-1-0/)

@@ -1,6 +1,6 @@
 # Releasing
 
-The stable channel is [1.0.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0). For a later release candidate, use a signed prerelease tag and mark the GitHub release as a prerelease. The stable documentation follows the last three-part release tag. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [open checks](ROADMAP.md#still-to-verify). Development packages use a blocked push host.
+The stable channel is [1.0.0 on RubyGems](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0). Use three numeric components on main and in releases. Advance the patch number after each release, for example `1.0.1`, `1.0.2`, …, `1.0.20`. Keep the same number when publishing. Do not append `.dev`, `.rc` or other prerelease suffixes. The stable documentation follows the last three-part release tag. See the [release notes](docs/site/_getting_started/whats-new-in-1-0.md), [upgrade guide](docs/site/_reference/upgrading.md) and [open checks](ROADMAP.md#still-to-verify). Development packages use a blocked push host.
 
 ## Candidate checks
 
@@ -52,7 +52,7 @@ Nested child forms that save with the parent and polymorphic references remain P
 
 1. Synchronize the final version in `lib/rails_ai_admin/version.rb`, `Gemfile.lock`,
    both `spec_hosts/*/Gemfile` pins and `docs/site/_config.yml`. Set `released: true`,
-   date the versioned changelog section and update release history and upgrade notes. Update the published-version pointers in README, SECURITY, roadmap, demo and support material. Set `preview_version` to the latest published preview when reopening after a prerelease. On /next/ the newer of that preview and the stable tag wins. Verify both install paths with `ruby docs/site/bin/check_install_guides.rb`.
+   date the versioned changelog section and update release history and upgrade notes. Update the published-version pointers in README, SECURITY, roadmap, demo and support material. On `/next/` the install instructions use the latest stable tag and the source instructions use the checkout version. Verify both install paths with `ruby docs/site/bin/check_install_guides.rb`.
 2. Open `allowed_push_host` to `https://rubygems.org` only in the approved release
    commit. Build and run `release:check`, then push for CI. Merge only after the
    exact commit passes. No publishing is performed by the ordinary CI workflow.
@@ -63,8 +63,8 @@ Nested child forms that save with the parent and polymorphic references remain P
    SHA and package SHA-256. Its default `publish: false` verifies the package only.
    Enable publishing only with owner approval; the workflow uses RubyGems Trusted
    Publishing and the protected `release` environment.
-5. Create the GitHub release with notes and the digest. Mark previews and release candidates as prereleases. Publishing a release leaves Pages unchanged.
-6. Reopen development with the next `.dev` version, `released: false`, an `Unreleased` changelog and the blocked push host. Wait for the new main commit to pass CI.
+5. Create the GitHub release with notes and the digest. Publish it as a stable release. Publishing a release leaves Pages unchanged.
+6. Advance the patch number in the version file, lockfile, both host pins and docs. Set `published_version` to the version just published and `released: false` in the docs config. Start the changelog with `## Unreleased`, set `allowed_push_host` to `https://unreleased.invalid` and run `bundle exec rake build release:check_candidate`. Wait for the new main commit to pass CI.
 7. Run `gh workflow run docs.yml --ref main` from the repository. The **Publish documentation** workflow accepts manual dispatch from `main` only. Keep the Pages environment restricted to that branch. Check the build and deployment for the intended commit with `gh run list --workflow docs.yml --branch main` and `gh run view RUN_ID`. Verify the root install command against the latest stable tag, the package and source instructions under `/next/`, both API references and the previous major archive when present. Prerelease tags must leave the stable site on the last three-part version.
 
 Never publish from a dirty checkout, an unreviewed tag or a package whose digest

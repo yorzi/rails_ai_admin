@@ -1,5 +1,9 @@
 # Compatibility
 
+## 2027-01-02 — 1.0.0
+
+The [signed release](https://github.com/yorzi/rails_ai_admin/releases/tag/v1.0.0) at `2b1fe03` has SHA-256 `c635d42e64d9f9a15a8812a6879720b53de8e7dd0d38426a3e29ae3d50bec4a2`. The Ruby 4.0.10 build on macOS and the [Linux verification build](https://github.com/yorzi/rails_ai_admin/actions/runs/53245067488) matched. The [RubyGems download](https://rubygems.org/gems/rails_ai_admin/versions/1.0.0) matched the local package byte for byte. [Tag CI](https://github.com/yorzi/rails_ai_admin/actions/runs/53244291082) · [Tag audit](https://github.com/yorzi/rails_ai_admin/actions/runs/53244291005) · [Publication](https://github.com/yorzi/rails_ai_admin/actions/runs/53245127156) · [Documentation](https://github.com/yorzi/rails_ai_admin/actions/runs/53245222807)
+
 ## 2027-01-02 — review before 1.0.0
 
 These checks ran on Linux x86_64 against the development line after `1.0.0.rc2`. They do not replace CI or the package checks on the signed 1.0.0 tag.

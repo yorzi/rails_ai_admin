@@ -14,7 +14,6 @@
 #   build's llms.txt and sitemap.
 # - llms.txt names the documented version, and links to the site's /api/
 #   point at this build's API reference.
-# - The home page's install command names a version only for a prerelease.
 Jekyll::Hooks.register :site, :post_read, priority: :high do |site|
   versions = site.data['versions'].is_a?(Hash) ? site.data['versions'] : {}
   current = versions['current'].to_s
@@ -26,19 +25,16 @@ Jekyll::Hooks.register :site, :post_read, priority: :high do |site|
     site.config['version'] = release unless release.empty? || site.config['docs_unreleased']
   end
 
-  # Tagged guides always install their own release. On /next/ prefer the
-  # newest published package, never the development version of the checkout.
-  install = site.config.fetch('version')
-  if site.config['docs_unreleased']
-    published = [versions['release'], site.config['preview_version']].compact.reject(&:empty?)
-    install = published.max_by { |version| Gem::Version.new(version) } || install
+  # A development checkout already carries the next patch number. Install
+  # the latest published tag, even when rendering /next/ from that checkout.
+  site.config['install_version'] = if site.config['docs_unreleased']
+                                     versions['release'] || site.config.fetch('published_version')
+                                   else
+                                     site.config.fetch('version')
+                                   end
+  site.pages.each do |page|
+    page.data['hero']['install'] = 'bundle add rails_ai_admin' if page.data.dig('hero', 'install')
   end
-  site.config['install_version'] = install
-  site.config['awaiting_1_0'] = Gem::Version.new(install) < Gem::Version.new('1.0.0')
-  # RubyGems skips prereleases unless one is named, so only they need a version.
-  command = 'bundle add rails_ai_admin'
-  command += %( --version "#{install}") if Gem::Version.new(install).prerelease?
-  site.pages.each { |page| page.data['hero']['install'] = command if page.data.dig('hero', 'install') }
 
   origin = site.config['url'].to_s.delete_suffix('/')
   base = site.config['baseurl'].to_s.delete_suffix('/')

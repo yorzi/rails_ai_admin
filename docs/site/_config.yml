@@ -134,16 +134,13 @@ exclude:
 # The language of code examples; `project-docs` uses it for new pages.
 code_language: ruby
 
-# Values that change between releases. Pages read them as {{ site.version }}
-# and {{ site.examples.NAME }}, so one edit here updates every page. Set
-# `released: true` and the new version in the commit you tag for a release.
-released: true
-version: "1.0.0"
-# Latest published preview offered on /next/ until a newer stable tag exists.
-preview_version: "1.0.0.rc2"
+# main uses the next patch number. Set released to true for the release commit.
+released: false
+version: "1.0.1"
+# Fallback for local builds without the version selector.
+published_version: "1.0.0"
 # _plugins/versioned_docs.rb sets these for each build. The values here only
 # declare the names.
 install_version: ""
-awaiting_1_0: false
 docs_unreleased: false
 examples: {}

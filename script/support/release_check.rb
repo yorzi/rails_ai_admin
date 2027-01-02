@@ -38,14 +38,17 @@ class ReleaseCheck
 
   private
 
-  def prerelease? = Gem::Version.new(version).prerelease?
-  def development? = Gem::Version.new(version).segments.include?("dev")
+  def docs_config
+    @docs_config ||= YAML.safe_load_file(File.join(@root, "docs/site/_config.yml"))
+  end
+
+  def development? = docs_config["released"] != true
 
   def version_check
-    raise ArgumentError unless Gem::Version.correct?(version)
-    Check.new("version", :ok, "#{version} (#{prerelease? ? 'prerelease' : 'release'})")
-  rescue ArgumentError
-    Check.new("version", :error, "#{version.inspect} is not a valid gem version")
+    unless version.match?(/\A(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}\z/)
+      return Check.new("version", :error, "Expected a numeric major.minor.patch version, got #{version.inspect}")
+    end
+    Check.new("version", :ok, "#{version} (#{development? ? 'unreleased' : 'release'})")
   end
 
   def host_pins_check
@@ -62,22 +65,22 @@ class ReleaseCheck
   end
 
   def docs_config_check
-    config = YAML.safe_load_file(File.join(@root, "docs/site/_config.yml"))
+    config = docs_config
     problems = []
     problems << "version is #{config['version'].inspect}" unless config["version"] == version
-    problems << "released must be #{!development?}" unless config["released"] == !development?
+    problems << "released must be true or false" unless [ true, false ].include?(config["released"])
     return Check.new("docs_config", :ok, "docs/site/_config.yml matches #{version}") if problems.empty?
     Check.new("docs_config", :error, "docs/site/_config.yml: #{problems.join('; ')}")
   end
 
   def changelog_check
-    headings = File.read(File.join(@root, "CHANGELOG.md"), encoding: "UTF-8").scan(/^## (.+)$/).flatten.map(&:strip)
+    heading = File.read(File.join(@root, "CHANGELOG.md"), encoding: "UTF-8")[/^## (.+)$/, 1]&.strip
     if development?
-      return Check.new("changelog", :ok, "Unreleased section present") if headings.first == "Unreleased"
+      return Check.new("changelog", :ok, "Unreleased section present") if heading == "Unreleased"
       return Check.new("changelog", :error, "Start CHANGELOG.md with an Unreleased section")
     end
-    return Check.new("changelog", :ok, "#{version} section present") if headings.include?(version) || headings.any? { |heading| heading.start_with?("#{version} ") }
-    Check.new("changelog", :error, "Add a `## #{version}` section to CHANGELOG.md")
+    return Check.new("changelog", :ok, "#{version} section present") if heading == version || heading&.start_with?("#{version} ")
+    Check.new("changelog", :error, "Start CHANGELOG.md with a `## #{version}` section")
   end
 
   # The gemspec globs the tree, so an untracked local file would ship silently.
