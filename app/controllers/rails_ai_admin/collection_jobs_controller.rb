@@ -36,7 +36,7 @@ module RailsAiAdmin
       outcome = Collections::Runner.new.retry_failed(context: @context, job_ref: params[:job_ref])
       if outcome.is_a?(Collections::Result)
         return redirect_to collection_job_path(job_ref: run.id, **navigation_params), status: :see_other,
-          notice: admin_outcome(outcome.code)
+          notice: helpers.admin_outcome(outcome.code)
       end
       @proposal = outcome.proposal
       @retry_omitted_count = outcome.omitted_count

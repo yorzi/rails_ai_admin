@@ -77,6 +77,42 @@ class CollectionOperationsRequestsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_failed_rows_are_reviewed_again_and_nothing_runs_until_confirmed
+    with_collection do
+      third = Customer.create!(account_id: 1, name: "Reject this record")
+      fourth = Customer.create!(account_id: 1, name: "Reject this record")
+      accepted = admit(proposal(selection_ref: selection([ @customer.id, third.id, fourth.id ]).selection_ref))
+      RailsAiAdmin::Collections::Dispatcher.new.run(accepted.job_ref)
+      path = "/backoffice/jobs/#{accepted.job_ref}"
+      get path
+      assert_select "form[action='#{path}/retry_failed']"
+      third.update!(name: "Corrected")
+      fourth.update!(account_id: 2)
+      post "#{path}/retry_failed"
+      assert_response :success
+      assert_select ".raa-notice", text: /1 failed record/
+      assert_includes response.body, "Corrected"
+      assert_equal 0, third.reload.points
+      retried = RailsAiAdmin::OperationRun.find(css_select("input[name=intent_ref]").first["value"])
+      assert_equal [ "proposed", accepted.job_ref ], [ retried.status, retried.retry_of_run_id ]
+      post "/backoffice/batch_customers/operations/award/execute", params: browser_fields_for("award/execute")
+      assert_response :see_other
+      RailsAiAdmin::Collections::Dispatcher.new.run(retried.id)
+      assert_equal [ 8, 8, 0 ], [ @customer, third, fourth ].map { |record| record.reload.points }
+      # The finished retry has no failed row left, and another person cannot reopen either job.
+      post "/backoffice/jobs/#{retried.id}/retry_failed"
+      assert_redirected_to "/backoffice/jobs/#{retried.id}"
+      post "/test/sign_in/2"
+      post "#{path}/retry_failed"
+      assert_response :not_found
+    end
+  end
+
+  def browser_fields_for(action)
+    form = css_select("form").find { |node| node["action"].to_s.include?(action) }
+    Rack::Utils.parse_nested_query(URI.encode_www_form(form.css("input[type=hidden]").map { |input| [ input["name"], input["value"].to_s ] }))
+  end
+
   def test_native_binding_anonymous_direct_child_and_receipt_revocation_are_closed
     with_collection do
       confirmation = native_proposal
