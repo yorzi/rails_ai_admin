@@ -9,10 +9,6 @@ description: See how an operator can investigate a record, save a live report an
 
 The 1.0 line combines the internal 0.6 through 0.9 milestones in a direct upgrade from 0.5.0. Use `gem "rails_ai_admin", "{{ site.install_version }}"` in your host Gemfile. See [Getting Started]({% link _getting_started/getting-started.md %}) for installation requirements.
 
-{% if site.install_version == "1.0.0.rc2" %}
-**Second release candidate.** If you already run RC1, [update the gem and run the host checks]({% link _reference/upgrading.md %}#upgrade-from-100rc1-to-100rc2). RC2 makes the admin interface more consistent and adds no migrations or template contract revisions. For a useful trial, run a familiar workflow with both an operator and a reviewer, restart a worker during a test import and check the resulting audit entries. [Remaining checks for 1.0]({% link _reference/development-status.md %}#what-still-blocks-100)
-{% endif %}
-
 After reading this guide, you will know:
 
 * Where to open a record-scoped conversation and save its results.
@@ -29,7 +25,7 @@ The list keeps search and creation close at hand and groups secondary actions un
 
 ## Hand a proposal to a second operator
 
-Open **Tasks** to find work awaiting your review. Operations can require a different person to approve them, verify results after commit and offer an explicitly configured undo. A host can schedule a recipe, trigger it from an event or run it manually. A recipe that proposes a write sends it to a separate reviewer. [Tasks]({% link _core_features/tasks.md %}) · [Approvals and undo]({% link _core_features/approvals-and-undo.md %}) · [Recipes]({% link _advanced/recipes.md %}).
+Open **Tasks** to find work awaiting your review. Operations can require a different person to approve them, verify results after commit and offer an explicitly configured undo. A proposal waits seven days for its reviewer by default, and the engine checks again that the proposer still has access. A host can schedule a recipe, trigger it from an event or run it manually. A recipe that proposes a write sends it to a separate reviewer. [Tasks]({% link _core_features/tasks.md %}) · [Approvals and undo]({% link _core_features/approvals-and-undo.md %}) · [Recipes]({% link _advanced/recipes.md %}).
 
 ## Find your way around the admin
 

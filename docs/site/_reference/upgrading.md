@@ -48,9 +48,16 @@ bin/rails rails_ai_admin:doctor
 | `operation_confirmation` | 2 | 3 | Check the second-reviewer notice and the link to the pending task. |
 | `collection_confirmation` | 2 | 3 | Check the reviewer notice, sample and total counts, and the failed-row retry notice. |
 
-## After 1.0.0.rc2 (unreleased)
+## Upgrade from 1.0.0.rc2 to 1.0.0
 
-New `:separate_actor` and `:any_reviewer` proposals wait seven days by default, including proposals for collections, merges and recipes. The deadline for `:self` operations stays at `config.intent_ttl`. To keep the earlier window, set `config.approval_ttl = config.intent_ttl` after configuring `intent_ttl`. No migration is needed.
+Pin `gem "rails_ai_admin", "1.0.0"` in the host Gemfile, then run the commands below. There are no new migrations, grants or template contract revisions.
+
+```sh
+bundle update rails_ai_admin --conservative
+bin/rails rails_ai_admin:doctor
+```
+
+New `:separate_actor` and `:any_reviewer` proposals wait seven days by default, including proposals for collections, merges and recipes. The deadline for `:self` operations stays at `config.intent_ttl`. To keep the earlier window, set `config.approval_ttl = config.intent_ttl` after configuring `intent_ttl`.
 
 Before allowing longer waits, check that your context adapter's `resolve_job` returns the current person, tenant and security version. Without this method the engine cannot recheck an absent proposer. Test with a second reviewer and a proposer whose access has changed. See [how long a proposal waits]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits).
 
@@ -121,7 +128,7 @@ For each migrated screen, record the old and new resource, policy exceptions, un
 
 ## 0.8.0 milestone
 
-The 0.6 through 0.9 milestones are included in the 1.0.0 development line.
+The 0.6 through 0.9 milestones are included in 1.0.0.
 
 **Import drafts.** For staged CSV review, run `bin/rails generate rails_ai_admin:install --skip` and `bin/rails db:migrate` to install the import-drafts table. If your host overrides `resource_import`, update its upload form to template revision 2 to expose **Review CSV import**. Schedule `bin/rails rails_ai_admin:prune` to delete expired drafts. The review uses the existing import and create grants. [CSV export and import]({% link _core_features/csv-export.md %}).
 

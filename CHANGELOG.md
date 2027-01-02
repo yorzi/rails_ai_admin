@@ -1,10 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2027-01-02)
+
+The first stable release. It includes the internal 0.6 through 0.9 milestones: a Tasks inbox with second-person approval, undo, saved reports, staged CSV imports, data quality checks, background changes to more than 100 records, recipes, an assistant that knows the open page, read-only MCP connections and support for Rails 7. [What's new in 1.0](https://rails-ai-admin.wangyaodi.com/whats-new-in-1-0/)
+
+- **From 0.5.0:** eight core migrations, the reserved `tasks` key and six changed template contracts. MCP hosts copy one more migration. [Upgrade guide](https://rails-ai-admin.wangyaodi.com/upgrading/)
+- **From 1.0.0.rc2:** no new migrations, grants or template contract revisions. Proposals for a second person now wait seven days by default. [Upgrade notes](https://rails-ai-admin.wangyaodi.com/upgrading/#upgrade-from-100rc2-to-100)
+
+The changes below are since `1.0.0.rc2`.
 
 ### Changed
 
-- **Proposals wait for their reviewer.** A proposal that another person may approve now waits for the new `config.approval_ttl`, seven days by default (60 seconds to 30 days). Before, it lapsed after `intent_ttl`, which is 15 minutes by default and at most 60. This covers member and collection operations, merges and recipe proposals. `intent_ttl` still bounds `:self` operations. To keep the earlier wait, set `config.approval_ttl = config.intent_ttl`. [How long a proposal waits](https://rails-ai-admin.wangyaodi.com/next/approvals-and-undo/#how-long-a-proposal-waits)
+- **Proposals wait for their reviewer.** A proposal that another person may approve now waits for the new `config.approval_ttl`, seven days by default (60 seconds to 30 days). Before, it lapsed after `intent_ttl`, which is 15 minutes by default and at most 60. This covers member and collection operations, merges and recipe proposals. `intent_ttl` still bounds `:self` operations. To keep the earlier wait, set `config.approval_ttl = config.intent_ttl`. [How long a proposal waits](https://rails-ai-admin.wangyaodi.com/approvals-and-undo/#how-long-a-proposal-waits)
 - **The proposer must still have access.** The engine compares the proposer's current `security_version` with the one on the proposal. It uses the current request for a proposer approving in person and the context adapter's `resolve_job` for a different reviewer. A missing person or a version change invalidates the proposal (`APPROVAL_INVALIDATED`). The task page says so and still offers **Dismiss proposal**. Hosts without `resolve_job` cannot recheck an absent proposer.
 - The Tasks badge in the menu reads waiting proposals in batches. Its number of queries no longer grows with each proposal.
 

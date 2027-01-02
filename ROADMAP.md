@@ -1,19 +1,19 @@
 # Roadmap
 
-The next stable target is **1.0.0**. Host teams can try the current release candidate, **1.0.0.rc2**, or upgrade directly from 0.5.0. The intervening 0.6–0.9 milestones are included in that upgrade. [RC installation](README.md) · [Upgrade guide](docs/site/_reference/upgrading.md) · [Release history](CHANGELOG.md)
+**1.0.0** is the first stable release. Hosts on 0.5.0 can upgrade directly, because it includes the internal 0.6–0.9 milestones. [Installation](README.md) · [Upgrade guide](docs/site/_reference/upgrading.md) · [Release history](CHANGELOG.md)
 
-## Preparing the first stable release
+## Still to verify
 
-An operator should be able to find a record, understand a proposed change, obtain the required approval and recover interrupted work. Conventional forms and operations must continue to work with the assistant disabled.
+Version 1.0.0 was released with these checks open. Results will be added to the [compatibility record](COMPATIBILITY.md).
 
-| Release check | Evidence still needed |
+| Check | Evidence still needed |
 | --- | --- |
 | Migrate three representative hosts | Record the previous admin, associations, policies, overrides and workflows carried over, gaps encountered and rollback result for each host. |
 | Independent installation and accessibility | Have an independent installer follow the guide. Have a screen-reader user find a record, edit it and review an approval. Record where they needed help. |
 | Assistant reliability | Run representative host questions repeatedly against the native OpenAI and Anthropic APIs under an approved budget. Record model, date, denominator, missed tool choices or arguments, cost and latency. |
-| Stable contract and release decision | Review the public DSLs, policy hooks, template revisions and MCP tool schemas against Gates A–E. Review upgrade and restore, cross-tenant checks, performance and the exact package. Maintainer approval is required for a stable release. |
+| Public contract | Review the public DSLs, policy hooks, template revisions and MCP tool schemas against Gates A–E. Until then, a needed correction follows the deprecation rule below. |
 
-Both packaged fixture hosts have exercised the 0.5.0 upgrade and snapshot restore with approved work waiting. The deterministic assistant suite includes recorded model exchanges, and the SQLite list and export benchmark covers up to one million rows. The compatibility record identifies the versions, workloads and limits of those checks. [Compatibility](COMPATIBILITY.md) · [Acceptance status](docs/site/_reference/development-status.md#what-still-blocks-100) · [Development plan, sections 15–16](docs/development-plan.md) · [Release procedure](RELEASING.md)
+Both packaged fixture hosts have exercised the 0.5.0 upgrade and snapshot restore with approved work waiting. The deterministic assistant suite includes recorded model exchanges, and the SQLite list and export benchmark covers up to one million rows. The compatibility record identifies the versions, workloads and limits of those checks. [Compatibility](COMPATIBILITY.md) · [What has been verified](docs/site/_reference/development-status.md) · [Development plan, sections 15–16](docs/development-plan.md) · [Release procedure](RELEASING.md)
 
 ## After 1.0
 
