@@ -7,6 +7,7 @@ These checks ran on Linux x86_64 against the development line after `1.0.0.rc2`.
 | Environment | Result |
 | --- | --- |
 | Ruby 3.3.6, Rails 8.1.4.1, RubyLLM 2.2.3 | Full suite on SQLite and PostgreSQL 16, 976 tests and 9,103 assertions each |
+| Ruby 3.3.6, Rails 8.1.4.1, RubyLLM 2.3.0, sqlite3 2.12.0, Puma 8.2.1 | The locked versions for 1.0.0. Full suite on SQLite and PostgreSQL 16, 976 tests and 9,103 assertions each, the packaged quickstart and session/SQLite hosts, and both Chromium tours |
 | Ruby 4.1.0, Rails 8.1.4.1, RubyLLM 2.3.0, sqlite3 2.12.0 | Newest gems the version ranges allow, without the lockfile. Full suite on SQLite, 975 tests and 9,092 assertions, and the packaged quickstart. CI does not run Ruby 4.1 yet. |
 | Rails main (8.2.0.alpha at `003a7d3`), RubyLLM 2.3.0 | Suite on SQLite, 956 tests. Rails 8.2 is outside the supported range. |
 | Packaged Rails 8.1 hosts | Quickstart, session/SQLite, Devise/PostgreSQL with Propshaft and with Sprockets, worker recovery and collection recovery passed |
