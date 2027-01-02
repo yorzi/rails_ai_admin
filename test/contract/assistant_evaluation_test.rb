@@ -28,7 +28,7 @@ class AssistantEvaluationTest < ActiveSupport::TestCase
 
   def test_the_summary_does_not_depend_on_pricing_an_earlier_test_left
     RubyLLM.models.load_from_json
-    priced_model = RubyLLM.models.find("gpt-4.1-mini", provider: :openai)
+    priced_model = RubyLLM.models.find("gpt-6-luna", provider: :openai)
     RubyLLM::ActiveRecord::Model.find_by!(model_id: priced_model.id, provider: priced_model.provider)
       .update!(pricing: priced_model.pricing.to_h)
     reset_assistant
@@ -92,7 +92,7 @@ class AssistantEvaluationTest < ActiveSupport::TestCase
     with_assistant do
       graded = [ { name: "a", inputs: "Q?", expected_output: "A." }, { name: "b", inputs: "R?", expected_output: "B." } ]
       evaluator = Evaluation.for(context, dataset: graded).evaluator
-      assert_includes evaluator.description.to_s, "gpt-4.1-mini"
+      assert_includes evaluator.description.to_s, "gpt-6-luna"
       assert_includes Evaluation.for(context, dataset: graded, grader: "gpt-4.1-nano").evaluator.description.to_s, "gpt-4.1-nano"
       assert_equal false, Evaluation.for(context, dataset: graded, grader: false).evaluator
       assert_equal false, Evaluation.for(context, dataset: cases).evaluator, "no expected_output means checks only"

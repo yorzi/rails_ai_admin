@@ -341,7 +341,7 @@ class ImportDraftsTest < ActionDispatch::IntegrationTest
     with_imports do
       RailsAiAdmin.configuration.assistant_daily_token_limit = 10
       chat = RailsAiAdmin::Assistant.create_chat!(context)
-      RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-4.1-mini", status: "succeeded", input_tokens: 10)
+      RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-6-luna", status: "succeeded", input_tokens: 10)
       upload("Title\nNew record\n")
       path = response.location
       follow_redirect!

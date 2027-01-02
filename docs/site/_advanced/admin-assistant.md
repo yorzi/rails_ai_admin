@@ -91,12 +91,18 @@ settings separate from your product's.
 RailsAiAdmin.configure do |config|
   config.assistant = true
   config.assistant_adapter = "AdminAssistant"
-  config.assistant_model = "gpt-4.1-mini"
+  config.assistant_model = "gpt-6-luna"
   config.assistant_provider = "openai"           # optional
-  config.assistant_protocol = "chat_completions" # optional
+  # config.assistant_protocol = "chat_completions" # optional; RubyLLM chooses one
   config.surfaces = true                          # for proposals
 end
 ```
+
+Use a model from RubyLLM's registry that supports tool calls. Providers retire
+models, and a later RubyLLM release drops them from its registry. A retired
+model cannot answer, and the turn ends with an error. Check the shutdown date
+in your provider's documentation and watch the log for RubyLLM's deprecation
+warnings.
 
 Boot fails when `ruby_llm` is not loaded. Proposals also need
 [Review Surfaces]({% link _advanced/review-surfaces.md %}) and at least one member operation with
@@ -148,7 +154,7 @@ When the model is rate limited, overloaded or unreachable, RubyLLM can retry the
 same request on other models before the turn fails:
 
 ```ruby
-config.assistant_fallback_models = %w[gpt-4.1-nano]   # up to three
+config.assistant_fallback_models = %w[gpt-5.6-luna]   # up to three
 ```
 
 A fallback answers only the request that failed and the rest of that reply's

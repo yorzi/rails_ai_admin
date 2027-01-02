@@ -16,7 +16,7 @@ RailsAiAdmin.configuration.surfaces = true
 # Draws the assistant routes; tests stub a full configuration per case.
 RailsAiAdmin.configuration.assistant = true
 RailsAiAdmin.configuration.assistant_adapter = "TestAssistant"
-RailsAiAdmin.configuration.assistant_model = "gpt-4.1-mini"
+RailsAiAdmin.configuration.assistant_model = "gpt-6-luna"
 RailsAiAdmin.configuration.assistant_provider = "openai"
 RailsAiAdmin.configuration.assistant_protocol = "chat_completions"
 # Draws the MCP routes; tests stub a full configuration per case.

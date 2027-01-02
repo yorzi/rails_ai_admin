@@ -105,7 +105,7 @@ tool = RailsAiAdmin::Integrations::ProposeOperation.new(
   context: admin_context, conversation: "raa:conversation:#{conversation.id}"
 )
 RubyLLM.context { |config| config.openai_api_key = credentials.fetch(:admin_openai_key) }
-  .chat(model: "gpt-4.1-mini").with_tools(tool).ask(question)
+  .chat(model: "gpt-6-luna").with_tools(tool).ask(question)
 ```
 
 The tool offers only opted-in operations on resources the user can list. When

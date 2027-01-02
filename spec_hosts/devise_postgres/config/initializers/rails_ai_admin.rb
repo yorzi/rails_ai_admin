@@ -12,7 +12,7 @@ RailsAiAdmin.configure do |config|
   # ProductChat and global RubyLLM settings stay untouched.
   config.assistant = true
   config.assistant_adapter = "AdminAssistant"
-  config.assistant_model = "gpt-4.1-mini"
+  config.assistant_model = "gpt-6-luna"
   config.assistant_provider = "openai"
   config.assistant_protocol = "chat_completions"
 end

@@ -301,7 +301,7 @@ class SupportHostAcceptanceTest < ActionDispatch::IntegrationTest
       step = script.shift or raise "admin LLM script is empty"
       if requests.last["stream"]
         # Admin Chat streams: answer with server-sent events.
-        base = { id: "chatcmpl-host-b", object: "chat.completion.chunk", created: Time.now.to_i, model: "gpt-4.1-mini" }
+        base = { id: "chatcmpl-host-b", object: "chat.completion.chunk", created: Time.now.to_i, model: "gpt-6-luna" }
         delta = step[:tool] ? { role: "assistant", tool_calls: [ { index: 0, id: "call_#{SecureRandom.hex(6)}", type: "function", function: { name: step[:tool], arguments: step[:arguments].to_json } } ] } : { role: "assistant", content: step[:reply] }
         events = [ base.merge(choices: [ { index: 0, delta: delta, finish_reason: nil } ]),
           base.merge(choices: [ { index: 0, delta: {}, finish_reason: step[:tool] ? "tool_calls" : "stop" } ]),
@@ -314,7 +314,7 @@ class SupportHostAcceptanceTest < ActionDispatch::IntegrationTest
         { role: "assistant", content: step[:reply] }
       end
       { status: 200, headers: { "Content-Type" => "application/json" }, body: { id: "chatcmpl-host-b", object: "chat.completion", created: Time.now.to_i,
-        model: "gpt-4.1-mini", choices: [ { index: 0, message: message, finish_reason: step[:tool] ? "tool_calls" : "stop" } ],
+        model: "gpt-6-luna", choices: [ { index: 0, message: message, finish_reason: step[:tool] ? "tool_calls" : "stop" } ],
         usage: { prompt_tokens: 20, completion_tokens: 5, total_tokens: 25 } }.to_json }
     end
     requests
@@ -617,13 +617,13 @@ class SupportHostAcceptanceTest < ActionDispatch::IntegrationTest
     tool = RailsAiAdmin::Integrations::ProposeOperation.new(context: context, conversation: "raa:conversation:triage-1")
     arguments = { resource: "tickets", record: @ticket.id, operation: "triage", input: { decision: "close", review_note: "Duplicate of an earlier report" } }
     turns = [
-      { id: "c1", object: "chat.completion", model: "gpt-4.1-mini", choices: [ { index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: nil,
+      { id: "c1", object: "chat.completion", model: "gpt-6-luna", choices: [ { index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: nil,
         tool_calls: [ { id: "call_triage_1", type: "function", function: { name: "raa_propose_operation", arguments: arguments.to_json } } ] } } ] },
-      { id: "c2", object: "chat.completion", model: "gpt-4.1-mini", choices: [ { index: 0, finish_reason: "stop", message: { role: "assistant", content: "Please confirm the closing review." } } ] }
+      { id: "c2", object: "chat.completion", model: "gpt-6-luna", choices: [ { index: 0, finish_reason: "stop", message: { role: "assistant", content: "Please confirm the closing review." } } ] }
     ]
     stub_request(:post, "https://api.openai.com/v1/chat/completions").to_return(*turns.map { |turn| { status: 200, headers: { "Content-Type" => "application/json" }, body: turn.to_json } })
     llm = RubyLLM.context { |config| config.openai_api_key = "synthetic-offline-key" }
-      .chat(model: "gpt-4.1-mini", provider: :openai, protocol: :chat_completions, assume_model_exists: true)
+      .chat(model: "gpt-6-luna", provider: :openai, protocol: :chat_completions, assume_model_exists: true)
       .with_tools(tool)
     answer = llm.ask("Close this duplicate ticket.")
     assert_equal "Please confirm the closing review.", answer.content

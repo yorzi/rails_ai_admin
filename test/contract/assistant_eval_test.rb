@@ -14,7 +14,7 @@ require "support/assistant_eval"
 # Live, before a release (see COMPATIBILITY.md): put the provider key in an env
 # file, never on the command line, then run
 #   set -a; . ./.env.eval; set +a
-#   RAA_EVAL_LIVE=1 RAA_EVAL_MODEL=gpt-4.1-mini bundle exec ruby -Itest test/contract/assistant_eval_test.rb
+#   RAA_EVAL_LIVE=1 RAA_EVAL_MODEL=gpt-6-luna bundle exec ruby -Itest test/contract/assistant_eval_test.rb
 # The key is <PROVIDER>_API_KEY (OPENAI_API_KEY by default). For Gemini use
 # RAA_EVAL_PROVIDER=gemini, GEMINI_API_KEY and a native model ID. Run this
 # file alone with an approved budget. Use -i test_eval_count_all for one question.

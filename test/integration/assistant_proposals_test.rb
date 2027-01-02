@@ -136,11 +136,11 @@ class AssistantProposalsTest < ActionDispatch::IntegrationTest
   def test_an_offline_ruby_llm_loop_proposes_through_the_real_tool_runtime
     with_assistant do
       arguments = { resource: "contract_customers", record: @customer.id.to_s, operation: "review", input: { note: "Reviewed through RubyLLM" } }
-      tool_turn = { id: "chatcmpl-1", object: "chat.completion", model: "gpt-4.1-mini",
+      tool_turn = { id: "chatcmpl-1", object: "chat.completion", model: "gpt-6-luna",
         choices: [ { index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: nil,
           tool_calls: [ { id: "call_llm_1", type: "function", function: { name: "raa_propose_operation", arguments: arguments.to_json } } ] } } ],
         usage: { prompt_tokens: 50, completion_tokens: 20, total_tokens: 70 } }
-      final_turn = { id: "chatcmpl-2", object: "chat.completion", model: "gpt-4.1-mini",
+      final_turn = { id: "chatcmpl-2", object: "chat.completion", model: "gpt-6-luna",
         choices: [ { index: 0, finish_reason: "stop", message: { role: "assistant", content: "I opened a review for you to confirm." } } ],
         usage: { prompt_tokens: 80, completion_tokens: 10, total_tokens: 90 } }
       requests = []
@@ -151,7 +151,7 @@ class AssistantProposalsTest < ActionDispatch::IntegrationTest
       end
       global = RubyLLM.config
       chat = RubyLLM.context { |config| config.openai_api_key = "synthetic-offline-key" }
-        .chat(model: "gpt-4.1-mini", provider: :openai, protocol: :chat_completions, assume_model_exists: true)
+        .chat(model: "gpt-6-luna", provider: :openai, protocol: :chat_completions, assume_model_exists: true)
         .with_tools(tool)
       response = chat.ask("Please mark Alice as reviewed.")
 

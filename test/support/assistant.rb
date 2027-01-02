@@ -64,7 +64,7 @@ module LLMFixture
     # Server-sent events as OpenAI streams them: text in small deltas, a tool
     # call in one delta, then the finish reason and usage.
     def stream(step)
-      base = { id: "chatcmpl-#{SecureRandom.hex(4)}", object: "chat.completion.chunk", created: Time.now.to_i, model: "gpt-4.1-mini" }
+      base = { id: "chatcmpl-#{SecureRandom.hex(4)}", object: "chat.completion.chunk", created: Time.now.to_i, model: "gpt-6-luna" }
       deltas = if step[:tool]
         name, arguments, id = step[:tool]
         [ { role: "assistant", tool_calls: [ { index: 0, id: id, type: "function", function: { name: name, arguments: arguments.to_json } } ] } ]
@@ -93,7 +93,7 @@ module LLMFixture
       else
         { role: "assistant", content: step[:content] }
       end
-      body = { id: "chatcmpl-#{SecureRandom.hex(4)}", object: "chat.completion", created: Time.now.to_i, model: "gpt-4.1-mini",
+      body = { id: "chatcmpl-#{SecureRandom.hex(4)}", object: "chat.completion", created: Time.now.to_i, model: "gpt-6-luna",
         choices: [ { index: 0, message: message, finish_reason: step[:tool] ? "tool_calls" : "stop" } ],
         usage: { prompt_tokens: 12, completion_tokens: 4, total_tokens: 16 } }
       { status: 200, headers: { "Content-Type" => "application/json" }, body: body.to_json }
@@ -174,8 +174,8 @@ module AssistantHelpers
     ProductChat.delete_all
     # A test that creates a chat against an empty model table can persist
     # RubyLLM's priced catalog. Restore the unpriced fixture before reloading.
-    RubyLLM::ActiveRecord::Model.find_or_initialize_by(model_id: "gpt-4.1-mini", provider: "openai")
-      .update!(name: "GPT-4.1 mini", pricing: {})
+    RubyLLM::ActiveRecord::Model.find_or_initialize_by(model_id: "gpt-6-luna", provider: "openai")
+      .update!(name: "GPT-6 Luna", pricing: {})
     RubyLLM.models.load_from_store
     [ RailsToolViews::AgentInteraction, RailsToolViews::ActionExecution, RailsToolViews::Presentation, RailsToolViews::Surface ].each(&:delete_all)
     AssistantPolicy.exposed = true
@@ -193,7 +193,7 @@ module AssistantHelpers
     config.surfaces = surfaces
     config.assistant = true
     config.assistant_adapter = "TestAssistant"
-    config.assistant_model = "gpt-4.1-mini"
+    config.assistant_model = "gpt-6-luna"
     config.assistant_provider = "openai"
     config.assistant_protocol = "chat_completions"
     config.mcp = true

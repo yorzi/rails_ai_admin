@@ -96,7 +96,7 @@ run lambda { |env|
   if request["stream"]
     # Server-sent events, a few characters at a time, so the admin's
     # streaming view has something to show.
-    base = { id: "chatcmpl-demo", object: "chat.completion.chunk", created: Time.now.to_i, model: request["model"] || "gpt-4.1-mini" }
+    base = { id: "chatcmpl-demo", object: "chat.completion.chunk", created: Time.now.to_i, model: request["model"] || "gpt-6-luna" }
     deltas = if message[:tool_calls]
       [ { role: "assistant", tool_calls: message[:tool_calls].each_with_index.map { |call, index| call.merge(index: index) } } ]
     else
@@ -113,7 +113,7 @@ run lambda { |env|
     end
     next [ 200, { "content-type" => "text/event-stream" }, body ]
   end
-  body = { id: "chatcmpl-demo", object: "chat.completion", created: Time.now.to_i, model: request["model"] || "gpt-4.1-mini",
+  body = { id: "chatcmpl-demo", object: "chat.completion", created: Time.now.to_i, model: request["model"] || "gpt-6-luna",
     choices: [ { index: 0, message: message, finish_reason: finish } ], usage: usage }
   [ 200, { "content-type" => "application/json" }, [ JSON.generate(body) ] ]
 }

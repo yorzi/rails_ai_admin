@@ -27,7 +27,7 @@ class AssistantBudgetIntegrationTest < ActionDispatch::IntegrationTest
   end
 
   def spend!(chat, cost:, tokens:)
-    RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-4.1-mini",
+    RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-6-luna",
       status: "succeeded", input_tokens: tokens, total_cost: cost)
   end
 

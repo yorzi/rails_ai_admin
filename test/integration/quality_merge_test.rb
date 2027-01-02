@@ -267,7 +267,7 @@ class QualityMergeTest < ActionDispatch::IntegrationTest
   def with_merge_rules(surfaces: false)
     config = RailsAiAdmin::Configuration.new
     config.surfaces = config.assistant = surfaces
-    config.assistant_model = "gpt-4.1-mini" if surfaces
+    config.assistant_model = "gpt-6-luna" if surfaces
     config.assistant_adapter = "TestAssistant" if surfaces
     config.context_adapter = "TestContext"
     config.authorization_adapter = Policy.name

@@ -34,7 +34,7 @@ class AssistantRetentionTest < ActiveSupport::TestCase
       assert_equal 2, RubyLLM::ActiveRecord::Usage.where(owner: old).count
       calls = RubyLLM::ActiveRecord::ToolCall.where(message_type: RailsAiAdmin::Assistant::Message.polymorphic_name, message_id: old_ids)
       assert_equal 1, calls.count
-      product = ProductChat.create!(model: "gpt-4.1-mini", provider: "openai", updated_at: 1.year.ago)
+      product = ProductChat.create!(model: "gpt-6-luna", provider: "openai", updated_at: 1.year.ago)
 
       assert_equal 1, Retention.new(older_than: 90.days).call.chats
       refute RailsAiAdmin::Assistant::Chat.exists?(old.id)
@@ -59,7 +59,7 @@ class AssistantRetentionTest < ActiveSupport::TestCase
       # A chat whose last message is old but whose spend is still counted today.
       spending = new_chat
       RubyLLM::ActiveRecord::Usage.create!(chat: spending, owner: spending, operation: "chat", provider: "openai",
-        model: "gpt-4.1-mini", status: "succeeded", input_tokens: 5)
+        model: "gpt-6-luna", status: "succeeded", input_tokens: 5)
       spending.update_columns(updated_at: 30.days.ago)
       archived = new_chat
       archived.update_columns(status: "archived", updated_at: 30.days.ago)
@@ -89,7 +89,7 @@ class AssistantRetentionTest < ActiveSupport::TestCase
     with_assistant do
       old = travel_to(40.days.ago) { answered_chat }
       RubyLLM::ActiveRecord::Usage.create!(owner_type: RailsAiAdmin::Assistant::Chat.polymorphic_name, owner_id: nil,
-        operation: "chat", provider: "openai", model: "gpt-4.1-mini", status: "succeeded", input_tokens: 1)
+        operation: "chat", provider: "openai", model: "gpt-6-luna", status: "succeeded", input_tokens: 1)
       require "rails_ai_admin/mcp"
       expired_token, = RailsAiAdmin::Mcp::AccessToken.issue!(context, name: "Old token", lifetime: "30")
       expired_token.update_columns(expires_at: 40.days.ago)

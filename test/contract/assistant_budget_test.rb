@@ -20,7 +20,7 @@ class AssistantBudgetTest < ActiveSupport::TestCase
   end
 
   def usage(chat, cost: nil, tokens: 10, at: Time.current)
-    RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-4.1-mini",
+    RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-6-luna",
       status: "succeeded", input_tokens: tokens, output_tokens: 0, total_cost: cost, created_at: at, updated_at: at)
   end
 
@@ -30,14 +30,14 @@ class AssistantBudgetTest < ActiveSupport::TestCase
     with_assistant do
       RailsAiAdmin.configuration.assistant_daily_token_limit = 1_000
       chat = new_chat
-      RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-4.1-mini", status: "failed",
+      RubyLLM::ActiveRecord::Usage.create!(chat: chat, owner: chat, operation: "chat", provider: "openai", model: "gpt-6-luna", status: "failed",
         input_tokens: 1, output_tokens: 2, cache_read_tokens: 3, cache_write_tokens: 4, thinking_tokens: 5, total_cost: BigDecimal("0.0001"))
       usage(new_chat, cost: nil, tokens: 100)
       usage(chat, cost: BigDecimal("5"), tokens: 999, at: 25.hours.ago)
       usage(new_chat(actor: 2), cost: BigDecimal("7"), tokens: 999)
       # Host product chats share the ledger table and never count.
-      product = ProductChat.create!(model: "gpt-4.1-mini", provider: "openai")
-      RubyLLM::ActiveRecord::Usage.create!(chat: product, owner: product, operation: "chat", provider: "openai", model: "gpt-4.1-mini",
+      product = ProductChat.create!(model: "gpt-6-luna", provider: "openai")
+      RubyLLM::ActiveRecord::Usage.create!(chat: product, owner: product, operation: "chat", provider: "openai", model: "gpt-6-luna",
         status: "succeeded", input_tokens: 999, total_cost: 9)
       result = spend
       assert_equal [ 115, BigDecimal("0.0001"), 2, 1 ], [ result.tokens, result.cost, result.requests, result.unpriced ]

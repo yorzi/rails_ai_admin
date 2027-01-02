@@ -22,7 +22,7 @@ RailsAiAdmin.configure do |config|
     config.assistant_provider = "openrouter"
     config.assistant_daily_cost_limit = 0.25 # US dollars
   else
-    config.assistant_model = "gpt-4.1-mini"
+    config.assistant_model = "gpt-6-luna"
     config.assistant_provider = "openai"
     config.assistant_protocol = "chat_completions"
   end

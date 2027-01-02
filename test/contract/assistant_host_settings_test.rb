@@ -87,14 +87,14 @@ class AssistantHostSettingsTest < ActiveSupport::TestCase
       LLMFixture.reply("Hi from the fallback.")
       drain(chat)
       assert_equal "completed", turn.reload.status
-      assert_equal %w[gpt-4.1-mini gpt-4.1-nano], LLMFixture.requests.map { |request| request["model"] }
+      assert_equal %w[gpt-6-luna gpt-4.1-nano], LLMFixture.requests.map { |request| request["model"] }
       assert_equal "Hi from the fallback.", chat.messages.where(role: "assistant").last.content
 
       # The next turn starts on the configured model again.
       admit(chat, "Again")
       LLMFixture.reply("Back on the main model.")
       drain(chat)
-      assert_equal "gpt-4.1-mini", LLMFixture.requests.last["model"]
+      assert_equal "gpt-6-luna", LLMFixture.requests.last["model"]
     end
   ensure
     RubyLLM::ActiveRecord::Model.where(model_id: "gpt-4.1-nano").delete_all
@@ -113,7 +113,7 @@ class AssistantHostSettingsTest < ActiveSupport::TestCase
       LLMFixture.failure(400)
       drain(chat)
       assert_equal [ "failed", "AI_REJECTED" ], [ turn.reload.status, turn.error_code ]
-      assert_equal %w[gpt-4.1-mini], LLMFixture.requests.map { |request| request["model"] }
+      assert_equal %w[gpt-6-luna], LLMFixture.requests.map { |request| request["model"] }
     end
   ensure
     RubyLLM::ActiveRecord::Model.where(model_id: "gpt-4.1-nano").delete_all
@@ -122,9 +122,9 @@ class AssistantHostSettingsTest < ActiveSupport::TestCase
 
   def test_doctor_names_the_fallbacks
     with_assistant do
-      assert_includes RailsAiAdmin::Doctor.new.assistant_check.message, "Model gpt-4.1-mini; tools apply"
+      assert_includes RailsAiAdmin::Doctor.new.assistant_check.message, "Model gpt-6-luna; tools apply"
       RailsAiAdmin.configuration.instance_variable_set(:@assistant_fallback_models, %w[gpt-4.1-nano o4-mini])
-      assert_includes RailsAiAdmin::Doctor.new.assistant_check.message, "Model gpt-4.1-mini (fallbacks gpt-4.1-nano, o4-mini); tools apply"
+      assert_includes RailsAiAdmin::Doctor.new.assistant_check.message, "Model gpt-6-luna (fallbacks gpt-4.1-nano, o4-mini); tools apply"
     end
   end
 
@@ -189,7 +189,7 @@ class AssistantHostSettingsTest < ActiveSupport::TestCase
       config.assistant_fallback_models = models
       config.send(:validate_assistant!)
     end
-    [ "gpt-4.1-nano", %w[a b c d], [ "gpt-4.1-mini" ], %w[a a], [ "bad model" ], [ nil ] ].each do |models|
+    [ "gpt-4.1-nano", %w[a b c d], [ "gpt-6-luna" ], %w[a a], [ "bad model" ], [ nil ] ].each do |models|
       config = assistant_configuration
       config.assistant_fallback_models = models
       assert_raises(RailsAiAdmin::ConfigurationError, models.inspect) { config.send(:validate_assistant!) }

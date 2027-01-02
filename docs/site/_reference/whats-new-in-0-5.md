@@ -42,7 +42,7 @@ confirmed review. See
 ## Fall Back to Another Model
 
 ```ruby
-config.assistant_fallback_models = %w[gpt-4.1-nano]   # up to three
+config.assistant_fallback_models = %w[gpt-5.6-luna]   # up to three
 ```
 
 When the assistant model is rate limited, overloaded or unreachable, RubyLLM
