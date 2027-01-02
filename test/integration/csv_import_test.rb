@@ -46,6 +46,24 @@ class CsvImportIntegrationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  class FlagAdmin < RailsAiAdmin::Resource
+    model "FilterSample"
+    key :flags
+    title :label
+    fields do
+      id :id
+      text :label, required: true
+      select :kind, choices: [ [ "Standard order", "standard" ], [ "Express order", "express" ] ]
+      decimal :amount, precision: 10, scale: 2
+      date :due_on
+      boolean :flagged, nullable: false
+    end
+  end
+
+  class FlagPolicy < EssentialFixtures::Policy
+    def fields(action:, **) = action == :read || action == :write ? %i[label kind amount due_on flagged] : []
+  end
+
   def setup
     reset_database
     reset_essentials
@@ -55,6 +73,18 @@ class CsvImportIntegrationTest < ActionDispatch::IntegrationTest
   def csv(text) = Rack::Test::UploadedFile.new(StringIO.new(text), "text/csv", original_filename: "articles.csv")
 
   FILE = %(﻿Title,Views,Contact,Opens at,Unknown\r\n"Quoted, title",3,ada@example.com,09:30,x\r\n"Multi\nline ""quote""",4,,,\r\nBad views,many,,,\r\n,5,,,\r\n)
+
+  # People write yes, TRUE, 0 and a choice's label; an export writes them too.
+  def test_booleans_and_choices_are_read_as_people_write_them
+    with_essential_resources(policy: "CsvImportIntegrationTest::FlagPolicy", resources: [ "CsvImportIntegrationTest::FlagAdmin" ]) do
+      rows = [ "A,Express order,1.50,2026-12-31,Yes", "B,standard,2,,no", "C,Standard order,,,TRUE", "D,express,,,0", "E,standard,,,maybe" ]
+      post "/backoffice/flags/imports", params: { mode: "check", file: csv("Label,Kind,Amount,Due on,Flagged\n#{rows.join("\n")}\n") }
+      assert_select "p[role=status]", text: "4 of 5 rows can be imported."
+      post "/backoffice/flags/imports", params: { mode: "import", file: csv("Label,Kind,Amount,Due on,Flagged\n#{rows.join("\n")}\n") }
+      saved = FilterSample.order(:label).map { |row| [ row.label, row.kind, row.amount&.to_s, row.due_on&.iso8601, row.flagged ] }
+      assert_equal [ [ "A", "express", "1.5", "2026-12-31", true ], [ "B", "standard", "2.0", nil, false ], [ "C", "standard", nil, nil, true ], [ "D", "express", nil, nil, false ] ], saved
+    end
+  end
 
   def test_check_then_import_creates_valid_rows_and_reports_the_rest
     with_essential_resources do

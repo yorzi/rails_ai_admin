@@ -99,6 +99,22 @@ class McpIntegrationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_a_host_without_review_surfaces_serves_reads_and_reports_failures_without_detail
+    with_assistant(resources: RESOURCES, surfaces: false) do
+      token = issue_token(access: "propose")
+      assert_equal({}, rpc(token, "ping")["result"])
+      assert_equal 1, call_tool(token, "count_records", { resource: "contract_customers" }).last["count"]
+      names = rpc(token, "tools/list").dig("result", "tools").map { |tool| tool["name"] }
+      refute_includes names, "propose_change"
+      assert_equal(-32601, rpc(token, "resources/list").dig("error", "code"))
+      RailsAiAdmin::Mcp::Server.stub(:new, ->(**) { raise "private detail" }) do
+        assert_equal(-32603, rpc(token, "ping").dig("error", "code"))
+        assert_response :internal_server_error
+        refute_includes response.body, "private detail"
+      end
+    end
+  end
+
   def test_invalid_access_does_not_create_a_token
     with_assistant(resources: RESOURCES) do
       post "/backoffice/mcp/tokens", params: { name: "Client", lifetime: "30", access: "unknown" }

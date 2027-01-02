@@ -36,6 +36,22 @@ class SavedQueriesTest < ActionDispatch::IntegrationTest
     assert_empty RailsAiAdmin::SavedQuery.all
   end
 
+  def test_only_the_owner_moves_a_report_on_and_off_the_overview
+    post "/backoffice/customers/reports", params: { definition: { kind: "metric" }.to_json, name: "All customers" }
+    report = RailsAiAdmin::SavedQuery.sole
+    { "1" => 1, "0" => 0 }.each do |pinned, shown|
+      patch "/backoffice/customers/reports/#{report.id}", params: { pinned: pinned }
+      assert_redirected_to "/backoffice/customers/reports"
+      get "/backoffice"
+      assert_select "h2", text: "All customers", count: shown
+    end
+    report.update!(shared: true)
+    post "/test/sign_in/2"
+    patch "/backoffice/customers/reports/#{report.id}", params: { pinned: "1" }
+    assert_response :not_found
+    refute report.reload.pinned?
+  end
+
   def test_shared_metric_uses_current_viewers_filter_and_tenant
     TestPolicy.granted_filters = [ :active ]
     query = RailsAiAdmin::SavedQuery.create!(id: SecureRandom.uuid, name: "Active customers", actor_ref: context.actor_ref,

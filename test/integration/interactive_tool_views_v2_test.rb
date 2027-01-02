@@ -234,6 +234,41 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_editable_form_shows_invalid_edits_and_each_decision_ends_the_review_once
+    with_v2 do
+      surface, intent = editable_surface
+      # An invalid edit keeps the values shown before it, which can still be confirmed.
+      editable_action(surface, "update_preview", entries: [ { name: "points", value: "many" }, { name: "note", value: "Edited" } ])
+      assert_response :unprocessable_content
+      assert_operator intent.reload.expires_at, :>, Time.current
+      assert_nil surface.reload.state["intent"]
+
+      editable_action(surface, "dismiss")
+      assert_response :see_other
+      assert_equal "dismissed", surface.reload.state["outcome"]
+      assert_operator intent.reload.expires_at, :<=, Time.current
+      get "/backoffice/assistant/surfaces/#{surface.id}"
+      assert_includes response.body, "Dismissed"
+      assert_select "input[type=submit][value='Confirm and execute']", count: 0
+      %w[update_preview dismiss].each do |name|
+        editable_action(surface, name, name == "dismiss" ? {} : { entries: [ { name: "points", value: "5" }, { name: "note", value: "Late" } ] })
+        assert_response :conflict
+      end
+      editable_action(surface, "confirm", confirmed_intent: intent.id)
+      assert_response :conflict
+      assert_equal [ 0, "Alice" ], [ @customer.reload.points, @customer.name ]
+
+      # The record changed while the review was open: confirming applies nothing and closes it.
+      stale, stale_intent = editable_surface
+      @customer.update!(name: "Renamed meanwhile")
+      editable_action(stale, "confirm", confirmed_intent: stale_intent.id)
+      assert_response :see_other
+      assert_equal [ "rejected", "CONFLICT" ], stale.reload.state.values_at("outcome", "code")
+      assert_equal [ 0, "Renamed meanwhile" ], [ @customer.reload.points, @customer.name ]
+      assert_equal "proposed", stale_intent.reload.status
+    end
+  end
+
   def test_task_progress_and_execution_receipt_surfaces_render_live_state_and_verify_badges
     with_v2 do
       ctx = context
@@ -407,5 +442,21 @@ class InteractiveToolViewsV2Test < ActionDispatch::IntegrationTest
         @customer.reload.update!(points: 0)
       end
     end
+  end
+
+  private
+
+  def editable_surface
+    proposal = RailsAiAdmin::Operations::Runner.new.preflight(context: context, resource: InteractiveV2CustomerAdmin, operation: :adjust,
+      target_id: @customer.id, expected_version: @customer.reload.lock_version, input: { "points" => 25, "note" => "Draft" })
+    surface = RailsAiAdmin::Integrations::ToolViews.present_editable_form(context: context, resource: InteractiveV2CustomerAdmin,
+      definition: RailsAiAdmin.operation_registry.fetch(InteractiveV2CustomerAdmin, :adjust), record: @customer, intent_ref: proposal.intent.id,
+      input: RailsAiAdmin::Integrations::ToolViews.wire_input(proposal.values))
+    [ RailsToolViews::Surface.find(surface.id), proposal.intent ]
+  end
+
+  def editable_action(surface, name, arguments = {})
+    post "/backoffice/assistant/surfaces/#{surface.id}/actions", params: { action_name: name, base_revision: surface.reload.revision.to_s,
+      idempotency_key: SecureRandom.uuid, source_component: "raa_editable_form", arguments: arguments.presence }.compact
   end
 end

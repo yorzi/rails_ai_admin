@@ -330,7 +330,7 @@ class AssistantContractTest < ActiveSupport::TestCase
   def test_admin_and_product_chats_with_equal_ids_never_share_tool_calls_or_usages
     with_assistant do
       admin = new_chat
-      product = ProductChat.create!(id: admin.id, model: "gpt-4.1-mini", provider: "openai")
+      product = ProductChat.create!(id: admin.id, model: "gpt-6-luna", provider: "openai")
       admin_message = admin.messages.create!(id: 900_001, role: "assistant", content: "")
       product_message = product.product_messages.create!(id: 900_001, role: "assistant", content: "")
       admin_message.ruby_llm_tool_calls.create!(tool_call_id: "call_admin", name: "search_records", arguments: {})
@@ -339,7 +339,7 @@ class AssistantContractTest < ActiveSupport::TestCase
       assert_equal [ "call_product" ], product_message.ruby_llm_tool_calls.reload.map(&:tool_call_id)
       error = assert_raises(ArgumentError) { admin.approve("call_product") }
       assert_includes error.message, "Unknown tool call"
-      RubyLLM::ActiveRecord::Usage.create!(chat: product, message: product_message, operation: "chat", provider: "openai", model: "gpt-4.1-mini", status: "succeeded")
+      RubyLLM::ActiveRecord::Usage.create!(chat: product, message: product_message, operation: "chat", provider: "openai", model: "gpt-6-luna", status: "succeeded")
       assert_empty admin.ruby_llm_usages.reload
       admin.destroy!
       assert_equal [ "call_product" ], RubyLLM::ActiveRecord::ToolCall.pluck(:tool_call_id)

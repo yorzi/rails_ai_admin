@@ -438,6 +438,60 @@ class AdminTasksAndInboxTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_the_active_tab_and_filters_list_waiting_and_running_work
+    with_task_inbox do
+      runner = RailsAiAdmin::Operations::Runner.new
+      waiting = runner.preflight(context: ctx_for(1), resource: TaskInboxCustomerAdmin, operation: :adjust_points,
+        target_id: @customer.id, expected_version: @customer.lock_version, input: { "points" => 30, "reason" => "Waiting" })
+      task = RailsAiAdmin::AdminTask.find_by!(operation_run_id: waiting.intent.id)
+      running = RailsAiAdmin::AdminTask.create!(id: SecureRandom.uuid, tenant_ref: ctx_for(1).tenant_ref, created_by_actor_ref: ctx_for(1).actor_ref,
+        kind: "bulk_job", status: "executing", title: "Running job", resource_key: "task_customers", operation: "grant_bonus", summary_metadata: {})
+      post "/test/sign_in/1"
+      listed = lambda do |query|
+        get "/backoffice/tasks?#{query}"
+        assert_response :success
+        css_select("tbody a[href^='/backoffice/tasks/']").map { |link| link["href"].split("/").last }.uniq.sort
+      end
+      assert_equal [ task.id, running.id ].sort, listed.call("tab=active")
+      assert_equal [ running.id ], listed.call("tab=active&kind=bulk_job")
+      assert_empty listed.call("tab=active&resource=task_hidden_memos")
+      task.update!(expires_at: 1.minute.ago)
+      waiting.intent.update!(expires_at: 1.minute.ago)
+      assert_equal [ running.id ], listed.call("tab=active")
+      assert_equal [ task.id ], listed.call("tab=completed")
+      # Approving from a page left open past the deadline changes nothing and says so.
+      post "/test/sign_in/2"
+      post "/backoffice/tasks/#{task.id}/approve", params: { reviewed_digest: waiting.intent.reload.input_digest }
+      assert_response :conflict
+      assert_select "[role=alert]", text: /expired before it was submitted/
+      assert_equal 0, @customer.reload.points
+    end
+  end
+
+  def test_undo_from_a_stale_page_changes_nothing
+    with_task_inbox do
+      runner = RailsAiAdmin::Operations::Runner.new
+      proposed = runner.preflight(context: ctx_for(1), resource: TaskInboxCustomerAdmin, operation: :adjust_points,
+        target_id: @customer.id, expected_version: @customer.lock_version, input: { "points" => 30, "reason" => "Approved" })
+      task = RailsAiAdmin::AdminTask.find_by!(operation_run_id: proposed.intent.id)
+      reviewer = open_session
+      reviewer.post "/test/sign_in/2"
+      # Nothing has run yet, so there is nothing to undo.
+      reviewer.post "/backoffice/tasks/#{task.id}/undo"
+      assert_equal 409, reviewer.response.status
+      reviewer.post "/backoffice/tasks/#{task.id}/approve", params: { reviewed_digest: proposed.intent.reload.input_digest }
+      assert_equal 30, @customer.reload.points
+      reviewer.get "/backoffice/tasks/#{task.id}"
+      assert_includes reviewer.response.body, "/backoffice/tasks/#{task.id}/undo"
+      @customer.update!(points: 31)
+      reviewer.post "/backoffice/tasks/#{task.id}/undo"
+      assert_equal 409, reviewer.response.status
+      refute_includes reviewer.response.body, "/backoffice/tasks/#{task.id}/undo"
+      assert_equal 31, @customer.reload.points
+      refute task.reload.summary_metadata.key?("undone_by_run_id")
+    end
+  end
+
   # The navigation badge renders on every admin page, so finished tasks must
   # be filtered in SQL rather than authorized one by one.
   def test_pending_approval_badge_authorizes_only_pending_tasks

@@ -160,6 +160,61 @@ class PunditAdapterTest < Minitest::Test
     end
   end
 
+  # [adapter method, its arguments, the policy predicate and what it receives]
+  def workflow_grants
+    op = { operation: :award }
+    record = { record: @customer }
+    [ [ :select_records?, {}, :select_records?, [] ], [ :export_records?, {}, :export_records?, [] ], [ :import_records?, {}, :import_records?, [] ],
+      [ :view_audit_log?, {}, :view_audit_log?, [] ], [ :view_history?, record, :view_history?, [] ], [ :assistant?, {}, :assistant?, [] ],
+      [ :run_quality_rule?, { rule: :duplicates }, :run_quality_rule?, [ :duplicates ] ],
+      [ :cancel_operation?, op, :cancel_operation?, [ :award ] ], [ :read_operation_receipt?, op.merge(record), :read_operation_receipt?, [ :award ] ],
+      [ :approve_operation?, op.merge(record, proposed_by_actor_ref: "person:2"), :approve_operation?, [ :award, "person:2" ] ],
+      [ :undo_operation?, op.merge(record), :undo_operation?, [ :award ] ],
+      [ :deliver_work?, op.merge(record, work_kind: :mail), :deliver_operation_work?, [ :award, "mail" ] ],
+      [ :change_association?, record.merge(field: :tags, action: :attach, target_id: "7"), :change_association?, [ :tags, :attach, "7" ] ] ]
+  end
+
+  def test_each_workflow_grant_follows_exactly_one_public_predicate
+    bare = Class.new(ScopedAdminCustomerPolicy) { undef_method :assistant?, :share_reports?, :run_recipe? }
+    workflow_grants.each do |method, options, predicate, expected|
+      call = ->(resource = PunditCustomerAdmin) { @adapter.public_send(method, context: context, resource: resource, **options) }
+      refute call.call(TestResource), "#{method} without a mapped policy"
+      { true => true, "yes" => false, nil => false, false => false }.each do |answer, granted|
+        received = nil
+        policy = bare.new(context, @customer)
+        refute ScopedAdminCustomerPolicy.stub(:new, policy) { call.call }, "#{method} without #{predicate}"
+        policy.define_singleton_method(predicate) { |*arguments| received = arguments; answer }
+        result = ScopedAdminCustomerPolicy.stub(:new, policy) { call.call }
+        assert_equal granted, result == true, "#{method} when #{predicate} returns #{answer.inspect}"
+        assert_equal expected, received, method
+      end
+      failing = bare.new(context, @customer)
+      failing.define_singleton_method(predicate) { |*| raise "private detail" }
+      error = assert_raises(RailsAiAdmin::ConfigurationError, method.to_s) { ScopedAdminCustomerPolicy.stub(:new, failing) { call.call } }
+      refute_includes error.message, "private detail"
+    end
+  end
+
+  def test_operation_fields_named_scopes_and_the_task_inbox_follow_the_policy
+    policy = ScopedAdminCustomerPolicy.new(context, @customer)
+    with_pundit_resources do
+      ScopedAdminCustomerPolicy.stub(:new, policy) do
+        assert_empty @adapter.operation_fields(context: context, resource: PunditCustomerAdmin, operation: :award)
+        assert_empty @adapter.named_scopes(context: context, resource: PunditCustomerAdmin)
+        refute @adapter.view_tasks?(context: context)
+        policy.define_singleton_method(:permitted_operation_fields) { |operation| operation == :award ? [ :amount ] : [] }
+        policy.define_singleton_method(:permitted_named_scopes) { [ :active ] }
+        policy.define_singleton_method(:view_tasks?) { true }
+        assert_equal [ :amount ], @adapter.operation_fields(context: context, resource: PunditCustomerAdmin, operation: :award)
+        assert_empty @adapter.operation_fields(context: context, resource: PunditCustomerAdmin, operation: :other)
+        assert_equal [ :active ], @adapter.named_scopes(context: context, resource: PunditCustomerAdmin)
+        assert @adapter.view_tasks?(context: context)
+      end
+      assert_empty @adapter.operation_fields(context: context, resource: TestResource, operation: :award)
+      assert_empty @adapter.named_scopes(context: context, resource: TestResource)
+    end
+  end
+
   def test_mapping_diagnostics_do_not_grant_access
     assert @adapter.configured?(PunditCustomerAdmin)
     assert @adapter.configured?(InheritedScopeAdmin)

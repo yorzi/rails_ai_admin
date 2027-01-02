@@ -45,6 +45,21 @@ class DashboardWidgetsIntegrationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_report_charts_draw_a_line_over_time_and_break_it_where_a_value_is_missing
+    helper = Class.new { include ActionView::Helpers; include RailsAiAdmin::DashboardHelper }.new
+    draw = ->(rows, **options) { Nokogiri::HTML.fragment(helper.admin_report_chart(rows, **options).to_s) }
+    line = draw.call([ [ "2026-12-01", 2 ], [ "2026-12-08", 0 ], [ "2026-12-15", 4 ], [ "—", 9 ] ], time_series: true)
+    points = line.css("polyline").sole["points"].split.map { |point| point.split(",").map(&:to_f) }
+    assert_equal [ [ 3.0, 60.0 ], [ 300.0, 117.0 ], [ 597.0, 3.0 ] ], points
+    broken = draw.call([ [ "a", BigDecimal("1.5") ], [ "b", nil ], [ "c", BigDecimal("2.5") ], [ "d", BigDecimal("3.5") ] ], time_series: true)
+    assert_equal [ 1, 1 ], [ broken.css("circle").size, broken.css("polyline").size ]
+    assert_equal 1, draw.call([ [ "a", 5 ] ], time_series: true).css("circle").size
+    assert_equal 2, draw.call([ [ "Draft", 5 ], [ "Sent", 0 ] ]).css("rect.raa-bar").size
+    assert_empty draw.call([ [ "a", nil ] ], time_series: true).children
+    assert_empty draw.call([ [ "Refunds", -5 ] ]).children
+    assert_empty draw.call([]).children
+  end
+
   def test_declarations_are_checked
     assert_raises(RailsAiAdmin::ConfigurationError) { RailsAiAdmin::Presentation::Dashboard::Builder.new.trend(:created_at, days: 3) }
     bad = Class.new(RailsAiAdmin::Resource) do
