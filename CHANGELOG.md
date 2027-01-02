@@ -19,6 +19,10 @@
 - Rows in the job and conversation lists keep their side padding instead of touching the border.
 - **Pin** and close in the assistant drawer are compact with a mouse. For touch they keep their size.
 - Execution receipts and task progress cards lay out their title and status as a header row, like the other assistant cards. Their status has a color, as in the task list.
+- **Review failed records for retry** on a collection job says why nothing can be retried, for example when you can no longer access the failed records. Before, the page failed with a server error.
+- `RailsAiAdmin::Recipes.configure!` names the setting it refuses, such as an unknown scope or a missing rule. Before, every mistake in a plan or schedule read "Validation failed: is invalid".
+- A conversation names data quality checks and CSV import reviews in its activity lines. Before, they read "Used a tool".
+- The assistant guide, the offline demo and the packaged host use `gpt-6-luna`. OpenAI retires `gpt-4.1-mini` on 2027-01-14, and RubyLLM 2.3 no longer knows `gpt-4.1-nano`, the guide's earlier fallback model. If you copied either name, change `config.assistant_model` or `config.assistant_fallback_models` in your host.
 
 ## 1.0.0.rc2 (2026-12-22)
 

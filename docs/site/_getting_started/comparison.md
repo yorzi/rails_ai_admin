@@ -36,7 +36,7 @@ Pick a representative task, such as editing an order with line items or letting 
 
 ## Where the differences matter
 
-If a single save must commit the parent and its edited children together, trial that exact workflow. Rails AI Admin currently edits children individually. If an external agent should read just one resource, compare credential scopes. The current Rails AI Admin token follows its owner's live tenant and policy grants; Avo also documents per-connection restrictions. For hosts that need a second operator to approve a proposed change, try the full handoff through Tasks in the 1.0 candidate. [Associations]({% link _core_features/associations.md %}) · [MCP server]({% link _advanced/mcp-server.md %}) · [Tasks and approvals]({% link _core_features/tasks.md %})
+If a single save must commit the parent and its edited children together, trial that exact workflow. Rails AI Admin currently edits children individually. If an external agent should read just one resource, compare credential scopes. The current Rails AI Admin token follows its owner's live tenant and policy grants; Avo also documents per-connection restrictions. For hosts that need a second operator to approve a proposed change, try the full handoff through Tasks. [Associations]({% link _core_features/associations.md %}) · [MCP server]({% link _advanced/mcp-server.md %}) · [Tasks and approvals]({% link _core_features/tasks.md %})
 
 ## Next Steps
 

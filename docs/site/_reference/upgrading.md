@@ -54,6 +54,8 @@ New `:separate_actor` and `:any_reviewer` proposals wait seven days by default, 
 
 Before allowing longer waits, check that your context adapter's `resolve_job` returns the current person, tenant and security version. Without this method the engine cannot recheck an absent proposer. Test with a second reviewer and a proposer whose access has changed. See [how long a proposal waits]({% link _core_features/approvals-and-undo.md %}#how-long-a-proposal-waits).
 
+If your initializer uses the earlier example models, replace `gpt-4.1-mini`, which OpenAI retires on 2027-01-14, and the fallback `gpt-4.1-nano`, which RubyLLM 2.3 no longer lists. See [Enable it]({% link _advanced/admin-assistant.md %}#enable-it).
+
 Existing proposals keep their stored deadlines. Before rolling back, dismiss outstanding proposals that should no longer be approved. The older runner does not perform the new proposer check. Remove the new setting when reverting the initializer.
 
 ## Upgrade from 1.0.0.rc1 to 1.0.0.rc2
